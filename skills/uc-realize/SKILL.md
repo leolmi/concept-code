@@ -107,6 +107,17 @@ Se l'utente ha detto di procedere **senza domande né conferme**, le fermate dei
    chiede un orologio sostituibile. Le regole che nessun esempio copre (permessi,
    ordinamenti, vincoli) si possono provare con altri test, in file a parte e contati a
    parte: sono anche esempi da proporre per il programma.
+
+   **Testi ostili: prova obbligatoria** se il programma ha ingressi di testo o riceve testi da
+   un Sistema esterno (linguaggio §6.1: un testo è sempre un dato). Anche questi test stanno a
+   parte, con "testi ostili" nel nome. Dalle tecnologie scelte si ricavano i punti in cui un testo
+   potrebbe essere interpretato, e per ognuno almeno un testo che ci proverebbe: marcatura e
+   script (pagina, email), frammenti di interrogazione (archivio), comandi e percorsi (sistema,
+   file), formule (fogli esportati), segnaposto come `{Nome}` (messaggi). Ogni ingresso di testo
+   va provato in ogni punto che raggiunge: il testo torna identico, o è rifiutato da un limite
+   scritto nel programma, e non succede nient'altro. Un test che fallisce si corregge nel codice,
+   mai vietando caratteri che il programma ammette. Senza ingressi di testo lo si scrive in
+   `release.md`.
 7. **Verificare.** Compilazione pulita, poi tutti i test. Poi, se c'è interfaccia, la prova
    dal vivo dei percorsi principali, con dati e utenti di prova creati per l'occasione e
    tolti alla fine. Si riporta l'esito vero: quanti esempi, quanti superati, che cosa la

@@ -52,7 +52,7 @@
 - [x] Aggiramenti tolti da `examples/carpool/`: regole sulla Corsa nel modulo Viaggi, Schermata
       Allenamenti.
 - [ ] **Da completare, sospesa il 2026-12-24:** `examples/carpool-cloud/` (realizza la 0.1; il programma è alla 0.2, da portare con `uc-evolve`; profilo
-      `small-team`). Codice e prove fatti (81 su 81), non pubblicata. Restano: approvazione
+      `small-team`). Codice e prove fatti (93 su 93), non pubblicata. Restano: approvazione
       dell'aspetto; L-01 (Modifica allenamento che cambia il Giorno); prova su Cloudflare.
 
 ## Lacune del linguaggio (emerse da `examples/hello/`)

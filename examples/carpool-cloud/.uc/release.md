@@ -16,11 +16,15 @@ Conferme: decisioni confermate dall'utente il 2026-12-24
 - Proprietà: 2 su 2 (12 sequenze casuali di 40 azioni, sempre le stesse)
 - Altre prove, non derivate da esempi: 23 su 23 (accesso, installazione, valori limite,
   chiusura, ordinamenti, dati delle schermate, fuso orario, Cloudflare simulato)
+- Testi ostili, contati a parte (aggiunti il 2026-12-28): 12 su 12. Tutti gli ingressi di testo
+  (nomi di Famiglia, Genitore e Figlio; Luogo) nell'archivio, nelle risposte, nelle quattro
+  schermate, nella conferma di Togli figlio e nel collegamento personale; le schermate su elementi
+  finti. Nel browser, in locale: le quattro schermate e la conferma li mostrano come testo
 - Prova dal vivo: servizio in locale, nel browser a 375 px e a 1100 px, con due Genitori:
   ingresso dal collegamento, tutte e quattro le schermate, tutte e 14 le azioni, rifiuti,
   conferme, dati non inviati
 - La prova dal vivo ha trovato un difetto della Settimana (figli a bordo illeggibili),
-  corretto: i test automatici non coprono `public/app.js`
+  corretto: i test automatici coprono `public/app.js` solo per i testi ostili
 - Non verificato: esecuzione su Cloudflare (nulla è pubblicato; `src/worker.js` provato solo
   con un ambiente simulato, `wrangler.jsonc` e `public/_headers` mai usati); telefono vero;
   altri browser; più dispositivi insieme

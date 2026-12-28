@@ -261,8 +261,8 @@ La relazione inversa è implicita ("i Prestiti della Copia").
 
 | Valore | Parola chiave (it) | Note |
 |---|---|---|
-| `text` | `testo` | |
-| `longText` | `testo lungo` | |
+| `text` | `testo` | su una riga: con un a capo all'interno non è valido |
+| `longText` | `testo lungo` | può andare a capo |
 | `integer` | `numero intero` | |
 | `decimal` | `numero decimale` | |
 | `amount` | `importo` | richiede le convenzioni Valuta e Arrotondamento importi |

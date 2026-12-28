@@ -34,6 +34,7 @@ come è stata provata>
 
 - Test prima della modifica: <N> su <N>
 - Test dopo: <N> su <N> (di cui esempi <N> su <N>)
+- Testi ostili: <prove aggiunte, per quali ingressi e in quali punti; oppure "nessun testo toccato">
 - Test esistenti cambiati: <quali, quale affermazione, per quale voce della differenza; oppure "nessuno">
 - Conseguenze cambiate di decisioni: <D-xx: che cosa cambia per chi usa o installa; oppure "nessuna">
 - Prova dal vivo: <che cosa; oppure "non fatta">

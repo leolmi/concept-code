@@ -141,8 +141,8 @@ Tipi astratti, senza alcun riferimento alla loro rappresentazione tecnica.
 
 | Tipo | Note |
 |---|---|
-| `testo` | Facoltativo: `di al più N caratteri`, `su una riga`, `formato …` |
-| `testo lungo` | Testo su più righe |
+| `testo` | Su una riga: con un a capo all'interno non è valido. Facoltativo: `di al più N caratteri`, `formato …` |
+| `testo lungo` | Può andare a capo. Facoltativo: `di al più N caratteri` |
 | `numero intero` | Facoltativo: `da N a M`, `positivo` |
 | `numero decimale` | Obbligatoria la precisione: `con 2 decimali` |
 | `importo` | Valuta fissa o variabile; arrotondamento dalle convenzioni |
@@ -396,6 +396,16 @@ chi ha scritto un nome troppo lungo non dice niente). Un testo vuoto o
 fatto solo di spazi è un ingresso mancante: non serve una precondizione `il Nome non è vuoto`.
 Un testo inserito (ingresso o attributo) vale **senza gli spazi iniziali e finali**: è così che
 si controlla, si conserva e si mostra (`"  Anna "` dà `"Ciao, Anna!"`).
+
+**Un testo è sempre un dato, mai un'istruzione.** Un testo inserito, o ricevuto da un Sistema
+esterno, si conserva e si mostra com'è scritto, qualunque cosa contenga: marcatura, comandi,
+segnaposto come `{Nome}`. Tolti gli spazi iniziali e finali, non si interpreta, non si esegue e non
+si corregge; la release può solo uniformare il modo in cui i caratteri sono codificati (`à` come uno
+o due codici), se ciò che si legge non cambia. Vale in ogni programma, senza scriverlo: il
+programma non elenca i testi pericolosi, perché dipendono dalla tecnologia, e se ne occupa la
+release. Il programma scrive invece i limiti che hanno senso per il dominio (`il Codice contiene
+solo lettere e cifre`) e dice quando un testo vale più di sé stesso (un indirizzo mostrato come
+collegamento da aprire).
 
 Semantica fissata dal linguaggio:
 

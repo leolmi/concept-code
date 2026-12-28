@@ -14,6 +14,7 @@ Conferme: <progetto confermato dall'utente il …; oppure che cosa non è stato 
 - Esempi: <N> su <N> superati
 - Proprietà: <N> su <N>
 - Altre prove, non derivate da esempi: <N> su <N>
+- Testi ostili (fra le altre prove): <quali ingressi e in quali punti; oppure "nessun ingresso di testo">
 - Prova dal vivo: <i percorsi provati; oppure "non fatta">
 - Non verificato: <che cosa e perché, oppure "niente">
 

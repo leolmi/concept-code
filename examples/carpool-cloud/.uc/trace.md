@@ -6,7 +6,7 @@ I percorsi sono relativi alla radice della release.
 
 | Elemento | Realizzato in | Provato da |
 |---|---|---|
-| Program:Passaggi | package.json (versione), README.md, src/service.js, src/local.js, src/worker.js, wrangler.jsonc | tests/other.test.js: Cloudflare simulato |
+| Program:Passaggi | package.json (versione), README.md, src/service.js, src/local.js, src/worker.js, wrangler.jsonc | tests/other.test.js: Cloudflare simulato; tests/hostile.test.js (ingressi di testo) |
 | Module:Famiglie | src/domain.js, src/schema.js, tools/admin.js (D-04) | tests/other.test.js: Installazione |
 | Concept:Famiglia | src/domain.js, src/schema.js | tests/examples.test.js: gli esempi di Aggiungi famiglia |
 | Concept:Genitore | src/domain.js, src/schema.js | tests/examples.test.js: gli esempi di Aggiungi genitore |
@@ -36,7 +36,7 @@ I percorsi sono relativi alla radice della release.
 | Reaction:Figlio tolto | src/domain.js | tests/examples.test.js: Il posto di un figlio tolto si libera |
 | Reaction:Allenamento eliminato | src/domain.js | tests/examples.test.js: I viaggi passati si eliminano con l'allenamento |
 | Query:Settimana | src/domain.js | tests/examples.test.js: Una settimana |
-| Module:Interazione | public/index.html, public/app.js, public/style.css | prova dal vivo |
+| Module:Interazione | public/index.html, public/app.js, public/style.css | tests/hostile.test.js (le quattro schermate); prova dal vivo |
 | Screen:Settimana | src/domain.js, public/app.js | tests/other.test.js: Schermate (dati); prova dal vivo |
 | Screen:Dettaglio corsa | src/domain.js, public/app.js | tests/other.test.js: Schermate (dati); prova dal vivo |
 | Screen:Allenamenti | src/domain.js, public/app.js | tests/other.test.js: Schermate (dati); prova dal vivo |

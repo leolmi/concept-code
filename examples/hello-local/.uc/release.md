@@ -17,11 +17,15 @@ Alla 0.2 (2026-12-11):
 - Esempi: 4 su 4 superati ("Saluto"; "Nome vuoto o di soli spazi", 2 righe; "Spazi intorno
   al nome")
 - Proprietà: 0 su 0
-- Altre prove, non derivate da esempi: 5 su 5 (lunghezza del Nome; pagina e azione dal
-  servizio locale)
+- Altre prove, non derivate da esempi: 9 su 9 (lunghezza del Nome; Nome
+  su una riga, dal 2026-12-28; pagina e azione dal
+  servizio locale; testi ostili, 3 prove aggiunte il 2026-12-28)
 - Prova dal vivo: avvio con `python app.py 8765`, pagina Benvenuto (200), Saluta con
   Nome "  Leo " dal servizio: "Ciao, Leo!"; con "  ": rifiutata
-- Non verificato: la pagina nel browser (inserimento, pulsante, messaggio di rifiuto)
+- Prova dal vivo nel browser (2026-12-28), con uno script che riempie il campo e preme il
+  pulsante: "  Anna " saluta, soli spazi rifiutati con il messaggio, testi ostili mostrati come
+  testo e non eseguiti
+- Non verificato: tasto Invio; altri browser
 
 ## Lacune lasciate aperte
 

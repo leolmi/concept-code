@@ -32,7 +32,7 @@ node --test
 ```
 
 `tests/examples.test.js` contiene gli esempi del programma, `tests/properties.test.js` le
-proprietà, `tests/other.test.js` le altre prove.
+proprietà, `tests/hostile.test.js` le prove con testi ostili, `tests/other.test.js` le altre.
 
 ## Pubblicazione
 

@@ -19,6 +19,7 @@ def greet(name):
         raise Refused(MSG_NAME)
     # Un testo inserito vale senza spazi iniziali e finali; vuoto = ingresso mancante (linguaggio §6.1).
     name = name.strip()
-    if name == "" or len(name) > NAME_MAX_LENGTH:
+    # Un testo sta su una riga (linguaggio §3).
+    if name == "" or len(name) > NAME_MAX_LENGTH or "\n" in name or "\r" in name:
         raise Refused(MSG_NAME)
     return "Ciao, {}!".format(name)

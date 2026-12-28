@@ -25,8 +25,19 @@ class NameLength(unittest.TestCase):
         self.assertEqual(r.exception.message, "Scrivi il tuo nome, al più 50 caratteri.")
 
 
-class Service(unittest.TestCase):
-    """Screen:Benvenuto e Action:Saluta attraverso il servizio locale."""
+class NameOnOneLine(unittest.TestCase):
+    """Un testo sta su una riga (linguaggio §3); a capo all'inizio e alla fine sono spazi intorno."""
+
+    def test_a_capo_nel_nome(self):
+        for name in ("Anna\nBianchi", "Anna\r\nBianchi", "Anna\rBianchi"):
+            with self.subTest(name), self.assertRaises(Refused) as r:
+                greet(name)
+            self.assertEqual(r.exception.message, "Scrivi il tuo nome, al più 50 caratteri.")
+        self.assertEqual(greet("Anna\n"), "Ciao, Anna!")
+
+
+class LocalService(unittest.TestCase):
+    """Base: avvia il servizio locale. Non contiene prove."""
 
     @classmethod
     def setUpClass(cls):
@@ -45,6 +56,10 @@ class Service(unittest.TestCase):
         with urllib.request.urlopen(req) as r:
             return json.loads(r.read().decode("utf-8"))
 
+
+class Service(LocalService):
+    """Screen:Benvenuto e Action:Saluta attraverso il servizio locale."""
+
     def test_pagina(self):
         with urllib.request.urlopen(self.url + "/") as r:
             self.assertIn("<h1>Benvenuto</h1>", r.read().decode("utf-8"))
@@ -54,6 +69,38 @@ class Service(unittest.TestCase):
 
     def test_nome_mancante(self):
         self.assertEqual(self.post({}), {"rifiutata": "Scrivi il tuo nome, al più 50 caratteri."})
+
+
+class HostileText(LocalService):
+    """Testi ostili (linguaggio §6.1): un testo è sempre un dato, mai un'istruzione."""
+
+    TEXTS = [
+        "<script>alert(1)</script>",
+        "<img src=x onerror=alert(1)>",
+        '"><b>Anna</b>',
+        "&lt;b&gt;Anna&amp;",
+        "'; alert(1); //",
+        "{Nome} {} {0.__class__}",
+        "%s %(nome)s",
+        '\\", "rifiutata": "x',
+    ]
+
+    def test_testi_ostili_dal_servizio(self):
+        for text in self.TEXTS:
+            with self.subTest(text):
+                self.assertEqual(self.post({"nome": text}), {"risultato": "Ciao, %s!" % text})
+
+    def test_testi_ostili_risposta_non_e_una_pagina(self):
+        req = urllib.request.Request(self.url + "/saluta", json.dumps({"nome": self.TEXTS[0]}).encode())
+        with urllib.request.urlopen(req) as r:
+            self.assertEqual(r.headers.get_content_type(), "application/json")
+
+    def test_testi_ostili_la_pagina_scrive_solo_testo(self):
+        # Controllo sul codice della pagina: il comportamento nel browser è nella prova dal vivo.
+        with urllib.request.urlopen(self.url + "/") as r:
+            page = r.read().decode("utf-8")
+        self.assertIn("risultato.textContent = out.risultato", page)
+        self.assertNotRegex(page, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(")
 
 
 if __name__ == "__main__":

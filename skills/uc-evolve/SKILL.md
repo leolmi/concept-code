@@ -88,7 +88,11 @@ tabella "che cosa decide la release e che cosa no", cartella `.uc/`: valgono tut
    prima il dominio e la migrazione, poi il comportamento, poi l'interazione. Testi nuovi o
    cambiati alla lettera; ciò che il programma ha tolto si toglie davvero (codice, test,
    testi, dati secondo la migrazione).
-6. **Aggiornare i test** secondo il principio 5.
+6. **Aggiornare i test** secondo il principio 5. Se la differenza aggiunge o cambia un ingresso
+   di testo, o un punto in cui un testo si mostra, si conserva o si invia, si aggiungono le prove
+   con **testi ostili** (skill `uc-realize`, passo 6) per quell'ingresso e quel punto. Se la
+   release non ne ha ancora nessuna, si fanno per tutti i suoi ingressi di testo: sono prove in
+   più, che non dipendono dalla differenza, e si contano a parte in `change.md`.
 7. **Verificare.** Compilazione, poi **tutti** i test, non solo quelli toccati. La migrazione
    si prova su una copia dei dati, o su dati di prova fatti con la versione precedente. Se c'è
    interfaccia, la prova dal vivo delle schermate toccate.

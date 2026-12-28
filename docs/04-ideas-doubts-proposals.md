@@ -109,6 +109,9 @@ Il confronto dei testi è una fonte classica di differenze tra stack.
 Proposta: convenzioni di progetto obbligatorie (`Confronto testi: senza distinguere
 maiuscole, spazi esterni ignorati`), sovrascrivibili per singolo attributo.
 
+**Deciso** (2026-12-28): un `testo` sta su una riga, un `testo lungo` può andare a capo
+([Linguaggio §3](03-language.md)); la codifica dei caratteri si può uniformare (§6.1).
+
 ### B8 — Numeri e arrotondamenti · `proposta`
 Altra fonte classica di differenze: virgola mobile, arrotondamenti bancari, divisioni.
 Proposta: nessun tipo "numero" generico; `numero decimale` richiede la precisione;
@@ -481,6 +484,10 @@ Nel programma: chi può fare cosa (`Chi:`), chi vede cosa (`Vede:`), quali dati 
 personali o riservati, cosa va registrato. Nel profilo: come ci si autentica, norme da
 rispettare. Nella realizzazione: tutto il resto, applicato per default (le buone pratiche
 non si chiedono, si fanno).
+
+**Decisa per i testi** (2026-12-28): un testo inserito o ricevuto è sempre un dato, mai
+un'istruzione ([Linguaggio §6.1](03-language.md)); ogni release lo prova con testi ostili adatti
+alla sua tecnologia (skill `uc-realize`, passo 6).
 
 ---
 

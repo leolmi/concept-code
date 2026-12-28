@@ -12,7 +12,8 @@ function greet(name) {
   // Un testo inserito vale senza spazi iniziali e finali; vuoto = ingresso mancante (linguaggio §6.1).
   const value = name.trim();
   // Si contano i caratteri, non le unità UTF-16: un'emoji semplice vale uno.
-  if (value === '' || Array.from(value).length > NAME_MAX_LENGTH) return { refused: MSG_NAME };
+  // Un testo sta su una riga (linguaggio §3).
+  if (value === '' || Array.from(value).length > NAME_MAX_LENGTH || /[\r\n]/.test(value)) return { refused: MSG_NAME };
   return { result: `Ciao, ${value}!` };
 }
 

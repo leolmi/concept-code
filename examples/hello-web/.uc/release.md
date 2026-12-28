@@ -14,11 +14,13 @@ Conferme: progetto confermato dall'utente il 2026-12-24
 - Esempi: 4 su 4 superati ("Saluto"; "Nome vuoto o di soli spazi", 2 righe; "Spazi intorno
   al nome")
 - Proprietà: 0 su 0
-- Altre prove, non derivate da esempi: 6 su 6 (lunghezza e mancanza del Nome; pagina; nessun
-  invio in rete)
+- Altre prove, non derivate da esempi: 15 su 15 (lunghezza e mancanza del Nome; Nome
+  su una riga, dal 2026-12-28; pagina; nessun
+  invio in rete; testi ostili, 8 prove aggiunte il 2026-12-28)
 - Prova dal vivo: pagina servita in locale via HTTP, nel browser a larghezza di telefono (385 px):
   "  Anna " saluta, soli spazi e 51 caratteri rifiutati con il messaggio, marcatura HTML nel
-  nome mostrata come testo; pulsante e tasto Invio; a 1280 px guardato solo l'aspetto
+  nome mostrata come testo; pulsante e tasto Invio; a 1280 px guardato solo l'aspetto. Il 2026-12-28 gli 8 testi ostili dei test: mostrati come
+  testo e non eseguiti
 - Non verificato: pubblicazione in rete; telefono vero; altri browser; apertura diretta di
   `site/index.html` dal file (provata solo in un'anteprima che non carica gli script)
 
