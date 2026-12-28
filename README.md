@@ -187,6 +187,8 @@ UC is an ambitious idea and still an open one. The decisions to make, the doubts
 are collected in [Ideas, doubts, proposals](docs/04-ideas-doubts-proposals.md), each with a code
 to cite. Criticism, real cases and example programs are the most valuable contributions.
 
+[CONTRIBUTING](CONTRIBUTING.md) explains how to bring a case, discuss the language or work on the tools.
+
 ## License
 
 Copyright 2026 leolmi. Released under the [Apache License 2.0](LICENSE).

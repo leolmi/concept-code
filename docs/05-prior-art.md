@@ -17,7 +17,7 @@ l'esistenza di un'AI capace di colmare la distanza tra la descrizione e il codic
 | **Domain-Driven Design** | Linguaggio ubiquo condiviso tra esperti e sviluppatori | Il vocabolario del dominio come fondamento: è la base dei termini definiti di UC. |
 | **Low-code / no-code** | Applicazioni senza programmare | Velocità, ma legame stretto con una piattaforma: l'opposto dell'invarianza di UC. |
 | **Reverse engineering** (decompilatori, analisi di binari; per esempio skill per agenti AI come claude-reverse-engineering-skill) | Capire come funziona un software di cui non si ha il sorgente | Metodo da riprendere: ogni risultato con le sue coordinate, provenienza dichiarata (letto, ricostruito, osservato, dedotto), ipotesi e verifica, output grandi su file. Differenza: procede per domande mirate, mentre l'estrazione UC deve coprire tutto e risalire fino al significato di dominio. |
-| **Spec-driven development con AI** (spec-kit, OpenSpec, …) | Specifica prima, poi piano e codice generati dall'AI | Il precedente più vicino. Differenza: lì la specifica è un documento di partenza, poi il codice diventa la verità; in UC il programma resta la verità e il codice è sempre derivato. |
+| **Spec-driven development con AI** (spec-kit, OpenSpec, …) | Specifica prima, poi piano e codice generati dall'AI | Il precedente più vicino. Anche lì la specifica dice che cosa e perché, senza tecnologia, e in OpenSpec resta la fonte di verità. Differenza: lì la specifica vive di norma nel progetto che la realizza e ne guida le modifiche; in UC il programma sta fuori, ha un linguaggio con un controllo deterministico e può avere più realizzazioni, su stack diversi. |
 
 ## Che cosa cambia oggi
 
