@@ -10,7 +10,7 @@
    "kind": "program",
    "name": "Biblioteca",
    "files": [
-    "uc.md"
+    "concept.md"
    ],
    "summary": "",
    "elements": [
@@ -21,7 +21,7 @@
    "kind": "module",
    "name": "Soci",
    "files": [
-    "members.uc.md"
+    "members.concept.md"
    ],
    "summary": "chi usa la biblioteca, i soci e il personale.",
    "elements": [
@@ -40,7 +40,7 @@
    "kind": "module",
    "name": "Catalogo",
    "files": [
-    "catalog.uc.md"
+    "catalog.concept.md"
    ],
    "summary": "i libri e le loro copie fisiche, con lo stato di ogni copia.",
    "elements": [
@@ -60,7 +60,7 @@
    "kind": "module",
    "name": "Prestiti",
    "files": [
-    "loans.uc.md"
+    "loans.concept.md"
    ],
    "summary": "prestiti, restituzioni, multe, promemoria. È il cuore del programma.",
    "elements": [
@@ -80,7 +80,7 @@
    "kind": "module",
    "name": "Sistemi esterni",
    "files": [
-    "external.uc.md"
+    "external.concept.md"
    ],
    "summary": "la posta elettronica.",
    "elements": [
@@ -92,7 +92,7 @@
    "kind": "module",
    "name": "Interazione",
    "files": [
-    "interaction.uc.md"
+    "interaction.concept.md"
    ],
    "summary": "le schermate di bibliotecari e soci.",
    "elements": [
@@ -111,7 +111,7 @@
    "kind": "module",
    "name": "Funzionalità",
    "files": [
-    "features.uc.md"
+    "features.concept.md"
    ],
    "summary": "che cosa fa il sistema e che cosa ne ottiene chi lo usa.",
    "elements": [
@@ -136,9 +136,9 @@
    "kind": "layout",
    "name": "classic",
    "files": [
-    "layouts/classic/layout.uc.md",
-    "layouts/classic/style.uc.md",
-    "layouts/classic/windows.uc.md"
+    "layouts/classic/layout.concept.md",
+    "layouts/classic/style.concept.md",
+    "layouts/classic/windows.concept.md"
    ],
    "summary": "",
    "elements": [
@@ -153,8 +153,8 @@
    "kind": "profiles",
    "name": "profiles",
    "files": [
-    "profiles/national-network.profile.uc.md",
-    "profiles/neighborhood.profile.uc.md"
+    "profiles/national-network.profile.concept.md",
+    "profiles/neighborhood.profile.concept.md"
    ],
    "summary": "",
    "elements": [
@@ -167,7 +167,7 @@
   "Action:Aggiungi copia": {
    "class": "Action",
    "name": "Aggiungi copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 75,
    "endLine": 93,
    "area": "program",
@@ -251,7 +251,7 @@
   "Action:Aggiungi libro": {
    "class": "Action",
    "name": "Aggiungi libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 42,
    "endLine": 73,
    "area": "program",
@@ -341,7 +341,7 @@
   "Action:Cessa socio": {
    "class": "Action",
    "name": "Cessa socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 126,
    "endLine": 152,
    "area": "program",
@@ -434,7 +434,7 @@
   "Action:Dismetti copia": {
    "class": "Action",
    "name": "Dismetti copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 145,
    "endLine": 174,
    "area": "program",
@@ -513,7 +513,7 @@
   "Action:Iscrivi socio": {
    "class": "Action",
    "name": "Iscrivi socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 40,
    "endLine": 74,
    "area": "program",
@@ -593,7 +593,7 @@
   "Action:Manda in riparazione": {
    "class": "Action",
    "name": "Manda in riparazione",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 95,
    "endLine": 118,
    "area": "program",
@@ -668,7 +668,7 @@
   "Action:Presta copia": {
    "class": "Action",
    "name": "Presta copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 41,
    "endLine": 99,
    "area": "program",
@@ -815,7 +815,7 @@
   "Action:Restituisci copia": {
    "class": "Action",
    "name": "Restituisci copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 101,
    "endLine": 142,
    "area": "program",
@@ -932,7 +932,7 @@
   "Action:Riattiva socio": {
    "class": "Action",
    "name": "Riattiva socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 101,
    "endLine": 124,
    "area": "program",
@@ -1007,7 +1007,7 @@
   "Action:Rientro da riparazione": {
    "class": "Action",
    "name": "Rientro da riparazione",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 120,
    "endLine": 143,
    "area": "program",
@@ -1082,7 +1082,7 @@
   "Action:Sospendi socio": {
    "class": "Action",
    "name": "Sospendi socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 76,
    "endLine": 99,
    "area": "program",
@@ -1157,7 +1157,7 @@
   "Actor:Bibliotecario": {
    "class": "Actor",
    "name": "Bibliotecario",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 28,
    "endLine": 30,
    "area": "program",
@@ -1523,7 +1523,7 @@
   "Actor:Socio": {
    "class": "Actor",
    "name": "Socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 32,
    "endLine": 38,
    "area": "program",
@@ -1621,7 +1621,7 @@
   "Concept:Copia": {
    "class": "Concept",
    "name": "Copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 24,
    "endLine": 40,
    "area": "program",
@@ -1936,7 +1936,7 @@
   "Concept:Libro": {
    "class": "Concept",
    "name": "Libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 7,
    "endLine": 22,
    "area": "program",
@@ -2141,7 +2141,7 @@
   "Concept:Prestito": {
    "class": "Concept",
    "name": "Prestito",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 7,
    "endLine": 39,
    "area": "program",
@@ -2412,7 +2412,7 @@
   "Concept:Socio": {
    "class": "Concept",
    "name": "Socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 5,
    "endLine": 26,
    "area": "program",
@@ -2736,7 +2736,7 @@
   "ExposedService:Disponibilità libro": {
    "class": "ExposedService",
    "name": "Disponibilità libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 205,
    "endLine": 221,
    "area": "program",
@@ -2789,7 +2789,7 @@
   "ExternalSystem:Posta": {
    "class": "ExternalSystem",
    "name": "Posta",
-   "file": "external.uc.md",
+   "file": "external.concept.md",
    "line": 6,
    "endLine": 13,
    "area": "program",
@@ -2833,7 +2833,7 @@
   "Feature:Consultazione del catalogo": {
    "class": "Feature",
    "name": "Consultazione del catalogo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 24,
    "endLine": 29,
    "area": "program",
@@ -2874,7 +2874,7 @@
   "Feature:Controllo delle scadenze": {
    "class": "Feature",
    "name": "Controllo delle scadenze",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 16,
    "endLine": 22,
    "area": "program",
@@ -2915,7 +2915,7 @@
   "Feature:Gestione dei libri e delle copie": {
    "class": "Feature",
    "name": "Gestione dei libri e delle copie",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 31,
    "endLine": 36,
    "area": "program",
@@ -2974,7 +2974,7 @@
   "Feature:Gestione dei soci": {
    "class": "Feature",
    "name": "Gestione dei soci",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 38,
    "endLine": 43,
    "area": "program",
@@ -3033,7 +3033,7 @@
   "Feature:Prestito e restituzione": {
    "class": "Feature",
    "name": "Prestito e restituzione",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 7,
    "endLine": 14,
    "area": "program",
@@ -3074,7 +3074,7 @@
   "Layout:Classico": {
    "class": "Layout",
    "name": "Classico",
-   "file": "layouts/classic/layout.uc.md",
+   "file": "layouts/classic/layout.concept.md",
    "line": 1,
    "endLine": 11,
    "area": "layout",
@@ -3100,7 +3100,7 @@
   "Message:Promemoria scadenza": {
    "class": "Message",
    "name": "Promemoria scadenza",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 216,
    "endLine": 221,
    "area": "program",
@@ -3166,7 +3166,7 @@
   "Module:Catalogo": {
    "class": "Module",
    "name": "Catalogo",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 1,
    "endLine": 5,
    "area": "program",
@@ -3228,7 +3228,7 @@
   "Module:Funzionalità": {
    "class": "Module",
    "name": "Funzionalità",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 1,
    "endLine": 5,
    "area": "program",
@@ -3281,7 +3281,7 @@
   "Module:Interazione": {
    "class": "Module",
    "name": "Interazione",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 1,
    "endLine": 7,
    "area": "program",
@@ -3334,7 +3334,7 @@
   "Module:Prestiti": {
    "class": "Module",
    "name": "Prestiti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 1,
    "endLine": 5,
    "area": "program",
@@ -3414,7 +3414,7 @@
   "Module:Sistemi esterni": {
    "class": "Module",
    "name": "Sistemi esterni",
-   "file": "external.uc.md",
+   "file": "external.concept.md",
    "line": 1,
    "endLine": 4,
    "area": "program",
@@ -3448,7 +3448,7 @@
   "Module:Soci": {
    "class": "Module",
    "name": "Soci",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 1,
    "endLine": 3,
    "area": "program",
@@ -3509,7 +3509,7 @@
   "Procedure:Calcola multa": {
    "class": "Procedure",
    "name": "Calcola multa",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 144,
    "endLine": 164,
    "area": "program",
@@ -3547,7 +3547,7 @@
   "Profile:Biblioteca di quartiere": {
    "class": "Profile",
    "name": "Biblioteca di quartiere",
-   "file": "profiles/neighborhood.profile.uc.md",
+   "file": "profiles/neighborhood.profile.concept.md",
    "line": 1,
    "endLine": 28,
    "area": "profile",
@@ -3628,7 +3628,7 @@
   "Profile:Rete nazionale delle biblioteche": {
    "class": "Profile",
    "name": "Rete nazionale delle biblioteche",
-   "file": "profiles/national-network.profile.uc.md",
+   "file": "profiles/national-network.profile.concept.md",
    "line": 1,
    "endLine": 42,
    "area": "profile",
@@ -3703,7 +3703,7 @@
   "Program:Biblioteca": {
    "class": "Program",
    "name": "Biblioteca",
-   "file": "uc.md",
+   "file": "concept.md",
    "line": 1,
    "endLine": 66,
    "area": "program",
@@ -3828,7 +3828,7 @@
   "Query:Catalogo": {
    "class": "Query",
    "name": "Catalogo",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 176,
    "endLine": 203,
    "area": "program",
@@ -3977,7 +3977,7 @@
   "Query:Cerca copia": {
    "class": "Query",
    "name": "Cerca copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 185,
    "endLine": 214,
    "area": "program",
@@ -4112,7 +4112,7 @@
   "Query:Elenco soci": {
    "class": "Query",
    "name": "Elenco soci",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 154,
    "endLine": 166,
    "area": "program",
@@ -4209,7 +4209,7 @@
   "Query:I miei prestiti": {
    "class": "Query",
    "name": "I miei prestiti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 235,
    "endLine": 244,
    "area": "program",
@@ -4303,7 +4303,7 @@
   "Query:Prestiti scaduti": {
    "class": "Query",
    "name": "Prestiti scaduti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 223,
    "endLine": 233,
    "area": "program",
@@ -4434,7 +4434,7 @@
   "Reaction:Promemoria di scadenza": {
    "class": "Reaction",
    "name": "Promemoria di scadenza",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 166,
    "endLine": 183,
    "area": "program",
@@ -4511,7 +4511,7 @@
   "Screen:Banco": {
    "class": "Screen",
    "name": "Banco",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 9,
    "endLine": 23,
    "area": "program",
@@ -4611,7 +4611,7 @@
   "Screen:Catalogo": {
    "class": "Screen",
    "name": "Catalogo",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 70,
    "endLine": 80,
    "area": "program",
@@ -4716,7 +4716,7 @@
   "Screen:Elenco soci": {
    "class": "Screen",
    "name": "Elenco soci",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 25,
    "endLine": 35,
    "area": "program",
@@ -4800,7 +4800,7 @@
   "Screen:I miei prestiti": {
    "class": "Screen",
    "name": "I miei prestiti",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 105,
    "endLine": 114,
    "area": "program",
@@ -4862,7 +4862,7 @@
   "Screen:Prestiti scaduti": {
    "class": "Screen",
    "name": "Prestiti scaduti",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 95,
    "endLine": 103,
    "area": "program",
@@ -4942,7 +4942,7 @@
   "Screen:Restituzione": {
    "class": "Screen",
    "name": "Restituzione",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 55,
    "endLine": 68,
    "area": "program",
@@ -5046,7 +5046,7 @@
   "Screen:Scheda libro": {
    "class": "Screen",
    "name": "Scheda libro",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 82,
    "endLine": 93,
    "area": "program",
@@ -5152,7 +5152,7 @@
   "Screen:Scheda socio": {
    "class": "Screen",
    "name": "Scheda socio",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 37,
    "endLine": 53,
    "area": "program",
@@ -5320,7 +5320,7 @@
   "Style:Classico": {
    "class": "Style",
    "name": "Classico",
-   "file": "layouts/classic/style.uc.md",
+   "file": "layouts/classic/style.concept.md",
    "line": 1,
    "endLine": 17,
    "area": "layout",
@@ -5357,7 +5357,7 @@
   "Task:Decidere chi può usare la tessera": {
    "class": "Task",
    "name": "Decidere chi può usare la tessera",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 72,
    "endLine": 78,
    "area": "program",
@@ -5416,7 +5416,7 @@
   "Task:Iscrivere un socio": {
    "class": "Task",
    "name": "Iscrivere un socio",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 65,
    "endLine": 70,
    "area": "program",
@@ -5457,7 +5457,7 @@
   "Task:Mettere un libro a disposizione": {
    "class": "Task",
    "name": "Mettere un libro a disposizione",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 80,
    "endLine": 85,
    "area": "program",
@@ -5507,7 +5507,7 @@
   "Task:Occuparsi di una copia rovinata": {
    "class": "Task",
    "name": "Occuparsi di una copia rovinata",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 87,
    "endLine": 92,
    "area": "program",
@@ -5566,7 +5566,7 @@
   "Task:Prestare una copia": {
    "class": "Task",
    "name": "Prestare una copia",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 45,
    "endLine": 50,
    "area": "program",
@@ -5616,7 +5616,7 @@
   "Task:Restituire in tempo": {
    "class": "Task",
    "name": "Restituire in tempo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 100,
    "endLine": 105,
    "area": "program",
@@ -5657,7 +5657,7 @@
   "Task:Riprendere una copia": {
    "class": "Task",
    "name": "Riprendere una copia",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 52,
    "endLine": 57,
    "area": "program",
@@ -5698,7 +5698,7 @@
   "Task:Sollecitare chi è in ritardo": {
    "class": "Task",
    "name": "Sollecitare chi è in ritardo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 59,
    "endLine": 63,
    "area": "program",
@@ -5730,7 +5730,7 @@
   "Task:Trovare un libro da leggere": {
    "class": "Task",
    "name": "Trovare un libro da leggere",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 94,
    "endLine": 98,
    "area": "program",
@@ -5762,7 +5762,7 @@
   "Window:Banco": {
    "class": "Window",
    "name": "Banco",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 27,
    "endLine": 35,
    "area": "layout",
@@ -5797,7 +5797,7 @@
   "Window:Elenco": {
    "class": "Window",
    "name": "Elenco",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 1,
    "endLine": 10,
    "area": "layout",
@@ -5859,7 +5859,7 @@
   "Window:Scheda": {
    "class": "Window",
    "name": "Scheda",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 12,
    "endLine": 25,
    "area": "layout",
@@ -5916,32 +5916,32 @@
     {
      "class": "Action",
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 75
     }
    ],
    "usedAt": [
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 89,
      "in": "example"
     },
     {
      "element": "Feature:Gestione dei libri e delle copie",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 35,
      "in": "actions"
     },
     {
      "element": "Task:Mettere un libro a disposizione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 85,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 92,
      "in": "allows"
     }
@@ -5952,38 +5952,38 @@
     {
      "class": "Action",
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 42
     }
    ],
    "usedAt": [
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Feature:Gestione dei libri e delle copie",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 35,
      "in": "actions"
     },
     {
      "element": "Task:Mettere un libro a disposizione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 85,
      "in": "actions"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 80,
      "in": "allows"
     }
@@ -5994,32 +5994,32 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 15
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 15,
      "in": "attributes"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 50,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     }
@@ -6030,50 +6030,50 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 14
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 14,
      "in": "attributes"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 49,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 182,
      "in": "lists"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 187,
      "in": "forEach"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     }
@@ -6084,20 +6084,20 @@
     {
      "class": "Screen",
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 9
     },
     {
      "class": "Window",
      "element": "Window:Banco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 27
     }
    ],
    "usedAt": [
     {
      "element": "Window:Banco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 29,
      "in": "appliesTo"
     }
@@ -6108,26 +6108,26 @@
     {
      "class": "Program",
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 1
     }
    ],
    "usedAt": [
     {
      "element": "Layout:Classico",
-     "file": "layouts/classic/layout.uc.md",
+     "file": "layouts/classic/layout.concept.md",
      "line": 3,
      "in": "program"
     },
     {
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 3,
      "in": "program"
     },
     {
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 3,
      "in": "program"
     }
@@ -6138,7 +6138,7 @@
     {
      "class": "Profile",
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 1
     }
    ],
@@ -6149,392 +6149,392 @@
     {
      "class": "Actor",
      "element": "Actor:Bibliotecario",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 28
     }
    ],
    "usedAt": [
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 44,
      "in": "who"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 77,
      "in": "who"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 89,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 97,
      "in": "who"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 110,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 115,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 122,
      "in": "who"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 135,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 140,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 147,
      "in": "who"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 161,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 166,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 171,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 178,
      "in": "who"
     },
     {
      "element": "Feature:Consultazione del catalogo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 24,
      "in": "description"
     },
     {
      "element": "Task:Prestare una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 47,
      "in": "for"
     },
     {
      "element": "Task:Riprendere una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 54,
      "in": "for"
     },
     {
      "element": "Task:Sollecitare chi è in ritardo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 61,
      "in": "for"
     },
     {
      "element": "Task:Iscrivere un socio",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 67,
      "in": "for"
     },
     {
      "element": "Task:Decidere chi può usare la tessera",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 74,
      "in": "for"
     },
     {
      "element": "Task:Mettere un libro a disposizione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 82,
      "in": "for"
     },
     {
      "element": "Task:Occuparsi di una copia rovinata",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 89,
      "in": "for"
     },
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 13,
      "in": "for"
     },
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 27,
      "in": "for"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 39,
      "in": "for"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 59,
      "in": "for"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 72,
      "in": "for"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 79,
      "in": "allows"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 80,
      "in": "allows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 84,
      "in": "for"
     },
     {
      "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 97,
      "in": "for"
     },
     {
      "element": "Style:Classico",
-     "file": "layouts/classic/style.uc.md",
+     "file": "layouts/classic/style.concept.md",
      "line": 14,
      "in": "density"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 33,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 43,
      "in": "who"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 62,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 72,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 79,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 86,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 94,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 103,
      "in": "who"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 120,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 129,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 138,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 187,
      "in": "who"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 201,
      "in": "example"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 225,
      "in": "who"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 42,
      "in": "who"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 60,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 78,
      "in": "who"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 91,
      "in": "example"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 96,
      "in": "example"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 103,
      "in": "who"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 116,
      "in": "example"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 121,
      "in": "example"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 128,
      "in": "who"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 144,
      "in": "example"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 149,
      "in": "example"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 156,
      "in": "who"
     },
     {
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 6,
      "in": "users"
     },
     {
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 20,
      "in": "constraints"
     },
     {
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 6,
      "in": "users"
     }
@@ -6545,14 +6545,14 @@
     {
      "class": "Procedure",
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 144
     }
    ],
    "usedAt": [
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 113,
      "in": "effects"
     }
@@ -6563,112 +6563,112 @@
     {
      "class": "Module",
      "element": "Module:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 1
     },
     {
      "class": "Query",
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 176
     },
     {
      "class": "Screen",
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 70
     }
    ],
    "usedAt": [
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 192,
      "in": "example"
     },
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 35,
+     "in": "modules"
+    },
+    {
      "element": "Module:Funzionalità",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 5,
      "in": "uses"
     },
     {
      "element": "Feature:Consultazione del catalogo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 28,
      "in": "queries"
     },
     {
      "element": "Task:Mettere un libro a disposizione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 84,
      "in": "queries"
     },
     {
      "element": "Task:Occuparsi di una copia rovinata",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 91,
      "in": "queries"
     },
     {
      "element": "Task:Trovare un libro da leggere",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 98,
      "in": "queries"
     },
     {
      "element": "Module:Interazione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 7,
      "in": "uses"
     },
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 21,
      "in": "allows"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 75,
      "in": "shows"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 78,
      "in": "allows"
     },
     {
      "element": "Screen:I miei prestiti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 114,
      "in": "allows"
     },
     {
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 3,
      "in": "appliesTo"
     },
     {
      "element": "Module:Prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 5,
      "in": "uses"
     },
     {
      "element": "Actor:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 37,
      "in": "sees"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 35,
-     "in": "modules"
     }
    ]
   },
@@ -6677,62 +6677,62 @@
     {
      "class": "Query",
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 185
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Prestito e restituzione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 13,
      "in": "queries"
     },
     {
      "element": "Task:Prestare una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 49,
      "in": "queries"
     },
     {
      "element": "Task:Riprendere una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 56,
      "in": "queries"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 46,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 50,
      "in": "allows"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 51,
      "in": "allows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 62,
      "in": "shows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 66,
      "in": "allows"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 201,
      "in": "example"
     }
@@ -6743,44 +6743,44 @@
     {
      "class": "Action",
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 126
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Gestione dei soci",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 43,
      "in": "actions"
     },
     {
      "element": "Task:Decidere chi può usare la tessera",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 78,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 53,
      "in": "allows"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 33,
      "in": "example"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 144,
      "in": "example"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 149,
      "in": "example"
     }
@@ -6791,13 +6791,13 @@
     {
      "class": "Layout",
      "element": "Layout:Classico",
-     "file": "layouts/classic/layout.uc.md",
+     "file": "layouts/classic/layout.concept.md",
      "line": 1
     },
     {
      "class": "Style",
      "element": "Style:Classico",
-     "file": "layouts/classic/style.uc.md",
+     "file": "layouts/classic/style.concept.md",
      "line": 1
     }
    ],
@@ -6808,62 +6808,62 @@
     {
      "class": "Attribute",
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 29
     },
     {
      "class": "Attribute",
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 40
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 29,
      "in": "attributes"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 33,
      "in": "identifiedBy"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 40,
      "in": "rules"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 89,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 89,
      "in": "shows"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 191,
      "in": "lists"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 192,
      "in": "orderedBy"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 194,
      "in": "forEach"
     }
@@ -6874,80 +6874,80 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 12
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 12,
      "in": "attributes"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 47,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 54,
      "in": "when"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 70,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 208,
      "in": "receives"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 213,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 214,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 218,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 219,
      "in": "example"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     }
@@ -6958,88 +6958,88 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 12
     }
    ],
    "usedAt": [
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 197,
      "in": "forEach"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 228,
      "in": "orderedBy"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 230,
      "in": "forEach"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 12,
      "in": "attributes"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 18,
      "in": "identifiedBy"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 46,
      "in": "requires"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 60,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 160,
      "in": "lists"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 162,
      "in": "orderedBy"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 164,
      "in": "forEach"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 66,
-     "in": "guarantees"
     }
    ]
   },
@@ -7048,520 +7048,520 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 17
     },
     {
      "class": "Concept",
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 24
     },
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 13
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 17,
      "in": "attributes"
     },
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "in": "rules"
     },
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "in": "rules"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 40,
      "in": "rules"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 67,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 83,
      "in": "effects"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 85,
      "in": "returns"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 91,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 93,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 100,
      "in": "requires"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 103,
      "in": "when"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 106,
      "in": "effects"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 110,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 111,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 113,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 115,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 116,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 125,
      "in": "requires"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 128,
      "in": "when"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 131,
      "in": "effects"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 135,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 136,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 138,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 140,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 141,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 150,
      "in": "requires"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 153,
      "in": "when"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 154,
      "in": "when"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 157,
      "in": "effects"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 161,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 162,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 164,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 166,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 167,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 171,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 172,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 188,
      "in": "forEach"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 194,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 195,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 196,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 209,
      "in": "responds"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 214,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 214,
      "in": "example"
     },
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 65,
+     "in": "guarantees"
+    },
+    {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 51,
      "in": "allows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 67,
      "in": "allows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 68,
      "in": "allows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 89,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 93,
      "in": "allows"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 7,
      "in": "description"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 13,
      "in": "attributes"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 28,
      "in": "properties"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 29,
      "in": "properties"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 29,
      "in": "properties"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 47,
      "in": "requires"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 52,
      "in": "when"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 55,
      "in": "effects"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 55,
      "in": "effects"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 56,
      "in": "effects"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 62,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 66,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 70,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 72,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 75,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 79,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 82,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 86,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 90,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 94,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 97,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 114,
      "in": "effects"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 127,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 191,
      "in": "lists"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 197,
      "in": "forEach"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 203,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 204,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 205,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 206,
      "in": "example"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 219,
      "in": "text"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 231,
      "in": "forEach"
     },
     {
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 242,
      "in": "forEach"
     },
     {
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 10,
      "in": "data"
     },
     {
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 9,
      "in": "data"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 65,
-     "in": "guarantees"
     }
    ]
   },
@@ -7570,62 +7570,62 @@
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 14
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 14,
      "in": "attributes"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 19,
      "in": "rules"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 55,
      "in": "effects"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 89,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 122,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 131,
      "in": "example"
     },
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 178,
      "in": "example"
     },
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 179,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 207,
      "in": "example"
     }
@@ -7636,38 +7636,38 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 15
     },
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 26
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 15,
      "in": "attributes"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 26,
      "in": "rules"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 54,
      "in": "effects"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 67,
      "in": "example"
     }
@@ -7678,38 +7678,38 @@
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 15
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 15,
      "in": "attributes"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 20,
      "in": "rules"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 112,
      "in": "effects"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 140,
      "in": "example"
     },
     {
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 150,
      "in": "steps"
     }
@@ -7720,86 +7720,86 @@
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 19
     }
    ],
    "usedAt": [
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 44,
      "in": "shows"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 19,
      "in": "rules"
     },
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 21,
      "in": "rules"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 150,
      "in": "steps"
     },
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 182,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 197,
      "in": "forEach"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 218,
      "in": "subject"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 219,
      "in": "text"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 228,
      "in": "orderedBy"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 232,
      "in": "forEach"
     },
     {
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 240,
      "in": "orderedBy"
     },
     {
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 243,
      "in": "forEach"
     }
@@ -7810,44 +7810,44 @@
     {
      "class": "Action",
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 145
     }
    ],
    "usedAt": [
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 161,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 166,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 171,
      "in": "example"
     },
     {
      "element": "Feature:Gestione dei libri e delle copie",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 35,
      "in": "actions"
     },
     {
      "element": "Task:Occuparsi di una copia rovinata",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 92,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 93,
      "in": "allows"
     }
@@ -7858,26 +7858,26 @@
     {
      "class": "ExposedService",
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 205
     }
    ],
    "usedAt": [
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 213,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 218,
      "in": "example"
     },
     {
      "element": "Feature:Consultazione del catalogo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 29,
      "in": "services"
     }
@@ -7888,7 +7888,7 @@
     {
      "class": "Window",
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 1
     }
    ],
@@ -7899,62 +7899,62 @@
     {
      "class": "Screen",
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 25
     },
     {
      "class": "Query",
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 154
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Gestione dei soci",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 42,
      "in": "queries"
     },
     {
      "element": "Task:Prestare una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 49,
      "in": "queries"
     },
     {
      "element": "Task:Iscrivere un socio",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 69,
      "in": "queries"
     },
     {
      "element": "Task:Decidere chi può usare la tessera",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 77,
      "in": "queries"
     },
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 20,
      "in": "allows"
     },
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 30,
      "in": "shows"
     },
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 33,
      "in": "allows"
     },
     {
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 3,
      "in": "appliesTo"
     }
@@ -7965,14 +7965,14 @@
     {
      "class": "Module",
      "element": "Module:Funzionalità",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 1
     }
    ],
    "usedAt": [
     {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 39,
      "in": "modules"
     }
@@ -7983,38 +7983,38 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 16
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 16,
      "in": "attributes"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 51,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     }
@@ -8025,38 +8025,38 @@
     {
      "class": "Screen",
      "element": "Screen:I miei prestiti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 105
     },
     {
      "class": "Query",
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 235
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Controllo delle scadenze",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 21,
      "in": "queries"
     },
     {
      "element": "Task:Restituire in tempo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 104,
      "in": "queries"
     },
     {
      "element": "Screen:I miei prestiti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 111,
      "in": "shows"
     },
     {
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 3,
      "in": "appliesTo"
     }
@@ -8067,58 +8067,58 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 13
     }
    ],
    "usedAt": [
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 13,
      "in": "attributes"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 47,
      "in": "requires"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 51,
      "in": "when"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 60,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 71,
      "in": "example"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 66,
-     "in": "guarantees"
     }
    ]
   },
@@ -8127,14 +8127,14 @@
     {
      "class": "Module",
      "element": "Module:Interazione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 1
     }
    ],
    "usedAt": [
     {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 38,
      "in": "modules"
     }
@@ -8145,14 +8145,14 @@
     {
      "class": "Capability",
      "element": "ExternalSystem:Posta",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 9
     }
    ],
    "usedAt": [
     {
      "element": "ExternalSystem:Posta",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 9,
      "in": "capabilities"
     }
@@ -8163,38 +8163,38 @@
     {
      "class": "Action",
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 40
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Gestione dei soci",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 43,
      "in": "actions"
     },
     {
      "element": "Task:Iscrivere un socio",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 70,
      "in": "actions"
     },
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 34,
      "in": "allows"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 60,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 69,
      "in": "example"
     }
@@ -8205,266 +8205,266 @@
     {
      "class": "Concept",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 7
     },
     {
      "class": "Attribute",
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 30
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "in": "rules"
     },
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "in": "rules"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 24,
      "in": "description"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 30,
      "in": "attributes"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 54,
      "in": "when"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 57,
      "in": "effects"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 59,
      "in": "returns"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 64,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 67,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 70,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 80,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 83,
      "in": "effects"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 83,
      "in": "effects"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 89,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 91,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 93,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 182,
      "in": "lists"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 182,
      "in": "lists"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 194,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 195,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 196,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 209,
      "in": "responds"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 209,
      "in": "responds"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 214,
      "in": "example"
     },
     {
      "element": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 219,
      "in": "example"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 79,
      "in": "allows"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 80,
      "in": "allows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 85,
      "in": "about"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 89,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 92,
      "in": "allows"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 66,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 191,
      "in": "lists"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 195,
      "in": "forEach"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 203,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 204,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 205,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 206,
      "in": "example"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 219,
      "in": "text"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 231,
      "in": "forEach"
     },
     {
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 242,
      "in": "forEach"
     },
     {
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 9,
      "in": "data"
     }
@@ -8475,38 +8475,38 @@
     {
      "class": "Action",
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 95
     }
    ],
    "usedAt": [
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 110,
      "in": "example"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 115,
      "in": "example"
     },
     {
      "element": "Feature:Gestione dei libri e delle copie",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 35,
      "in": "actions"
     },
     {
      "element": "Task:Occuparsi di una copia rovinata",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 92,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 93,
      "in": "allows"
     }
@@ -8517,38 +8517,38 @@
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 16
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 16,
      "in": "attributes"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 113,
      "in": "effects"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 116,
      "in": "returns"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 126,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 135,
      "in": "example"
     }
@@ -8559,82 +8559,82 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 11
     }
    ],
    "usedAt": [
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 197,
      "in": "forEach"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 219,
      "in": "text"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 230,
      "in": "forEach"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 11,
      "in": "attributes"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 18,
      "in": "identifiedBy"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 45,
      "in": "requires"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 60,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 162,
      "in": "orderedBy"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 164,
      "in": "forEach"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 66,
-     "in": "guarantees"
     }
    ]
   },
@@ -8643,7 +8643,7 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22
     }
    ],
@@ -8654,56 +8654,56 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 10
     },
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 25
     }
    ],
    "usedAt": [
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 10,
      "in": "attributes"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 25,
      "in": "rules"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 67,
      "in": "example"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 160,
      "in": "lists"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 165,
      "in": "forEach"
     }
@@ -8714,26 +8714,26 @@
     {
      "class": "ExternalSystem",
      "element": "ExternalSystem:Posta",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 6
     }
    ],
    "usedAt": [
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 171,
      "in": "forEach"
     },
     {
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 29,
      "in": "bindings"
     },
     {
      "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 21,
      "in": "bindings"
     }
@@ -8744,56 +8744,56 @@
     {
      "class": "Action",
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 41
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Prestito e restituzione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 14,
      "in": "actions"
     },
     {
      "element": "Task:Prestare una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 50,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 51,
      "in": "allows"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 62,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 72,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 79,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 86,
      "in": "example"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 94,
      "in": "example"
     }
@@ -8804,74 +8804,74 @@
     {
      "class": "Screen",
      "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 95
     },
     {
      "class": "Query",
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 223
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Controllo delle scadenze",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 21,
      "in": "queries"
     },
     {
      "element": "Task:Sollecitare chi è in ritardo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 63,
      "in": "queries"
     },
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 17,
      "in": "shows"
     },
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 23,
      "in": "allows"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 45,
      "in": "shows"
     },
     {
      "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 100,
      "in": "shows"
     },
     {
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 3,
      "in": "appliesTo"
     },
     {
      "element": "Window:Banco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 33,
      "in": "arrangement"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 51,
      "in": "when"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 227,
      "in": "lists"
     }
@@ -8882,346 +8882,346 @@
     {
      "class": "Module",
      "element": "Module:Prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 1
     },
     {
      "class": "Concept",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 7
     }
    ],
    "usedAt": [
     {
-     "element": "Module:Funzionalità",
-     "file": "features.uc.md",
-     "line": 5,
-     "in": "uses"
-    },
-    {
-     "element": "Module:Interazione",
-     "file": "interaction.uc.md",
-     "line": 7,
-     "in": "uses"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 44,
-     "in": "shows"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 52,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
-     "line": 67,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
-     "line": 68,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
-     "line": 103,
-     "in": "allows"
-    },
-    {
-     "element": "Module:Prestiti",
-     "file": "loans.uc.md",
-     "line": 1,
-     "in": "description"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 19,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 20,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 21,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 22,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 24,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 28,
-     "in": "properties"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 29,
-     "in": "properties"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 37,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 55,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 58,
-     "in": "returns"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 65,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 69,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 74,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 89,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 96,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 106,
-     "in": "requires"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 109,
-     "in": "when"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 112,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 113,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 113,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 114,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 116,
-     "in": "returns"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 120,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 122,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 126,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 129,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 131,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 135,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 136,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 138,
-     "in": "example"
-    },
-    {
-     "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
-     "line": 140,
-     "in": "example"
-    },
-    {
-     "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
-     "line": 146,
-     "in": "receives"
-    },
-    {
-     "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
-     "line": 150,
-     "in": "steps"
-    },
-    {
-     "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
-     "line": 171,
-     "in": "forEach"
-    },
-    {
-     "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
-     "line": 178,
-     "in": "example"
-    },
-    {
-     "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
-     "line": 179,
-     "in": "example"
-    },
-    {
-     "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
-     "line": 197,
-     "in": "forEach"
-    },
-    {
-     "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
-     "line": 207,
-     "in": "example"
-    },
-    {
-     "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
-     "line": 239,
-     "in": "lists"
-    },
-    {
-     "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
-     "line": 244,
-     "in": "forEach"
-    },
-    {
-     "element": "Actor:Socio",
-     "file": "members.uc.md",
-     "line": 38,
-     "in": "sees"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 139,
-     "in": "note"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 139,
-     "in": "note"
-    },
-    {
-     "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
-     "line": 10,
-     "in": "data"
-    },
-    {
-     "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
-     "line": 9,
-     "in": "data"
-    },
-    {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 36,
      "in": "modules"
     },
     {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 65,
      "in": "guarantees"
+    },
+    {
+     "element": "Module:Funzionalità",
+     "file": "features.concept.md",
+     "line": 5,
+     "in": "uses"
+    },
+    {
+     "element": "Module:Interazione",
+     "file": "interaction.concept.md",
+     "line": 7,
+     "in": "uses"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 44,
+     "in": "shows"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 52,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Restituzione",
+     "file": "interaction.concept.md",
+     "line": 67,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Restituzione",
+     "file": "interaction.concept.md",
+     "line": 68,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Prestiti scaduti",
+     "file": "interaction.concept.md",
+     "line": 103,
+     "in": "allows"
+    },
+    {
+     "element": "Module:Prestiti",
+     "file": "loans.concept.md",
+     "line": 1,
+     "in": "description"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 19,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 20,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 21,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 22,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 24,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 28,
+     "in": "properties"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 29,
+     "in": "properties"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 37,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 55,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 58,
+     "in": "returns"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 65,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 69,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 74,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 89,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 96,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 106,
+     "in": "requires"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 109,
+     "in": "when"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 112,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 113,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 113,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 114,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 116,
+     "in": "returns"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 120,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 122,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 126,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 129,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 131,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 135,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 136,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 138,
+     "in": "example"
+    },
+    {
+     "element": "Action:Restituisci copia",
+     "file": "loans.concept.md",
+     "line": 140,
+     "in": "example"
+    },
+    {
+     "element": "Procedure:Calcola multa",
+     "file": "loans.concept.md",
+     "line": 146,
+     "in": "receives"
+    },
+    {
+     "element": "Procedure:Calcola multa",
+     "file": "loans.concept.md",
+     "line": 150,
+     "in": "steps"
+    },
+    {
+     "element": "Reaction:Promemoria di scadenza",
+     "file": "loans.concept.md",
+     "line": 171,
+     "in": "forEach"
+    },
+    {
+     "element": "Reaction:Promemoria di scadenza",
+     "file": "loans.concept.md",
+     "line": 178,
+     "in": "example"
+    },
+    {
+     "element": "Reaction:Promemoria di scadenza",
+     "file": "loans.concept.md",
+     "line": 179,
+     "in": "example"
+    },
+    {
+     "element": "Query:Cerca copia",
+     "file": "loans.concept.md",
+     "line": 197,
+     "in": "forEach"
+    },
+    {
+     "element": "Query:Cerca copia",
+     "file": "loans.concept.md",
+     "line": 207,
+     "in": "example"
+    },
+    {
+     "element": "Query:I miei prestiti",
+     "file": "loans.concept.md",
+     "line": 239,
+     "in": "lists"
+    },
+    {
+     "element": "Query:I miei prestiti",
+     "file": "loans.concept.md",
+     "line": 244,
+     "in": "forEach"
+    },
+    {
+     "element": "Actor:Socio",
+     "file": "members.concept.md",
+     "line": 38,
+     "in": "sees"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 139,
+     "in": "note"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 139,
+     "in": "note"
+    },
+    {
+     "element": "Profile:Rete nazionale delle biblioteche",
+     "file": "profiles/national-network.profile.concept.md",
+     "line": 10,
+     "in": "data"
+    },
+    {
+     "element": "Profile:Biblioteca di quartiere",
+     "file": "profiles/neighborhood.profile.concept.md",
+     "line": 9,
+     "in": "data"
     }
    ]
   },
@@ -9230,20 +9230,20 @@
     {
      "class": "Reaction",
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 166
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Controllo delle scadenze",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 22,
      "in": "reactions"
     },
     {
      "element": "Task:Restituire in tempo",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 105,
      "in": "reactions"
     }
@@ -9254,20 +9254,20 @@
     {
      "class": "Message",
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 216
     }
    ],
    "usedAt": [
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 171,
      "in": "forEach"
     },
     {
      "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 182,
      "in": "example"
     }
@@ -9278,62 +9278,62 @@
     {
      "class": "Action",
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 101
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Prestito e restituzione",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 14,
      "in": "actions"
     },
     {
      "element": "Task:Riprendere una copia",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 57,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 47,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 52,
      "in": "allows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 63,
      "in": "shows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 67,
      "in": "allows"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 120,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 129,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 138,
      "in": "example"
     }
@@ -9344,20 +9344,20 @@
     {
      "class": "Screen",
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 55
     }
    ],
    "usedAt": [
     {
      "element": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 22,
      "in": "allows"
     },
     {
      "element": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 3,
      "in": "appliesTo"
     }
@@ -9368,7 +9368,7 @@
     {
      "class": "Profile",
      "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 1
     }
    ],
@@ -9379,38 +9379,38 @@
     {
      "class": "Action",
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 101
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Gestione dei soci",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 43,
      "in": "actions"
     },
     {
      "element": "Task:Decidere chi può usare la tessera",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 78,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 53,
      "in": "allows"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 116,
      "in": "example"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 121,
      "in": "example"
     }
@@ -9421,38 +9421,38 @@
     {
      "class": "Action",
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 120
     }
    ],
    "usedAt": [
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 135,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 140,
      "in": "example"
     },
     {
      "element": "Feature:Gestione dei libri e delle copie",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 35,
      "in": "actions"
     },
     {
      "element": "Task:Occuparsi di una copia rovinata",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 92,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 93,
      "in": "allows"
     }
@@ -9463,26 +9463,26 @@
     {
      "class": "LocalName",
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 150
     }
    ],
    "usedAt": [
     {
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 150,
      "in": "steps"
     },
     {
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 151,
      "in": "steps"
     },
     {
      "element": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 152,
      "in": "steps"
     }
@@ -9493,7 +9493,7 @@
     {
      "class": "Window",
      "element": "Window:Scheda",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 12
     }
    ],
@@ -9504,26 +9504,26 @@
     {
      "class": "Screen",
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 82
     }
    ],
    "usedAt": [
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 79,
      "in": "allows"
     },
     {
      "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 80,
      "in": "allows"
     },
     {
      "element": "Window:Scheda",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 14,
      "in": "appliesTo"
     }
@@ -9534,38 +9534,38 @@
     {
      "class": "Screen",
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 37
     }
    ],
    "usedAt": [
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 34,
      "in": "allows"
     },
     {
      "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 35,
      "in": "allows"
     },
     {
      "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 68,
      "in": "allows"
     },
     {
      "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 103,
      "in": "allows"
     },
     {
      "element": "Window:Scheda",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 14,
      "in": "appliesTo"
     }
@@ -9576,22 +9576,22 @@
     {
      "class": "Module",
      "element": "Module:Sistemi esterni",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 1
     }
    ],
    "usedAt": [
     {
-     "element": "Module:Prestiti",
-     "file": "loans.uc.md",
-     "line": 5,
-     "in": "uses"
-    },
-    {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 37,
      "in": "modules"
+    },
+    {
+     "element": "Module:Prestiti",
+     "file": "loans.concept.md",
+     "line": 5,
+     "in": "uses"
     }
    ]
   },
@@ -9600,574 +9600,574 @@
     {
      "class": "Attribute",
      "element": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 12
     },
     {
      "class": "Module",
      "element": "Module:Soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 1
     },
     {
      "class": "Concept",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 5
     },
     {
      "class": "Actor",
      "element": "Actor:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 32
     }
    ],
    "usedAt": [
     {
      "element": "Module:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 5,
      "in": "uses"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 178,
      "in": "who"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 192,
      "in": "example"
     },
     {
-     "element": "Module:Funzionalità",
-     "file": "features.uc.md",
-     "line": 5,
-     "in": "uses"
-    },
-    {
-     "element": "Task:Trovare un libro da leggere",
-     "file": "features.uc.md",
-     "line": 96,
-     "in": "for"
-    },
-    {
-     "element": "Task:Restituire in tempo",
-     "file": "features.uc.md",
-     "line": 102,
-     "in": "for"
-    },
-    {
-     "element": "Module:Interazione",
-     "file": "interaction.uc.md",
-     "line": 7,
-     "in": "uses"
-    },
-    {
-     "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
-     "line": 34,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
-     "line": 35,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 40,
-     "in": "about"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 43,
-     "in": "shows"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 44,
-     "in": "shows"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 45,
-     "in": "shows"
-    },
-    {
-     "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
-     "line": 51,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Restituzione",
-     "file": "interaction.uc.md",
-     "line": 68,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:Catalogo",
-     "file": "interaction.uc.md",
-     "line": 72,
-     "in": "for"
-    },
-    {
-     "element": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
-     "line": 103,
-     "in": "allows"
-    },
-    {
-     "element": "Screen:I miei prestiti",
-     "file": "interaction.uc.md",
-     "line": 107,
-     "in": "for"
-    },
-    {
-     "element": "Style:Classico",
-     "file": "layouts/classic/style.uc.md",
-     "line": 14,
-     "in": "density"
-    },
-    {
-     "element": "Style:Classico",
-     "file": "layouts/classic/style.uc.md",
-     "line": 16,
-     "in": "tone"
-    },
-    {
-     "element": "Module:Prestiti",
-     "file": "loans.uc.md",
-     "line": 5,
-     "in": "uses"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 7,
-     "in": "description"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 12,
-     "in": "attributes"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 22,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 24,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 33,
-     "in": "example"
-    },
-    {
-     "element": "Concept:Prestito",
-     "file": "loans.uc.md",
-     "line": 37,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 46,
-     "in": "requires"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 50,
-     "in": "when"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 51,
-     "in": "when"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 55,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 55,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 62,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 65,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 72,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 74,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 79,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 81,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 86,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 89,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 94,
-     "in": "example"
-    },
-    {
-     "element": "Action:Presta copia",
-     "file": "loans.uc.md",
-     "line": 96,
-     "in": "example"
-    },
-    {
-     "element": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
-     "line": 171,
-     "in": "forEach"
-    },
-    {
-     "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
-     "line": 197,
-     "in": "forEach"
-    },
-    {
-     "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
-     "line": 219,
-     "in": "text"
-    },
-    {
-     "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
-     "line": 228,
-     "in": "orderedBy"
-    },
-    {
-     "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
-     "line": 230,
-     "in": "forEach"
-    },
-    {
-     "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
-     "line": 237,
-     "in": "who"
-    },
-    {
-     "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
-     "line": 239,
-     "in": "lists"
-    },
-    {
-     "element": "Concept:Socio",
-     "file": "members.uc.md",
-     "line": 25,
-     "in": "rules"
-    },
-    {
-     "element": "Concept:Socio",
-     "file": "members.uc.md",
-     "line": 26,
-     "in": "rules"
-    },
-    {
-     "element": "Actor:Socio",
-     "file": "members.uc.md",
-     "line": 34,
-     "in": "is"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 51,
-     "in": "when"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 54,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 56,
-     "in": "returns"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 63,
-     "in": "example"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 67,
-     "in": "example"
-    },
-    {
-     "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
-     "line": 71,
-     "in": "example"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 81,
-     "in": "requires"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 84,
-     "in": "when"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 87,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 91,
-     "in": "example"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 92,
-     "in": "example"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 94,
-     "in": "example"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 96,
-     "in": "example"
-    },
-    {
-     "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
-     "line": 97,
-     "in": "example"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 106,
-     "in": "requires"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 109,
-     "in": "when"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 112,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 116,
-     "in": "example"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 117,
-     "in": "example"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 119,
-     "in": "example"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 121,
-     "in": "example"
-    },
-    {
-     "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
-     "line": 122,
-     "in": "example"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 131,
-     "in": "requires"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 134,
-     "in": "when"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 137,
-     "in": "effects"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 144,
-     "in": "example"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 145,
-     "in": "example"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 147,
-     "in": "example"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 149,
-     "in": "example"
-    },
-    {
-     "element": "Action:Cessa socio",
-     "file": "members.uc.md",
-     "line": 150,
-     "in": "example"
-    },
-    {
-     "element": "Query:Elenco soci",
-     "file": "members.uc.md",
-     "line": 160,
-     "in": "lists"
-    },
-    {
-     "element": "Query:Elenco soci",
-     "file": "members.uc.md",
-     "line": 160,
-     "in": "lists"
-    },
-    {
-     "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
-     "line": 7,
-     "in": "users"
-    },
-    {
-     "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
-     "line": 21,
-     "in": "constraints"
-    },
-    {
-     "element": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
-     "line": 23,
-     "in": "constraints"
-    },
-    {
-     "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
-     "line": 7,
-     "in": "users"
-    },
-    {
-     "element": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
-     "line": 18,
-     "in": "constraints"
-    },
-    {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 34,
      "in": "modules"
     },
     {
      "element": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 66,
      "in": "guarantees"
+    },
+    {
+     "element": "Module:Funzionalità",
+     "file": "features.concept.md",
+     "line": 5,
+     "in": "uses"
+    },
+    {
+     "element": "Task:Trovare un libro da leggere",
+     "file": "features.concept.md",
+     "line": 96,
+     "in": "for"
+    },
+    {
+     "element": "Task:Restituire in tempo",
+     "file": "features.concept.md",
+     "line": 102,
+     "in": "for"
+    },
+    {
+     "element": "Module:Interazione",
+     "file": "interaction.concept.md",
+     "line": 7,
+     "in": "uses"
+    },
+    {
+     "element": "Screen:Elenco soci",
+     "file": "interaction.concept.md",
+     "line": 34,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Elenco soci",
+     "file": "interaction.concept.md",
+     "line": 35,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 40,
+     "in": "about"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 43,
+     "in": "shows"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 44,
+     "in": "shows"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 45,
+     "in": "shows"
+    },
+    {
+     "element": "Screen:Scheda socio",
+     "file": "interaction.concept.md",
+     "line": 51,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Restituzione",
+     "file": "interaction.concept.md",
+     "line": 68,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:Catalogo",
+     "file": "interaction.concept.md",
+     "line": 72,
+     "in": "for"
+    },
+    {
+     "element": "Screen:Prestiti scaduti",
+     "file": "interaction.concept.md",
+     "line": 103,
+     "in": "allows"
+    },
+    {
+     "element": "Screen:I miei prestiti",
+     "file": "interaction.concept.md",
+     "line": 107,
+     "in": "for"
+    },
+    {
+     "element": "Style:Classico",
+     "file": "layouts/classic/style.concept.md",
+     "line": 14,
+     "in": "density"
+    },
+    {
+     "element": "Style:Classico",
+     "file": "layouts/classic/style.concept.md",
+     "line": 16,
+     "in": "tone"
+    },
+    {
+     "element": "Module:Prestiti",
+     "file": "loans.concept.md",
+     "line": 5,
+     "in": "uses"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 7,
+     "in": "description"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 12,
+     "in": "attributes"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 22,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 24,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 33,
+     "in": "example"
+    },
+    {
+     "element": "Concept:Prestito",
+     "file": "loans.concept.md",
+     "line": 37,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 46,
+     "in": "requires"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 50,
+     "in": "when"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 51,
+     "in": "when"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 55,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 55,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 62,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 65,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 72,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 74,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 79,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 81,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 86,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 89,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 94,
+     "in": "example"
+    },
+    {
+     "element": "Action:Presta copia",
+     "file": "loans.concept.md",
+     "line": 96,
+     "in": "example"
+    },
+    {
+     "element": "Reaction:Promemoria di scadenza",
+     "file": "loans.concept.md",
+     "line": 171,
+     "in": "forEach"
+    },
+    {
+     "element": "Query:Cerca copia",
+     "file": "loans.concept.md",
+     "line": 197,
+     "in": "forEach"
+    },
+    {
+     "element": "Message:Promemoria scadenza",
+     "file": "loans.concept.md",
+     "line": 219,
+     "in": "text"
+    },
+    {
+     "element": "Query:Prestiti scaduti",
+     "file": "loans.concept.md",
+     "line": 228,
+     "in": "orderedBy"
+    },
+    {
+     "element": "Query:Prestiti scaduti",
+     "file": "loans.concept.md",
+     "line": 230,
+     "in": "forEach"
+    },
+    {
+     "element": "Query:I miei prestiti",
+     "file": "loans.concept.md",
+     "line": 237,
+     "in": "who"
+    },
+    {
+     "element": "Query:I miei prestiti",
+     "file": "loans.concept.md",
+     "line": 239,
+     "in": "lists"
+    },
+    {
+     "element": "Concept:Socio",
+     "file": "members.concept.md",
+     "line": 25,
+     "in": "rules"
+    },
+    {
+     "element": "Concept:Socio",
+     "file": "members.concept.md",
+     "line": 26,
+     "in": "rules"
+    },
+    {
+     "element": "Actor:Socio",
+     "file": "members.concept.md",
+     "line": 34,
+     "in": "is"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 51,
+     "in": "when"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 54,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 56,
+     "in": "returns"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 63,
+     "in": "example"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 67,
+     "in": "example"
+    },
+    {
+     "element": "Action:Iscrivi socio",
+     "file": "members.concept.md",
+     "line": 71,
+     "in": "example"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 81,
+     "in": "requires"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 84,
+     "in": "when"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 87,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 91,
+     "in": "example"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 92,
+     "in": "example"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 94,
+     "in": "example"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 96,
+     "in": "example"
+    },
+    {
+     "element": "Action:Sospendi socio",
+     "file": "members.concept.md",
+     "line": 97,
+     "in": "example"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 106,
+     "in": "requires"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 109,
+     "in": "when"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 112,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 116,
+     "in": "example"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 117,
+     "in": "example"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 119,
+     "in": "example"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 121,
+     "in": "example"
+    },
+    {
+     "element": "Action:Riattiva socio",
+     "file": "members.concept.md",
+     "line": 122,
+     "in": "example"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 131,
+     "in": "requires"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 134,
+     "in": "when"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 137,
+     "in": "effects"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 144,
+     "in": "example"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 145,
+     "in": "example"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 147,
+     "in": "example"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 149,
+     "in": "example"
+    },
+    {
+     "element": "Action:Cessa socio",
+     "file": "members.concept.md",
+     "line": 150,
+     "in": "example"
+    },
+    {
+     "element": "Query:Elenco soci",
+     "file": "members.concept.md",
+     "line": 160,
+     "in": "lists"
+    },
+    {
+     "element": "Query:Elenco soci",
+     "file": "members.concept.md",
+     "line": 160,
+     "in": "lists"
+    },
+    {
+     "element": "Profile:Rete nazionale delle biblioteche",
+     "file": "profiles/national-network.profile.concept.md",
+     "line": 7,
+     "in": "users"
+    },
+    {
+     "element": "Profile:Rete nazionale delle biblioteche",
+     "file": "profiles/national-network.profile.concept.md",
+     "line": 21,
+     "in": "constraints"
+    },
+    {
+     "element": "Profile:Rete nazionale delle biblioteche",
+     "file": "profiles/national-network.profile.concept.md",
+     "line": 23,
+     "in": "constraints"
+    },
+    {
+     "element": "Profile:Biblioteca di quartiere",
+     "file": "profiles/neighborhood.profile.concept.md",
+     "line": 7,
+     "in": "users"
+    },
+    {
+     "element": "Profile:Biblioteca di quartiere",
+     "file": "profiles/neighborhood.profile.concept.md",
+     "line": 18,
+     "in": "constraints"
     }
    ]
   },
@@ -10176,38 +10176,38 @@
     {
      "class": "Action",
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 76
     }
    ],
    "usedAt": [
     {
      "element": "Feature:Gestione dei soci",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 43,
      "in": "actions"
     },
     {
      "element": "Task:Decidere chi può usare la tessera",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 78,
      "in": "actions"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 53,
      "in": "allows"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 91,
      "in": "example"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 96,
      "in": "example"
     }
@@ -10218,158 +10218,158 @@
     {
      "class": "Attribute",
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 31
     },
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 16
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "in": "rules"
     },
     {
      "element": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 31,
      "in": "attributes"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 106,
      "in": "effects"
     },
     {
      "element": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 113,
      "in": "example"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 131,
      "in": "effects"
     },
     {
      "element": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 138,
      "in": "example"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 157,
      "in": "effects"
     },
     {
      "element": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 164,
      "in": "example"
     },
     {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 89,
      "in": "shows"
     },
     {
      "element": "Window:Scheda",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 17,
      "in": "arrangement"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 56,
      "in": "effects"
     },
     {
      "element": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 70,
      "in": "example"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 114,
      "in": "effects"
     },
     {
      "element": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 127,
      "in": "example"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 196,
      "in": "forEach"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 16,
      "in": "attributes"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 87,
      "in": "effects"
     },
     {
      "element": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 94,
      "in": "example"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 112,
      "in": "effects"
     },
     {
      "element": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 119,
      "in": "example"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 137,
      "in": "effects"
     },
     {
      "element": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 147,
      "in": "example"
     },
     {
      "element": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 166,
      "in": "forEach"
     }
@@ -10380,34 +10380,34 @@
     {
      "class": "Attribute",
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 14
     }
    ],
    "usedAt": [
     {
+     "element": "Program:Biblioteca",
+     "file": "concept.md",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
      "element": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 43,
      "in": "shows"
     },
     {
      "element": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 14,
      "in": "attributes"
     },
     {
      "element": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 48,
      "in": "requires"
-    },
-    {
-     "element": "Program:Biblioteca",
-     "file": "uc.md",
-     "line": 66,
-     "in": "guarantees"
     }
    ]
   },
@@ -10416,92 +10416,92 @@
     {
      "class": "Attribute",
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 13
     }
    ],
    "usedAt": [
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 13,
      "in": "attributes"
     },
     {
      "element": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 19,
      "in": "identifiedBy"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 48,
      "in": "requires"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 63,
      "in": "example"
     },
     {
      "element": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 69,
      "in": "example"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 182,
      "in": "lists"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 184,
      "in": "orderedBy"
     },
     {
      "element": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 186,
      "in": "forEach"
     },
     {
      "element": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 88,
      "in": "shows"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 191,
      "in": "lists"
     },
     {
      "element": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 195,
      "in": "forEach"
     },
     {
      "element": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 219,
      "in": "text"
     },
     {
      "element": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 231,
      "in": "forEach"
     },
     {
      "element": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 242,
      "in": "forEach"
     }

@@ -1,16 +1,16 @@
-# Strumenti del nucleo UC
+# Strumenti del nucleo Concept Code
 
-Strumenti deterministici che lavorano su un progetto UC, validi con qualunque AI o editor.
+Strumenti deterministici che lavorano su un progetto Concept Code, validi con qualunque AI o editor.
 Solo libreria standard di Python; nessuna installazione.
 
 ```
-python -I tools/uc.py parse <progetto> [--out <file>]   modello dell'ontologia in JSON
-python -I tools/uc.py check <progetto> [--json]          errori, avvisi e formato
-python -I tools/uc.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
-python -I tools/uc.py map <progetto> [--out <file>]      mappa da esplorare nel browser (uc-map.html)
-python -I tools/uc.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
-python -I tools/uc.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
-python -I tools/uc.py lexicon [--check]                  rigenera (o confronta) il lessico
+python -I tools/concept.py parse <progetto> [--out <file>]   modello dell'ontologia in JSON
+python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato
+python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
+python -I tools/concept.py map <progetto> [--out <file>]      mappa da esplorare nel browser (concept-map.html)
+python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
+python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
+python -I tools/concept.py lexicon [--check]                  rigenera (o confronta) il lessico
 python -I tools/tests/run.py                             test
 ```
 
@@ -18,14 +18,14 @@ python -I tools/tests/run.py                             test
 
 | Parte | File | Che cosa fa |
 |---|---|---|
-| Lessico | `uclib/lexicon.py`, `lexicon/it.json` | Ricava dalle tabelle di `docs/07-ontology.md` le parole chiave di una lingua e le lega agli identificatori dell'ontologia, compresi gli insiemi chiusi delle tabelle **Valore** (convenzioni, tipi di valore, parole della diagnostica). Non si scrive a mano: `uc.py lexicon` lo rigenera, il test controlla che sia allineato. |
-| Parser strutturale | `uclib/structure.py` | File → dichiarazioni → sezioni → clausole → voci, esempi e tabelle, con file e riga d'origine. Un'etichetta di un'altra classe, o quasi uguale a una nota, resta come clausola sconosciuta (ERR11). |
-| Livello semantico | `uclib/model.py` | Termini definiti e riferimenti; attributi; tipo di regole ed effetti dalla forma della frase; messaggi di rifiuto; esempi (tabelle di casi, `come in`); voci di `Permette:`; dati del programma. Le condizioni restano testo: le interpreta l'AI, in `uc.lock`. |
-| Controllo | `uclib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. |
-| Indice | `uclib/index.py` | Per ogni elemento: file, righe di inizio e fine, modulo, sintesi, termini che definisce, elementi che usa e da cui è usato (con le clausole e le righe). Per ogni termine: definizioni e usi. I gruppi seguono l'ordine di lettura: `uc.md`, i moduli di `Moduli:`, i layout, i profili. Con `--md` una pagina da leggere, con link relativi alla radice del progetto. |
-| Fatti | `uclib/facts.py` | Che cosa creano o eliminano azioni e reazioni, e quali reazioni ne conseguono. Lo usano il controllo (WRN12) e la mappa. |
-| Mappa | `uclib/map.py`, `uclib/map.html` | La pagina da esplorare nel browser (vedi sotto). |
-| Diff semantico | `uclib/diff.py` | Confronta due versioni per elemento (`Classe:Nome`), non per righe: elementi aggiunti, tolti, rinominati (stessa classe, contenuto simile), cambiati; per ogni clausola le voci aggiunte, tolte, modificate o riordinate; gli elementi che usano quello cambiato, da rivedere. Le versioni sono due cartelle, due revisioni git (lette con `git show`, senza toccare il repository) o modelli salvati con `parse --out`: così una release conserva il programma che realizza (`.uc/program.model.json`) e lo confronta con quello attuale. |
+| Lessico | `conceptlib/lexicon.py`, `lexicon/it.json` | Ricava dalle tabelle di `docs/07-ontology.md` le parole chiave di una lingua e le lega agli identificatori dell'ontologia, compresi gli insiemi chiusi delle tabelle **Valore** (convenzioni, tipi di valore, parole della diagnostica). Non si scrive a mano: `concept.py lexicon` lo rigenera, il test controlla che sia allineato. |
+| Parser strutturale | `conceptlib/structure.py` | File → dichiarazioni → sezioni → clausole → voci, esempi e tabelle, con file e riga d'origine. Un'etichetta di un'altra classe, o quasi uguale a una nota, resta come clausola sconosciuta (ERR11). |
+| Livello semantico | `conceptlib/model.py` | Termini definiti e riferimenti; attributi; tipo di regole ed effetti dalla forma della frase; messaggi di rifiuto; esempi (tabelle di casi, `come in`); voci di `Permette:`; dati del programma. Le condizioni restano testo: le interpreta l'AI, in `concept.lock`. |
+| Controllo | `conceptlib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. |
+| Indice | `conceptlib/index.py` | Per ogni elemento: file, righe di inizio e fine, modulo, sintesi, termini che definisce, elementi che usa e da cui è usato (con le clausole e le righe). Per ogni termine: definizioni e usi. I gruppi seguono l'ordine di lettura: `concept.md`, i moduli di `Moduli:`, i layout, i profili. Con `--md` una pagina da leggere, con link relativi alla radice del progetto. |
+| Fatti | `conceptlib/facts.py` | Che cosa creano o eliminano azioni e reazioni, e quali reazioni ne conseguono. Lo usano il controllo (WRN12) e la mappa. |
+| Mappa | `conceptlib/map.py`, `conceptlib/map.html` | La pagina da esplorare nel browser (vedi sotto). |
+| Diff semantico | `conceptlib/diff.py` | Confronta due versioni per elemento (`Classe:Nome`), non per righe: elementi aggiunti, tolti, rinominati (stessa classe, contenuto simile), cambiati; per ogni clausola le voci aggiunte, tolte, modificate o riordinate; gli elementi che usano quello cambiato, da rivedere. Le versioni sono due cartelle, due revisioni git (lette con `git show`, senza toccare il repository) o modelli salvati con `parse --out`: così una release conserva il programma che realizza (`.concept/program.model.json`) e lo confronta con quello attuale. |
 
 
 ## Controllo
@@ -59,7 +59,7 @@ due versioni.
 
 ## Mappa
 
-`uc map` scrive `uc-map.html` nel progetto (non si versiona): una pagina sola, senza
+`concept map` scrive `concept-map.html` nel progetto (non si versiona): una pagina sola, senza
 rete, che presenta il programma come un grafo in cui muoversi un nodo alla volta. I nodi sono
 attori, funzionalità (che si aprono in azioni, interrogazioni, reazioni e servizi esposti) e informazioni (i concetti); le
 funzionalità si collegano fra loro solo attraverso le informazioni. **Ingresso** è ciò che viene da
@@ -70,11 +70,11 @@ scattare un'azione o il tempo, e stanno nella funzionalità che le provoca (o in
 con `Reazioni:`). Sotto il nodo, il
 dettaglio con file e riga e gli elementi da rivedere se lo si cambia.
 La sintesi in apertura è la descrizione sotto `# Programma:`; Funzionalità e Compiti sono quelli
-del programma (linguaggio §11.4). Se non ne dichiara, al posto delle funzionalità ci sono i moduli. Codice in `uclib/map.py`, pagina in `uclib/map.html`.
+del programma (linguaggio §11.4). Se non ne dichiara, al posto delle funzionalità ci sono i moduli. Codice in `conceptlib/map.py`, pagina in `conceptlib/map.html`.
 
-Se `uc-map.html` esiste già, l'hook del plugin (`hooks/check_uc.py`) la rigenera ogni volta che
+Se `concept-map.html` esiste già, l'hook del plugin (`hooks/check_concept.py`) la rigenera ogni volta che
 l'AI scrive un file del programma con gli strumenti di scrittura; la pagina aperta va ricaricata.
-Dopo modifiche a mano o da terminale si rilancia `uc map`. Per smettere basta cancellarla.
+Dopo modifiche a mano o da terminale si rilancia `concept map`. Per smettere basta cancellarla.
 
 ## Diff
 
@@ -83,7 +83,7 @@ una dichiarazione in un altro file (segnalato come `movedFrom`). Gli attributi s
 per nome e le convenzioni per tipo, così un cambio di tipo o di valore è una voce modificata,
 non una tolta e una aggiunta; le altre voci si accoppiano per somiglianza del testo. L'ordine
 conta solo dove lo dice il linguaggio (`Quando:`, `Moduli:`, `Passi:`, `Ordinati per:`).
-È la base di `uc-evolve`: la differenza fra la versione che una release realizza e quella
+È la base di `concept-evolve`: la differenza fra la versione che una release realizza e quella
 attuale dice quali parti del codice toccare.
 
 Funzionalità, Compiti, il modulo che contiene solo quelli e, del programma, descrizione, intento,
@@ -102,4 +102,4 @@ loro elemento. Un tipo premesso al nome (`la Schermata Allenamenti`) sceglie la 
 
 `tests/expected/` contiene il modello dell'esempio `examples/library` e del progetto minimo
 `tests/fixtures/cases`, e l'indice della biblioteca. Dopo una modifica voluta al parser si rigenerano con
-`UC_UPDATE_EXPECTED=1 python -I tools/tests/run.py` e si rilegge la differenza.
+`CONCEPT_UPDATE_EXPECTED=1 python -I tools/tests/run.py` e si rilegge la differenza.

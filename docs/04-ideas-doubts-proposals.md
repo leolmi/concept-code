@@ -11,7 +11,7 @@ validare), `decisa`.
 ## A. Fondamenta
 
 ### A1 — Quanto formale dev'essere la grammatica? · `aperta`
-Il dilemma centrale di UC. Una grammatica chiusa (ogni frase segue uno schema) è
+Il dilemma centrale di Concept Code. Una grammatica chiusa (ogni frase segue uno schema) è
 interpretabile in modo deterministico ma rischia di diventare COBOL: verbosa e rigida.
 Una grammatica aperta (linguaggio naturale con poche regole) è piacevole ma ambigua.
 
@@ -24,13 +24,13 @@ Opzioni:
 
 Proposta: **opzione 2**. La struttura si analizza senza AI (strumenti semplici, veloci,
 affidabili); le frasi le interpreta l'AI, ma l'interpretazione è resa esplicita e congelata
-in `uc.lock`. Col tempo, le forme di frase più frequenti possono diventare schemi chiusi.
+in `concept.lock`. Col tempo, le forme di frase più frequenti possono diventare schemi chiusi.
 
 ### A2 — L'AI è non deterministica: come garantire "esattamente lo stesso software"? · `proposta`
 Due generazioni dallo stesso programma possono produrre codice diverso.
 
 Proposta: la garanzia non sta nel codice ma in tre cose:
-- l'**interpretazione congelata** (`uc.lock`): il significato non cambia tra una generazione
+- l'**interpretazione congelata** (`concept.lock`): il significato non cambia tra una generazione
   e l'altra;
 - gli **esempi** e le **proprietà**: ogni realizzazione deve superarli;
 - i **livelli di equivalenza** dichiarati (E1–E5, vedi [Architettura](02-architecture.md)).
@@ -54,14 +54,17 @@ Casi grigi:
 Criterio proposto: sta nel programma ciò che **resterebbe vero in qualunque contesto d'uso**.
 Se una frase è vera solo per un certo cliente, una certa scala o un certo luogo, va nel profilo.
 
-### A4 — UC descrive un sistema o un'intera organizzazione? · `aperta`
-Un programma UC può descrivere anche processi in cui il software è solo una parte
+### A4 — Concept Code descrive un sistema o un'intera organizzazione? · `aperta`
+Un programma Concept Code può descrivere anche processi in cui il software è solo una parte
 (passi manuali, approvazioni su carta). Utile per il contesto, ma rischia di confondere
 ciò che il software deve fare. Possibile soluzione: marcare le azioni `fuori dal sistema`.
 
-### A5 — Nome del linguaggio · `aperta`
-"Uman-Code" (UC). Varianti: "Human-Code" (più internazionale), "UmanCode".
-Da decidere prima di qualunque pubblicazione.
+### A5 — Nome del linguaggio · `decisa`
+**Concept Code** (2026-12-28): il codice dei concetti, cioè dell'idea, senza la sua realizzazione.
+Sostituisce "Uman-Code" (UC), che in inglese sembra un refuso. In file, cartelle e comandi si usa
+la parola intera, `concept`; mai la sigla `cc`, già del compilatore C e di Claude Code.
+Nella prosa si scrive sempre "Concept Code", mai "Concept" da solo, per non confonderlo con i
+concetti del linguaggio.
 
 ---
 
@@ -157,10 +160,10 @@ modificabili da un amministratore? Proposta: `Parametro: Limite prestiti = 5,
 modificabile da un Amministratore`. I dati iniziali (tabelle di riferimento, utenti iniziali)
 in file dedicati.
 
-### B15 — Forma del file: `.uc.md` o `.uc`? · `proposta`
-`.uc.md` si vede bene ovunque (GitHub, editor) ma eredita le ambiguità del Markdown
-(diversi dialetti, indentazione). `.uc` è più pulito ma richiede strumenti.
-Proposta: `.uc.md` con un sottoinsieme rigoroso di Markdown (CommonMark), definito nella
+### B15 — Forma del file: `.concept.md` o `.concept`? · `proposta`
+`.concept.md` si vede bene ovunque (GitHub, editor) ma eredita le ambiguità del Markdown
+(diversi dialetti, indentazione). `.concept` è più pulito ma richiede strumenti.
+Proposta: `.concept.md` con un sottoinsieme rigoroso di Markdown (CommonMark), definito nella
 specifica.
 
 ### B16 — Riferimenti agli esempi · `aperta`
@@ -172,7 +175,7 @@ separano? Proposta alternativa: dichiarazione esplicita a tabella dei dati dell'
 Molti gestionali conservano ogni versione di un elemento: la riga originale, le modifiche
 successive come nuove righe collegate all'originale, un indicatore di versione attiva, chi ha
 modificato, quando e perché. Agli utenti è visibile (schermate di storico, motivo obbligatorio
-della modifica). UC 0.1 non ha un costrutto per dirlo.
+della modifica). Concept Code 0.1 non ha un costrutto per dirlo.
 Opzioni:
 1. una clausola del concetto: `Storico: si conserva ogni versione, con chi, quando e il Motivo
    della modifica`, che rende disponibili espressioni come "la versione del Y in vigore il …";
@@ -183,7 +186,7 @@ Decisa (2026-12-09, primo caso reale): opzione 1, clausola `Storico:` (`03-langu
 ### B18 — Concetti custoditi da un sistema esterno · `decisa`
 Un programma può mostrare e modificare elementi che **non conserva lui**: li custodisce un
 sistema esterno, che ne applica anche le regole (caso tipico: un'interfaccia sopra un servizio
-di un altro gruppo, o la prima fase di un'estrazione che si limita al frontend). UC 0.1 sa
+di un altro gruppo, o la prima fase di un'estrazione che si limita al frontend). Concept Code 0.1 sa
 dire che un sistema esterno "sa fare" qualcosa, ma non che un concetto è suo.
 Proposta: una clausola del concetto, `Custodito da: <Sistema esterno>`. Significato:
 - gli attributi e le regole scritti nel concetto sono **quelli che il programma conosce e
@@ -305,9 +308,9 @@ realizzare, e la Simulazione (sezione E).
 ### B22 — Funzionalità: che cosa fa il sistema · `decisa`
 Adottata il 2026-12-25: [Linguaggio §11.4](03-language.md), [Ontologia §3](07-ontology.md).
 
-Chi apre un programma UC trova l'intento, i moduli e poi subito azioni e concetti. Manca il
+Chi apre un programma Concept Code trova l'intento, i moduli e poi subito azioni e concetti. Manca il
 livello di mezzo: l'elenco di ciò che il sistema fa, da cui scendere ai dettagli e capire dove
-intervenire. Il prototipo della mappa (`uc map`, su `examples/carpool/`) ha mostrato che servono
+intervenire. Il prototipo della mappa (`concept map`, su `examples/carpool/`) ha mostrato che servono
 due livelli diversi, da non confondere:
 - la **Funzionalità** dice che cosa fa il sistema: "Sottoscrizione dei guidatori";
 - il **Compito** (B21) dice che cosa ottiene un attore: "Trovare un passaggio per mio figlio".
@@ -335,7 +338,7 @@ Versione: 0.2
 ```
 
 **2. Le funzionalità**: una dichiarazione `# Funzionalità:`, in un modulo proprio
-(`features.uc.md`) che usa tutti gli altri, come Interazione.
+(`features.concept.md`) che usa tutti gli altri, come Interazione.
 
 ```markdown
 # Funzionalità: Sottoscrizione dei guidatori
@@ -401,7 +404,7 @@ Domande:
   turni) deve rimandare alla voce di `Fuori perimetro:`?
 - nell'estrazione le funzionalità si possono proporre dal menu del software originale?
 
-**Prova su Biblioteca** (2026-12-25, ora in `examples/library/features.uc.md`): 5 funzionalità e 9 compiti
+**Prova su Biblioteca** (2026-12-25, ora in `examples/library/features.concept.md`): 5 funzionalità e 9 compiti
 (7 del Bibliotecario, 2 del Socio) coprono tutte le azioni, le interrogazioni e la reazione.
 - *Regge*: ogni azione sta in una sola funzionalità senza forzature; i moduli Catalogo e Prestiti si
   dividono in due funzionalità ciascuno; la reazione a orario ha trovato posto da sé.
@@ -428,7 +431,7 @@ Domande:
 La scelta deve essere **spiegabile** e **riproducibile**: dato lo stesso profilo,
 la stessa scelta. Proposta: l'AI produce un documento di decisioni (una per riga:
 decisione, alternative scartate, punto del profilo che la motiva). Le decisioni vengono
-anch'esse congelate, nella `.uc/` della release (C10), e cambiano solo se cambiano il
+anch'esse congelate, nella `.concept/` della release (C10), e cambiano solo se cambiano il
 profilo o il layout, o se l'autore lo chiede.
 
 ### C2 — Tecnologie imposte · `decisa`
@@ -473,9 +476,9 @@ preciso del programma, conservate tra rigenerazioni; riportare ogni modifica nel
 programma.
 
 ### C8 — Prestazioni e algoritmi · `aperta`
-Un programma UC dice *che cosa* calcolare. Per software in cui il *come* è il prodotto
-(motori di ricerca, compressione, grafica, giochi, calcolo scientifico), UC basta?
-Ipotesi: UC copre bene i **sistemi informativi e i processi**; per i domini algoritmici
+Un programma Concept Code dice *che cosa* calcolare. Per software in cui il *come* è il prodotto
+(motori di ricerca, compressione, grafica, giochi, calcolo scientifico), Concept Code basta?
+Ipotesi: Concept Code copre bene i **sistemi informativi e i processi**; per i domini algoritmici
 il Procedimento diventa la parte principale e il vantaggio si riduce. Da verificare su
 esempi.
 
@@ -487,7 +490,7 @@ non si chiedono, si fanno).
 
 **Decisa per i testi** (2026-12-28): un testo inserito o ricevuto è sempre un dato, mai
 un'istruzione ([Linguaggio §6.1](03-language.md)); ogni release lo prova con testi ostili adatti
-alla sua tecnologia (skill `uc-realize`, passo 6).
+alla sua tecnologia (skill `concept-realize`, passo 6).
 
 ---
 
@@ -495,18 +498,18 @@ alla sua tecnologia (skill `uc-realize`, passo 6).
 Idea dell'autore (2026-12-09), applicata ad [Architettura](02-architecture.md),
 [Linguaggio §7.5–7.6](03-language.md) ed esempio Biblioteca.
 
-- **Principio**: lo sviluppatore lavora solo sul progetto UC (programma e layout); le
+- **Principio**: lo sviluppatore lavora solo sul progetto Concept Code (programma e layout); le
   modifiche arrivano di riflesso alle release coinvolte (vedi C5).
-- **Progetto UC** con il nome del software (`mio-progetto`); **release** con nel nome la
+- **Progetto Concept Code** con il nome del software (`mio-progetto`); **release** con nel nome la
   specifica che le individua (`mio-progetto-<specifica>`). In estrazione l'originale è la
-  prima release e il progetto UC prende il suffisso `.uc`.
+  prima release e il progetto Concept Code prende il suffisso `.concept`.
 - **Layout** in `layouts/<nome>/`, più d'uno per progetto: solo grafica, indipendente dai
   componenti. Dà l'impronta a tutte le finestre simili (`# Finestra:` con `Vale per:` e
   `Disposizione:`), più lo stile e i materiali. `Disposizione:` esce dalle Schermate,
   lo stile dalla radice del programma.
 - **Materiali** di riferimento: i dettagli veri si trattano nella release, che può
   promuoverli nel layout perché valgano per tutte.
-- **Release** con una cartella `.uc/` persistita: versioni di programma, profilo e layout;
+- **Release** con una cartella `.concept/` persistita: versioni di programma, profilo e layout;
   scelte architetturali e verticali (ADR); corrispondenza layout → componenti; dettagli
   grafici non promossi; approvazione dell'aspetto.
 - **Rispetto del layout** (E4): disposizione delle finestre come nel layout; colori,
@@ -536,7 +539,7 @@ Confronto a scatola nera: stessi ingressi al vecchio e al nuovo sistema, stesse 
 Gli esempi del programma estratto si generano anche dal traffico reale (anonimizzato).
 
 ### D4 — Dimensioni · `aperta`
-Un gestionale di 2 milioni di righe produce un programma UC di quante pagine?
+Un gestionale di 2 milioni di righe produce un programma Concept Code di quante pagine?
 Se il programma è troppo lungo per essere letto, il principio P1 cade. Ipotesi da
 verificare: il codice applicativo contiene una gran parte di "come" che sparisce;
 ci si aspetta un rapporto di almeno 10:1. Da misurare.
@@ -575,11 +578,11 @@ engineering (vedi [Estrazione, Senza sorgenti](06-extraction.md#senza-sorgenti-c
 gli strati 4 e 5 e i servizi esposti si ricavano anche navigando l'applicazione in
 esecuzione e dal traffico.
 
-### D10 — Una skill di estrazione UC · `decisa`
+### D10 — Una skill di estrazione Concept Code · `decisa`
 Struttura ispirata alle skill di reverse engineering: un file principale breve con il
 metodo, guide per tecnologia caricate solo quando servono, script deterministici di
 inventario, un modello per registro e mappa di tracciabilità.
-Realizzata in `skills/uc-extraction/` (regole provvisorie 0.1, guide Java/Spring/JPA,
+Realizzata in `skills/concept-extraction/` (regole provvisorie 0.1, guide Java/Spring/JPA,
 SQL/Oracle, Angular, script di inventario deterministici). Le regole crescono con i casi reali:
 ogni scelta nuova diventa una regola con codice stabile.
 Dubbio: gli script di inventario vanno scritti per ogni stack, ed è il costo principale;
@@ -592,7 +595,7 @@ generatori di OpenAPI).
 
 - **Parafrasi inversa come prova di comprensione**: l'AI riscrive ogni regola con parole
   diverse; se l'autore non si riconosce nella riscrittura, la regola è ambigua.
-- **Programma come contratto**: un programma UC firmato tra cliente e fornitore; la
+- **Programma come contratto**: un programma Concept Code firmato tra cliente e fornitore; la
   conformità si verifica eseguendo gli esempi. Collaudo automatico.
 - **Diff di significato**: tra due versioni di un programma, mostrare cosa cambia nel
   comportamento, non nel testo ("da ora un Socio sospeso non può più restituire").
@@ -601,8 +604,8 @@ generatori di OpenAPI).
 - **Domande guidate**: per scrivere un programma da zero, l'AI intervista l'esperto e
   produce il programma; l'esperto vede crescere il testo e lo corregge.
 - **Libreria standard di moduli**: Anagrafiche, Indirizzi, Pagamenti, Utenti e permessi,
-  Notifiche, Documenti — moduli UC riusabili, da importare con `Usa:`.
-- **Programmi UC come documentazione viva** anche senza rigenerare nulla: estrarre il
+  Notifiche, Documenti — moduli Concept Code riusabili, da importare con `Usa:`.
+- **Programmi Concept Code come documentazione viva** anche senza rigenerare nulla: estrarre il
   programma da un sistema esistente ha valore di per sé (onboarding, analisi, audit).
 - **Misura di qualità del programma**: copertura degli esempi, numero di convenzioni
   applicate implicitamente, numero di comportamenti incerti residui.
@@ -616,7 +619,7 @@ generatori di OpenAPI).
 | Rischio | Mitigazione |
 |---|---|
 | Diventare COBOL: verboso, rigido, alla fine letto solo dai tecnici | Esempi reali scritti da non tecnici; misura della leggibilità; struttura chiusa ma frasi libere (A1) |
-| Falsa sicurezza: il programma "sembra" completo ma la realizzazione colma i vuoti a modo suo | Nessuna ambiguità silenziosa (P5), `uc.lock`, copertura degli esempi |
+| Falsa sicurezza: il programma "sembra" completo ma la realizzazione colma i vuoti a modo suo | Nessuna ambiguità silenziosa (P5), `concept.lock`, copertura degli esempi |
 | Dipendenza da un modello AI specifico | Forma canonica e esempi indipendenti dall'AI; più AI devono produrre la stessa interpretazione |
 | Programmi enormi e illeggibili | Moduli, libreria standard, misura D4 |
 | Il profilo cambia di nascosto il significato | Segnalazione obbligatoria (C4) |
@@ -651,7 +654,7 @@ generatori di OpenAPI).
 6. **Editor**: evidenziazione dei termini, navigazione (vai alla definizione), anteprima
    della parafrasi canonica, segnalazioni in linea.
 
-### H2 — Interprete UC "diretto" · `idea`
+### H2 — Interprete Concept Code "diretto" · `idea`
 Invece di generare codice, un interprete potrebbe **eseguire direttamente** il programma
 interpretato (forma canonica + motore di regole). Utile per prototipi immediati e come
 **realizzazione di riferimento** contro cui confrontare le altre.
@@ -664,4 +667,4 @@ naturale generata.
 
 ### H4 — Integrazione con gli strumenti AI esistenti · `idea`
 Un plugin/skill per agenti di sviluppo (es. Claude Code) che: controlla il programma,
-genera la realizzazione nel repository, esegue gli esempi, mantiene `uc.lock`.
+genera la realizzazione nel repository, esegue gli esempi, mantiene `concept.lock`.

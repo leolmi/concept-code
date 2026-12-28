@@ -6,7 +6,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from uclib import check, index, lexicon, model  # noqa: E402
+from conceptlib import check, index, lexicon, model  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 FIXTURES = os.path.join(TOOLS, 'tests', 'fixtures')
@@ -28,16 +28,16 @@ class LibraryCheckTest(unittest.TestCase):
         self.assertNotIn('ERR16', codes)
 
 
-RESULTS_UC = '''# Programma: Prova
+RESULTS_CONCEPT = '''# Programma: Prova
 
 Versione: 0.1
-Versione UC: 0.1
+Versione linguaggio: 0.1
 Lingua: italiano
 
 ## Lettura
 
 Moduli:
-1. Prova (main.uc.md): tutto.
+1. Prova (main.concept.md): tutto.
 '''
 
 RESULTS_MAIN = '''# Modulo: Prova
@@ -143,7 +143,7 @@ class FeaturesTest(unittest.TestCase):
     def found(self, text):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for name, body in (('uc.md', RESULTS_UC), ('main.uc.md', FEATURES_MAIN % text)):
+            for name, body in (('concept.md', RESULTS_CONCEPT), ('main.concept.md', FEATURES_MAIN % text)):
                 with open(os.path.join(tmp, name), 'w', encoding='utf-8') as f:
                     f.write(body)
             return [(f['code'], f['element'], f['message']) for f in run(tmp)
@@ -208,7 +208,7 @@ class ResultsTest(unittest.TestCase):
     def setUpClass(cls):
         import tempfile
         cls.tmp = tempfile.TemporaryDirectory()
-        for name, text in (('uc.md', RESULTS_UC), ('main.uc.md', RESULTS_MAIN)):
+        for name, text in (('concept.md', RESULTS_CONCEPT), ('main.concept.md', RESULTS_MAIN)):
             with open(os.path.join(cls.tmp.name, name), 'w', encoding='utf-8') as f:
                 f.write(text)
         cls.found = run(cls.tmp.name)
@@ -311,8 +311,8 @@ class ModuleRulesAndScreenNamesTest(unittest.TestCase):
     def project(self, entry):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for name, text in (('uc.md', RESULTS_UC.replace('1. Prova', '1. Allenamenti')),
-                               ('main.uc.md', TRAINING_MAIN % entry)):
+            for name, text in (('concept.md', RESULTS_CONCEPT.replace('1. Prova', '1. Allenamenti')),
+                               ('main.concept.md', TRAINING_MAIN % entry)):
                 with open(os.path.join(tmp, name), 'w', encoding='utf-8') as f:
                     f.write(text)
             m = model.parse_project(tmp)
@@ -368,11 +368,11 @@ class SimilarNamesTest(unittest.TestCase):
 
     def test_clashes(self):
         t = model.Terms()
-        t.define('Saluta', 'Action', 'Action:Saluta', 'a.uc.md', 9)
-        t.define('Saluto', 'Screen', 'Screen:Saluto', 'b.uc.md', 7)
-        t.define('Uovo', 'Concept', 'Concept:Uovo', 'a.uc.md', 1)
+        t.define('Saluta', 'Action', 'Action:Saluta', 'a.concept.md', 9)
+        t.define('Saluto', 'Screen', 'Screen:Saluto', 'b.concept.md', 7)
+        t.define('Uovo', 'Concept', 'Concept:Uovo', 'a.concept.md', 1)
         t.alias('Uova', 'Uovo')
-        t.define('Uova', 'Module', 'Module:Uova', 'a.uc.md', 1)
+        t.define('Uova', 'Module', 'Module:Uova', 'a.concept.md', 1)
         t.clashes()
         found = [c['names'] for e in t.defs.values() for c in e.get('clashes', [])]
         self.assertEqual(found, [['Saluta', 'Saluto']])
@@ -395,8 +395,8 @@ class DefectsCheckTest(unittest.TestCase):
         msgs = lambda code: sorted(f['message'] for f in self.by_code[code])  # noqa: E731
         self.assertEqual(sorted(f['message'].rsplit('(', 1)[1][:-1] for f in self.by_code['ERR12']),
                          ['amountRounding', 'currency', 'textComparison', 'unavailableActions', 'unsavedChanges'])
-        self.assertEqual(msgs('ERR13'), ['file non citato in `Moduli:` di uc.md',
-                                         'il file "shipping.uc.md" del modulo "Spedizioni" non esiste'])
+        self.assertEqual(msgs('ERR13'), ['file non citato in `Moduli:` di concept.md',
+                                         'il file "shipping.concept.md" del modulo "Spedizioni" non esiste'])
         self.assertEqual(msgs('ERR14'), ['dipendenza circolare: Ordini → Magazzino → Ordini'])
         self.assertEqual(msgs('ERR10'), ['termine non definito: "Fattura"'])
         self.assertEqual(msgs('ERR11'), ['clausola senza etichetta nota per Action: "Richede:"'])
@@ -411,7 +411,7 @@ class DefectsCheckTest(unittest.TestCase):
 
     def test_text_output(self):
         text = check.as_text(self.found)
-        self.assertIn('orders.uc.md:30 ERR07 parola vaga "spesso"', text)
+        self.assertIn('orders.concept.md:30 ERR07 parola vaga "spesso"', text)
         self.assertTrue(text.rstrip().endswith('di formato'))
 
 

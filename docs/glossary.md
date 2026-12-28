@@ -2,22 +2,22 @@
 
 | Termine | Significato |
 |---|---|
-| **Programma UC** | Il testo, in uno o più file, che definisce il significato di un software. Invariante rispetto alla tecnologia. |
-| **`uc.md`** | Il punto d'ingresso di ogni programma UC: identità, intento, ordine di lettura, convenzioni e garanzie di progetto. Nome fisso. |
-| **Intento** | La parte di `uc.md` che dice quale problema il software risolve, per chi, e che cosa è fuori perimetro. |
+| **Programma Concept Code** | Il testo, in uno o più file, che definisce il significato di un software. Invariante rispetto alla tecnologia. |
+| **`concept.md`** | Il punto d'ingresso di ogni programma Concept Code: identità, intento, ordine di lettura, convenzioni e garanzie di progetto. Nome fisso. |
+| **Intento** | La parte di `concept.md` che dice quale problema il software risolve, per chi, e che cosa è fuori perimetro. |
 | **Profilo di realizzazione** | Il testo che descrive il contesto d'uso (utenti, scala, piattaforme, vincoli, collegamenti, priorità). Uno per contesto. |
-| **Progetto UC** | Il programma con i suoi layout e profili: l'unica fonte di verità. Lo sviluppatore lavora solo qui. |
-| **Release** (realizzazione) | Il software eseguibile generato da programma, un profilo e un layout: `.uc/`, codice, test, rilascio. Derivata e rigenerabile. |
-| **`.uc/`** | La cartella di una release con le versioni di programma, profilo e layout da cui deriva e le scelte proprie della release. |
+| **Progetto Concept Code** | Il programma con i suoi layout e profili: l'unica fonte di verità. Lo sviluppatore lavora solo qui. |
+| **Release** (realizzazione) | Il software eseguibile generato da programma, un profilo e un layout: `.concept/`, codice, test, rilascio. Derivata e rigenerabile. |
+| **`.concept/`** | La cartella di una release con le versioni di programma, profilo e layout da cui deriva e le scelte proprie della release. |
 | **Layout** | Una soluzione grafica completa del programma, indipendente dai componenti; un progetto ne può avere più d'uno. |
 | **Finestra** | Nel layout, un tipo di finestra: dà l'impronta (disposizione) a tutte le schermate simili. |
 | **Materiali** | Mockup, immagini, video di un layout: di riferimento, non normativi. |
 | **Bozza** (`draft/`) | I materiali con cui l'autore ha descritto l'idea prima del programma (testi, schizzi, mockup) e i compiti raccontati nell'intervista (`tasks.md`): fonte dell'intento, non normativi. |
 | **Promozione** | Riportare nel layout (o nel programma) un dettaglio deciso in una release, perché valga per tutte. |
-| **Ontologia del linguaggio** | Il metamodello di UC: classi, proprietà, vincoli, con identificatori in inglese e un lessico per ogni lingua ([07-ontology.md](07-ontology.md)). |
+| **Ontologia del linguaggio** | Il metamodello di Concept Code: classi, proprietà, vincoli, con identificatori in inglese e un lessico per ogni lingua ([07-ontology.md](07-ontology.md)). |
 | **Lessico** | La corrispondenza fra le parole chiave di una lingua e gli identificatori dell'ontologia. |
 | **Interpretazione / forma canonica** | La traduzione strutturata e non ambigua del programma, indipendente dalla lingua naturale. |
-| **`uc.lock`** | Il file che congela l'interpretazione, le convenzioni applicate e le risposte alle lacune. |
+| **`concept.lock`** | Il file che congela l'interpretazione, le convenzioni applicate e le risposte alle lacune. |
 | **Parafrasi canonica** | La riformulazione di una frase del programma ottenuta dalla forma canonica, usata per verificare che l'AI abbia capito. |
 | **Lacuna** | Un punto che il programma non determina. Va chiesto all'autore o risolto con una convenzione dichiarata. |
 | **Convenzione** | Una risposta data una volta per tutto il progetto a una domanda ricorrente (fuso, valuta, arrotondamenti…). |
@@ -48,7 +48,7 @@
 | **Sistema esterno** | Sistema con cui il software collabora, descritto come insieme di capacità astratte. |
 | **Esempio** | Caso concreto Dato/Quando/Allora; diventa un test in ogni realizzazione. Una tabella di casi ne raccoglie più d'uno che differiscono solo per alcuni valori. |
 | **Garanzia** | Requisito di qualità che fa parte del significato (non perdere dati, registrare le azioni…). |
-| **Estrazione** | Traduzione di un software esistente in programma UC. |
+| **Estrazione** | Traduzione di un software esistente in programma Concept Code. |
 | **Equivalenza (E1–E5)** | Livelli a cui due realizzazioni dello stesso programma devono comportarsi allo stesso modo. |
 | **Profilo "così com'è"** | Il contesto d'uso del software originale, ricavato durante l'estrazione. |
 | **Mappa di tracciabilità** | Corrispondenza tra elementi del programma estratto e punti del codice originale. |

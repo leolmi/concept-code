@@ -1,10 +1,10 @@
 # Passaggi — release `carpool-cloud`
 
-Realizzazione del programma UC [Passaggi](../carpool/uc.md) 0.1 per il profilo
-[Piccolo gruppo, in rete](../carpool/profiles/small-team.profile.uc.md).
+Realizzazione del programma Concept Code [Passaggi](../carpool/concept.md) 0.1 per il profilo
+[Piccolo gruppo, in rete](../carpool/profiles/small-team.profile.concept.md).
 
 Un servizio Cloudflare Workers con i dati in un solo Durable Object (SQLite). Nessuna libreria.
-**Da completare**: mai pubblicato, provato solo sul proprio computer (vedi `.uc/release.md`).
+**Da completare**: mai pubblicato, provato solo sul proprio computer (vedi `.concept/release.md`).
 
 ## Prova sul proprio computer
 
@@ -53,4 +53,4 @@ ne fa uno nuovo e il vecchio smette di valere:
 node tools/admin.js <indirizzo> new-link "<Famiglia>" "<Genitore>"
 ```
 
-La cartella `.uc/` registra da che cosa è nata la release (vedi `.uc/release.md`).
+La cartella `.concept/` registra da che cosa è nata la release (vedi `.concept/release.md`).

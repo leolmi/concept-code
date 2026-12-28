@@ -1,12 +1,12 @@
 {
-  "name": "uman-code",
-  "description": "UC (Uman-Code): linguaggio, strumenti e skill.",
+  "name": "concept-code",
+  "description": "Concept Code: linguaggio, strumenti e skill.",
   "owner": { "name": "leolmi" },
   "plugins": [
     {
-      "name": "uc",
+      "name": "concept",
       "source": "./",
-      "description": "Skill e strumenti per creare, mantenere ed estrarre un progetto UC."
+      "description": "Skill e strumenti per creare, mantenere ed estrarre un progetto Concept Code."
     }
   ]
 }

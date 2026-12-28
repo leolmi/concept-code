@@ -7,9 +7,9 @@
 
 ## 1. Forma del testo
 
-Un programma UC è un insieme di file di testo UTF-8 con estensione `.uc.md`, più il punto
-d'ingresso `uc.md` (§11.1) da cui parte la lettura.
-La sintassi è **compatibile con Markdown**: un programma UC si legge bene anche
+Un programma Concept Code è un insieme di file di testo UTF-8 con estensione `.concept.md`, più il punto
+d'ingresso `concept.md` (§11.1) da cui parte la lettura.
+La sintassi è **compatibile con Markdown**: un programma Concept Code si legge bene anche
 su GitHub, GitLab o in qualunque visualizzatore Markdown, senza strumenti dedicati.
 
 ### 1.1 Elementi strutturali
@@ -25,7 +25,7 @@ su GitHub, GitLab o in qualunque visualizzatore Markdown, senza strumenti dedica
 
 ### 1.2 Normativo e descrittivo
 
-Regola fondamentale di UC:
+Regola fondamentale di Concept Code:
 
 - **è normativo solo ciò che sta in una clausola** (`Ha:`, `Regole:`, `Chi:`, `Quando:`,
   `Effetto:`, …);
@@ -675,16 +675,16 @@ mostra, secondo le convenzioni di progetto.
 
 Un layout è **una soluzione grafica completa** del programma: solo grafica, indipendente dai
 componenti e dalle librerie di terze parti, quindi invariante rispetto alla tecnologia come
-il programma. Non fa parte del programma: sta nel progetto UC, nella cartella
+il programma. Non fa parte del programma: sta nel progetto Concept Code, nella cartella
 `layouts/<nome>/`, e un progetto può averne più d'uno (es. classico per il banco, compatto per
 il telefono). Ogni release ne sceglie uno (vedi [Architettura](02-architecture.md)).
 
 ```
 layouts/classic/
-├── layout.uc.md      il punto d'ingresso del layout
-├── style.uc.md       identità visiva (§7.6)
-├── windows.uc.md     impronta di ogni tipo di finestra
-└── materials/        mockup, immagini, video, descrizioni: di riferimento
+├── layout.concept.md   il punto d'ingresso del layout
+├── style.concept.md    identità visiva (§7.6)
+├── windows.concept.md  impronta di ogni tipo di finestra
+└── materials/          mockup, immagini, video, descrizioni: di riferimento
 ```
 
 ```markdown
@@ -696,13 +696,13 @@ Intento: sobrio e denso per il lavoro al banco; le azioni principali sempre in v
 
 Dispositivi: computer, schermi larghi; usabile anche su tablet.
 
-Stile: style.uc.md.
-Finestre: windows.uc.md.
+Stile: style.concept.md.
+Finestre: windows.concept.md.
 Materiali:
 - materials/member-card.png: la scheda di un socio con tre prestiti, uno scaduto
 ```
 
-Clausole di `layout.uc.md`: `Programma:`, `Intento:`, `Dispositivi:`, `Stile:`,
+Clausole di `layout.concept.md`: `Programma:`, `Intento:`, `Dispositivi:`, `Stile:`,
 `Finestre:`, `Materiali:`.
 
 **Finestre.** Il layout non descrive le schermate una per una: dà l'**impronta a tutte le
@@ -747,7 +747,7 @@ Regole:
 - un layout **non aggiunge contenuto**: può solo disporre ciò che le schermate del programma
   dicono in `Mostra:` e `Permette:` (un elemento disposto ma non mostrato è un errore);
 - niente componenti né librerie: "tabella", non il nome di un componente; la scelta dei
-  componenti sta nella `.uc/` della release;
+  componenti sta nella `.concept/` della release;
 - niente pixel: proporzioni e rapporti; colori e caratteri stanno nello Stile;
 - ogni schermata del programma ricade in almeno una Finestra di ogni layout (WRN09);
 - i **materiali** sono di riferimento, non normativi: i dettagli veri si trattano nella
@@ -761,7 +761,7 @@ materiali, e l'utente l'ha approvata (livello E4 in [Architettura](02-architectu
 ### 7.6 Stile
 
 Lo stile raccoglie l'identità visiva di un layout, in termini astratti, nel file
-`style.uc.md` del layout, condiviso da tutte le sue finestre.
+`style.concept.md` del layout, condiviso da tutte le sue finestre.
 
 ```markdown
 # Stile: Classico
@@ -966,7 +966,7 @@ o la proprietà è sbagliata.
 ## 10. Garanzie (qualità come significato)
 
 Requisiti di qualità che fanno parte del significato del software, indipendenti dal contesto.
-Quelle che valgono per tutto il programma stanno in `uc.md` (clausola `Garanzie:`, §11.1);
+Quelle che valgono per tutto il programma stanno in `concept.md` (clausola `Garanzie:`, §11.1);
 un modulo può avere garanzie proprie con una dichiarazione `# Garanzie`.
 
 ```markdown
@@ -984,24 +984,24 @@ stanno nel profilo.
 
 ## 11. Progetto, moduli, convenzioni
 
-### 11.1 Il punto d'ingresso: `uc.md`
+### 11.1 Il punto d'ingresso: `concept.md`
 
-Ogni programma UC ha **un solo** punto d'ingresso, un file chiamato sempre `uc.md`, nella
+Ogni programma Concept Code ha **un solo** punto d'ingresso, un file chiamato sempre `concept.md`, nella
 cartella radice del programma. Il nome è fisso e in inglese, qualunque sia la lingua del
 programma, come `package.json` o `go.mod`: chi apre la cartella sa subito che è un programma
-UC, e gli strumenti ne trovano la radice risalendo le cartelle fino a `uc.md`.
+Concept Code, e gli strumenti ne trovano la radice risalendo le cartelle fino a `concept.md`.
 
-`uc.md` è l'origine di tutto: dice **che cosa** è il software e **perché** esiste, e
+`concept.md` è l'origine di tutto: dice **che cosa** è il software e **perché** esiste, e
 **come leggere** il resto. Contiene, in quest'ordine:
 
 | Parte | Forma | Contenuto |
 |---|---|---|
-| **Identità** | `# Programma: Nome`, la sintesi in una frase (descrizione) + clausole `Versione:`, `Versione UC:`, `Lingua:` | Chi è il programma |
+| **Identità** | `# Programma: Nome`, la sintesi in una frase (descrizione) + clausole `Versione:`, `Versione linguaggio:`, `Lingua:` | Chi è il programma |
 | **Intento** | `## Intento`: prosa + clausola `Fuori perimetro:` | La radice dell'idea: quale problema risolve, per chi; che cosa non fa |
 | **Lettura** | `## Lettura`: clausole `Moduli:`, `Layout noti:`, `Profili noti:` | I moduli nell'ordine di lettura, ciascuno con il suo file e una riga di spiegazione; i rimandi |
 | **Regole di progetto** | `## Regole di progetto`: clausole `Convenzioni:`, `Garanzie:` | Ciò che vale in tutto il programma |
 
-L'`uc.md` dell'esempio Biblioteca ([examples/library/uc.md](../examples/library/uc.md)):
+L'`concept.md` dell'esempio Biblioteca ([examples/library/concept.md](../examples/library/concept.md)):
 
 ```markdown
 # Programma: Biblioteca
@@ -1010,7 +1010,7 @@ Una biblioteca presta libri ai propri soci e sa in ogni momento quali copie sono
 e quando devono rientrare.
 
 Versione: 1.1
-Versione UC: 0.1
+Versione linguaggio: 0.1
 Lingua: italiano
 
 ## Intento
@@ -1037,12 +1037,12 @@ I moduli sono nell'ordine in cui conviene leggerli. Layout e profili non fanno p
 programma: descrivono l'aspetto e i contesti d'uso.
 
 Moduli:
-1. Soci (members.uc.md): chi usa la biblioteca, i soci e il personale.
-2. Catalogo (catalog.uc.md): i libri e le loro copie fisiche, con lo stato di ogni copia.
-3. Prestiti (loans.uc.md): prestiti, restituzioni, multe, promemoria. È il cuore del programma.
-4. Sistemi esterni (external.uc.md): la posta elettronica.
-5. Interazione (interaction.uc.md): le schermate di bibliotecari e soci.
-6. Funzionalità (features.uc.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa.
+1. Soci (members.concept.md): chi usa la biblioteca, i soci e il personale.
+2. Catalogo (catalog.concept.md): i libri e le loro copie fisiche, con lo stato di ogni copia.
+3. Prestiti (loans.concept.md): prestiti, restituzioni, multe, promemoria. È il cuore del programma.
+4. Sistemi esterni (external.concept.md): la posta elettronica.
+5. Interazione (interaction.concept.md): le schermate di bibliotecari e soci.
+6. Funzionalità (features.concept.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa.
 
 Catalogo usa Soci; Prestiti usa Soci, Catalogo e Sistemi esterni;
 Interazione usa tutti i precedenti; Funzionalità usa Soci, Catalogo e Prestiti.
@@ -1051,8 +1051,8 @@ Layout noti:
 - layouts/classic: sobrio, denso al banco, arioso per i soci; si adatta al telefono
 
 Profili noti:
-- profiles/neighborhood.profile.uc.md: una biblioteca di quartiere, costo minimo
-- profiles/national-network.profile.uc.md: la rete nazionale delle biblioteche, alta affidabilità
+- profiles/neighborhood.profile.concept.md: una biblioteca di quartiere, costo minimo
+- profiles/national-network.profile.concept.md: la rete nazionale delle biblioteche, alta affidabilità
 
 ## Regole di progetto
 
@@ -1079,18 +1079,18 @@ Regole:
 - **L'intento è descrizione**, quindi non normativo: orienta chi legge e aiuta l'AI a
   capire il contesto, ma non determina il comportamento. Fa eccezione `Fuori perimetro:`,
   che è normativo: la realizzazione non deve aggiungere ciò che vi è elencato.
-- **`Moduli:` è l'elenco completo**: un file `.uc.md` nella cartella del programma che non
-  è citato in `uc.md` (come modulo, layout o profilo, o dentro un layout) è un errore
+- **`Moduli:` è l'elenco completo**: un file `.concept.md` nella cartella del programma che non
+  è citato in `concept.md` (come modulo, layout o profilo, o dentro un layout) è un errore
   (ERR13), e così un modulo elencato senza file.
 - **Layout e profili si citano solo come indicazione di lettura**: sono loro a riferirsi
   al programma (`Programma:`, con il solo nome: la versione la fissa la release), non il
   contrario. Aggiungere un layout o un profilo non cambia
-  il programma, anche se `uc.md` viene aggiornato per citarlo.
+  il programma, anche se `concept.md` viene aggiornato per citarlo.
 - **Nomi di file e cartelle in inglese**, qualunque sia la `Lingua:` del programma: il testo
-  è nella lingua di chi genera e mantiene il progetto, i nomi (`catalog.uc.md`,
+  è nella lingua di chi genera e mantiene il progetto, i nomi (`catalog.concept.md`,
   `layouts/classic/`) no.
-- `uc.md` non sostituisce `README.md`: il README resta la pagina del repository e, nei
-  progetti nati in UC, può limitarsi a rimandare a `uc.md`.
+- `concept.md` non sostituisce `README.md`: il README resta la pagina del repository e, nei
+  progetti nati in Concept Code, può limitarsi a rimandare a `concept.md`.
 
 Le **convenzioni** sono le risposte, date una volta per tutte, alle domande che altrimenti
 l'AI dovrebbe fare decine di volte. Il linguaggio prevede un elenco di convenzioni
@@ -1164,7 +1164,7 @@ intervenire, il programma può dichiarare due livelli di lettura, da non confond
 - il **Compito** dice che cosa ottiene un attore: "Restituire in tempo".
 
 Un compito può attraversare più funzionalità, e una funzionalità può servire a più compiti.
-Stanno insieme in un modulo proprio, `features.uc.md`, che usa i moduli di ciò che cita.
+Stanno insieme in un modulo proprio, `features.concept.md`, che usa i moduli di ciò che cita.
 Non hanno valore sul comportamento (§1.2).
 
 ```markdown
@@ -1242,7 +1242,7 @@ Il controllo del programma tratta come **errori**:
 | ERR10 | **Termine non definito**: ogni parola con iniziale maiuscola a metà frase deve essere un termine; ogni segnaposto `{…}` deve nominare termini. |
 | ERR11 | **Clausola senza etichetta nota**. |
 | ERR12 | **Convenzione obbligatoria mancante**. |
-| ERR13 | **File non citato in `uc.md`**, o modulo elencato senza file. |
+| ERR13 | **File non citato in `concept.md`**, o modulo elencato senza file. |
 | ERR14 | **Dipendenze circolari** tra moduli. |
 | ERR15 | **Tabella di casi incoerente**: un segnaposto senza colonna, una colonna non usata, o manca la colonna `Allora`. |
 | ERR16 | **Esempio citato non trovato**: `come in "…"` che non trova un esempio del modulo, o che lo trova per più nomi uguali o in un ciclo. |
@@ -1315,6 +1315,6 @@ Canonica:
 
 La forma canonica è fatta di istanze delle classi dell'[Ontologia](07-ontology.md), con gli
 identificatori in inglese e i termini di dominio come sono scritti nel programma.
-È l'oggetto del file `uc.lock`, insieme alle convenzioni applicate e
+È l'oggetto del file `concept.lock`, insieme alle convenzioni applicate e
 alle risposte date alle lacune. Il suo formato è da definire
 (vedi [Idee, dubbi, proposte](04-ideas-doubts-proposals.md)).

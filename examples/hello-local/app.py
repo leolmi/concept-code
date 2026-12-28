@@ -62,7 +62,7 @@ def main():
     server = serve(port)
     url = "http://127.0.0.1:%d/" % server.server_address[1]
     print("%s: %s  (Ctrl+C per chiudere)" % (VERSION, url))
-    if os.environ.get("UC_NO_BROWSER") != "1":
+    if os.environ.get("CONCEPT_NO_BROWSER") != "1":
         threading.Timer(0.3, webbrowser.open, (url,)).start()
     try:
         server.serve_forever()

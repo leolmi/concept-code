@@ -13,8 +13,8 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from uclib import diff, lexicon, model  # noqa: E402
-from uclib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib import diff, lexicon, model  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 LIBRARY = os.path.join(REPO, 'examples', 'library')
@@ -35,7 +35,7 @@ def run(old_root, new_root):
 
 class DiffTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='uc-test-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='concept-test-')
         self.new = os.path.join(self.tmp.name, 'library')
         shutil.copytree(LIBRARY, self.new)
 
@@ -51,15 +51,15 @@ class DiffTest(unittest.TestCase):
 
     def test_formatting_is_not_a_change(self):
         # Righe a capo diverse, spazi in più, punto finale tolto, una riga vuota in più.
-        edit(self.new, 'catalog.uc.md', '# Concetto: Copia', '\n# Concetto: Copia')
-        edit(self.new, 'catalog.uc.md', '- un Libro\n- uno Stato', '- un   Libro.\n- uno Stato')
+        edit(self.new, 'catalog.concept.md', '# Concetto: Copia', '\n# Concetto: Copia')
+        edit(self.new, 'catalog.concept.md', '- un Libro\n- uno Stato', '- un   Libro.\n- uno Stato')
         d, _ = run(LIBRARY, self.new)
         self.assertEqual(d['changes'], [])
 
     def test_changes(self):
-        edit(self.new, 'catalog.uc.md', '- un Libro\n- uno Stato', '- un Libro\n- una Collocazione (testo), facoltativa\n- uno Stato')
-        edit(self.new, 'catalog.uc.md', 'Dismetti copia', 'Elimina copia', 4)
-        edit(self.new, 'uc.md', '- Fuso orario: Europe/Rome', '- Fuso orario: Europe/Zurich')
+        edit(self.new, 'catalog.concept.md', '- un Libro\n- uno Stato', '- un Libro\n- una Collocazione (testo), facoltativa\n- uno Stato')
+        edit(self.new, 'catalog.concept.md', 'Dismetti copia', 'Elimina copia', 4)
+        edit(self.new, 'concept.md', '- Fuso orario: Europe/Rome', '- Fuso orario: Europe/Zurich')
         d, lex = run(LIBRARY, self.new)
         self.assertEqual(d['summary'], {'added': 0, 'removed': 0, 'renamed': 1, 'changed': 2})
         c = self.by_id(d)
@@ -76,17 +76,17 @@ class DiffTest(unittest.TestCase):
 
     def test_version_only_needs_no_review(self):
         # Profili e layout citano il programma per nome: la versione e il loro elenco non li toccano.
-        edit(self.new, 'uc.md', 'Versione: 1.1', 'Versione: 1.2')
-        edit(self.new, 'uc.md', 'Profili noti:\n', 'Profili noti:\n- profiles/other.profile.uc.md: un altro\n')
+        edit(self.new, 'concept.md', 'Versione: 1.1', 'Versione: 1.2')
+        edit(self.new, 'concept.md', 'Profili noti:\n', 'Profili noti:\n- profiles/other.profile.concept.md: un altro\n')
         d, _ = run(LIBRARY, self.new)
         c = self.by_id(d)
         self.assertEqual(list(c), ['Program:Biblioteca'])
         self.assertNotIn('impact', c['Program:Biblioteca'])
 
     def test_features_do_not_touch_releases(self):
-        edit(self.new, 'features.uc.md', 'Azioni: Presta copia, Restituisci copia.', 'Azioni: Presta copia.')
-        edit(self.new, 'features.uc.md', 'Azioni: Iscrivi socio, Sospendi', 'Azioni: Restituisci copia, Iscrivi socio, Sospendi')
-        edit(self.new, 'uc.md', 'che cosa fa il sistema e', 'che cosa fa la biblioteca e')
+        edit(self.new, 'features.concept.md', 'Azioni: Presta copia, Restituisci copia.', 'Azioni: Presta copia.')
+        edit(self.new, 'features.concept.md', 'Azioni: Iscrivi socio, Sospendi', 'Azioni: Restituisci copia, Iscrivi socio, Sospendi')
+        edit(self.new, 'concept.md', 'che cosa fa il sistema e', 'che cosa fa la biblioteca e')
         d, lex = run(LIBRARY, self.new)
         c = self.by_id(d)
         self.assertEqual(set(c), {'Program:Biblioteca', 'Feature:Prestito e restituzione', 'Feature:Gestione dei soci'})
@@ -95,7 +95,7 @@ class DiffTest(unittest.TestCase):
         self.assertIn('Nessuna modifica riguarda le release', diff.as_markdown(d, lex))
 
     def test_features_are_not_to_review(self):
-        edit(self.new, 'loans.uc.md', 'La copia non è disponibile.', 'La copia non si può prestare.', 2)
+        edit(self.new, 'loans.concept.md', 'La copia non è disponibile.', 'La copia non si può prestare.', 2)
         d, lex = run(LIBRARY, self.new)
         c = self.by_id(d)['Action:Presta copia']
         self.assertNotIn('normative', c)
@@ -105,23 +105,23 @@ class DiffTest(unittest.TestCase):
     def test_adopting_features(self):
         # Un programma che dichiara per la prima volta le funzionalità non chiede niente alle release.
         old = os.path.join(self.tmp.name, 'old')
-        shutil.copytree(LIBRARY, old, ignore=shutil.ignore_patterns('features.uc.md'))
-        edit(old, 'uc.md', '6. Funzionalità (features.uc.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa.\n', '')
+        shutil.copytree(LIBRARY, old, ignore=shutil.ignore_patterns('features.concept.md'))
+        edit(old, 'concept.md', '6. Funzionalità (features.concept.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa.\n', '')
         d, _ = run(old, LIBRARY)
         self.assertEqual([c['element'] for c in d['changes'] if c.get('normative') is not False], [])
         self.assertIn('Module:Funzionalità', self.by_id(d))
 
     def test_attribute_changed_by_name(self):
-        edit(self.new, 'catalog.uc.md', '- un Libro\n- uno Stato', '- un Libro, facoltativo\n- uno Stato')
+        edit(self.new, 'catalog.concept.md', '- un Libro\n- uno Stato', '- un Libro, facoltativo\n- uno Stato')
         d, _ = run(LIBRARY, self.new)
         props = self.by_id(d)['Concept:Copia']['properties']
         self.assertEqual(props, [{'property': 'attributes', 'changed': [{'from': 'un Libro',
                                                                           'to': 'un Libro, facoltativo'}]}])
 
     def test_added_and_removed(self):
-        edit(self.new, 'loans.uc.md', '# Interrogazione: I miei prestiti', '# Interrogazione: Prestiti del socio')
-        text = read_text(os.path.join(self.new, 'members.uc.md')).replace('\r\n', '\n')
-        write_text(os.path.join(self.new, 'members.uc.md'), text + '\n# Attore: Volontario\n\nAiuta al banco.\n')
+        edit(self.new, 'loans.concept.md', '# Interrogazione: I miei prestiti', '# Interrogazione: Prestiti del socio')
+        text = read_text(os.path.join(self.new, 'members.concept.md')).replace('\r\n', '\n')
+        write_text(os.path.join(self.new, 'members.concept.md'), text + '\n# Attore: Volontario\n\nAiuta al banco.\n')
         d, _ = run(LIBRARY, self.new)
         kinds = {c['element']: c['kind'] for c in d['changes']}
         self.assertEqual(kinds.get('Actor:Volontario'), 'added')
@@ -129,22 +129,22 @@ class DiffTest(unittest.TestCase):
         self.assertEqual(kinds.get('Query:Prestiti del socio'), 'renamed')
 
     def test_moved_to_other_file(self):
-        block = read_text(os.path.join(self.new, 'catalog.uc.md')).replace('\r\n', '\n')
+        block = read_text(os.path.join(self.new, 'catalog.concept.md')).replace('\r\n', '\n')
         start = block.index('# Servizio esposto: Disponibilità libro')
         moved = block[start:]
-        write_text(os.path.join(self.new, 'catalog.uc.md'), block[:start])
-        ext = read_text(os.path.join(self.new, 'external.uc.md')).replace('\r\n', '\n')
-        write_text(os.path.join(self.new, 'external.uc.md'), ext.rstrip('\n') + '\n\n' + moved)
+        write_text(os.path.join(self.new, 'catalog.concept.md'), block[:start])
+        ext = read_text(os.path.join(self.new, 'external.concept.md')).replace('\r\n', '\n')
+        write_text(os.path.join(self.new, 'external.concept.md'), ext.rstrip('\n') + '\n\n' + moved)
         d, _ = run(LIBRARY, self.new)
         c = self.by_id(d)['ExposedService:Disponibilità libro']
-        self.assertEqual((c['kind'], c['movedFrom'], c.get('properties')), ('changed', 'catalog.uc.md', None))
+        self.assertEqual((c['kind'], c['movedFrom'], c.get('properties')), ('changed', 'catalog.concept.md', None))
 
     def test_git_revisions(self):
-        git = ['git', '-C', self.tmp.name, '-c', 'user.name=uc', '-c', 'user.email=uc@example.invalid',
+        git = ['git', '-C', self.tmp.name, '-c', 'user.name=concept', '-c', 'user.email=concept@example.invalid',
                '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false']
         for args in (['init', '-q'], ['add', '.'], ['commit', '-q', '-m', 'v1']):
             subprocess.run(git + args, check=True, capture_output=True)
-        edit(self.new, 'uc.md', '- Fuso orario: Europe/Rome', '- Fuso orario: Europe/Zurich')
+        edit(self.new, 'concept.md', '- Fuso orario: Europe/Rome', '- Fuso orario: Europe/Zurich')
         tmp, old_root = diff.at(self.new, 'HEAD')
         try:
             d, _ = run(old_root, self.new)
@@ -157,16 +157,16 @@ class SavedModelTest(unittest.TestCase):
     def test_saved_model_as_old_version(self):
         """L'impronta di una release è il modello salvato: il diff lo accetta al posto della cartella."""
         lib = os.path.join(REPO, 'examples', 'library')
-        uc = os.path.join(TOOLS, 'uc.py')
+        concept = os.path.join(TOOLS, 'concept.py')
         with tempfile.TemporaryDirectory() as tmp:
             saved = os.path.join(tmp, 'program.model.json')
-            subprocess.run([sys.executable, '-I', uc, 'parse', lib, '--out', saved], check=True)
+            subprocess.run([sys.executable, '-I', concept, 'parse', lib, '--out', saved], check=True)
             new = os.path.join(tmp, 'new')
             shutil.copytree(lib, new)
-            edit(new, 'members.uc.md', 'Il socio è già cessato.', 'Il socio ha già cessato.', 2)
-            out = subprocess.run([sys.executable, '-I', uc, 'diff', saved, new], check=True, capture_output=True)
+            edit(new, 'members.concept.md', 'Il socio è già cessato.', 'Il socio ha già cessato.', 2)
+            out = subprocess.run([sys.executable, '-I', concept, 'diff', saved, new], check=True, capture_output=True)
             d = json.loads(out.stdout.decode('utf-8'))
-            same = subprocess.run([sys.executable, '-I', uc, 'diff', saved, lib], check=True, capture_output=True)
+            same = subprocess.run([sys.executable, '-I', concept, 'diff', saved, lib], check=True, capture_output=True)
         self.assertEqual([c['element'] for c in d['changes']], ['Action:Cessa socio'])
         self.assertEqual(json.loads(same.stdout.decode('utf-8'))['changes'], [])
 

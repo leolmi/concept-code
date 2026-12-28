@@ -1,16 +1,16 @@
-# Estrazione: da software esistente a UC
+# Estrazione: da software esistente a Concept Code
 
 > Bozza. Completa e sostituisce la sezione "Estrazione" di [Architettura](02-architecture.md).
 
 ## Obiettivo
 
 Dato un software esistente, scritto in qualsiasi linguaggio e su qualsiasi stack,
-ottenere un programma UC che ne descriva **tutto il comportamento osservabile**, in modo
+ottenere un programma Concept Code che ne descriva **tutto il comportamento osservabile**, in modo
 che una realizzazione rigenerata dal programma sia equivalente all'originale.
 
 L'estrazione ricava cinque strati:
 
-| Strato | Domanda a cui risponde | Costrutti UC prodotti |
+| Strato | Domanda a cui risponde | Costrutti Concept Code prodotti |
 |---|---|---|
 | **1. Logica di business** | Quali sono i concetti e le regole del dominio? | Concetto, Valore, Regole, Procedimento, Proprietà; parametri (costrutto ancora da definire, dubbio B14) |
 | **2. Logica funzionale** | Che cosa si può fare e che cosa accade da solo? | Azione, Reazione, Interrogazione, Garanzie |
@@ -19,7 +19,7 @@ L'estrazione ricava cinque strati:
 | **5. Layout** | Come sono disposte e come appaiono le schermate? | Il layout `original`: Finestre, Stile, materiali |
 
 In più l'estrazione produce il **profilo "così com'è"** (il contesto d'uso dell'originale),
-la **`.uc/` dell'originale**, che diventa la prima release del progetto (stack e scelte
+la **`.concept/` dell'originale**, che diventa la prima release del progetto (stack e scelte
 lette, in `extraction/`),
 e separa ciò che è **accidentale**, cioè dovuto alla tecnologia, che non entra nel programma.
 
@@ -70,7 +70,7 @@ ogni fonte in più riduce i comportamenti incerti.
 - La stessa regola implementata in più punti (interfaccia, servizio, database) con
   differenze: va **riconciliata**, e se le versioni divergono diventa comportamento incerto.
 - Regole implicite nella tecnologia: ordinamento di default del database, collation che
-  ignora le maiuscole, arrotondamenti in virgola mobile, fuso del server. UC le vuole
+  ignora le maiuscole, arrotondamenti in virgola mobile, fuso del server. Concept Code le vuole
   esplicite: l'estrazione le deve **far emergere** e trascrivere come regole o convenzioni.
 
 ## Strato 2 — Logica funzionale
@@ -132,13 +132,13 @@ code, FTP, database di altri.
 **Insidie**
 - Permessi applicati solo nell'interfaccia e non nel server (o viceversa): difetto di
   sicurezza probabile, sempre da segnalare come incerto.
-- Validazioni solo nel browser: si estraggono come regole del dominio, perché UC non
+- Validazioni solo nel browser: si estraggono come regole del dominio, perché Concept Code non
   distingue dove viene fatto il controllo.
 
 ## Strato 5 — Layout
 
 Il layout è **tecnologicamente invariante** quanto la logica: la disposizione di una
-schermata non dipende dal framework con cui è disegnata. Per questo UC lo descrive fuori dal
+schermata non dipende dal framework con cui è disegnata. Per questo Concept Code lo descrive fuori dal
 programma, in un layout (vedi [Linguaggio §7.5](03-language.md)): l'estrazione produce il
 layout `original` del progetto.
 
@@ -153,12 +153,12 @@ layout `original` del progetto.
   completamento della disposizione.
 
 **Che cosa produce**
-- `layouts/original/windows.uc.md`: una Finestra per ogni tipo di finestra ricorrente
+- `layouts/original/windows.concept.md`: una Finestra per ogni tipo di finestra ricorrente
   (elenco, dettaglio, finestra sovrapposta…), con le schermate a cui vale, più Finestre
   specifiche solo per le schermate che si discostano;
-- `layouts/original/style.uc.md`, dai fogli di stile e dai temi;
+- `layouts/original/style.concept.md`, dai fogli di stile e dai temi;
 - `layouts/original/materials/`: le schermate catturate dell'originale, di riferimento;
-- nella `.uc/` dell'originale, la corrispondenza fra il layout e i componenti usati.
+- nella `.concept/` dell'originale, la corrispondenza fra il layout e i componenti usati.
 
 **Insidie**
 - Molto layout è accidentale (dovuto ai limiti della vecchia libreria grafica).
@@ -197,7 +197,7 @@ Gli inventari rendono possibile il **rapporto di copertura**: ogni voce di inven
 finire ricondotta a un elemento del programma o classificata come accidentale. Ciò che
 resta non spiegato è lavoro da fare, non un dettaglio trascurabile. È la differenza
 principale rispetto al reverse engineering classico, che procede per domande mirate e
-ignora ciò che non serve alla domanda: l'estrazione UC deve **coprire tutto**.
+ignora ciò che non serve alla domanda: l'estrazione Concept Code deve **coprire tutto**.
 
 ### Guide per tecnologia
 
@@ -261,7 +261,7 @@ Ripresi in parte dalla pratica del reverse engineering
 
 ## Prodotti dell'estrazione
 
-Il programma estratto sta in un progetto parallelo `<nome>.uc` accanto all'originale
+Il programma estratto sta in un progetto parallelo `<nome>.concept` accanto all'originale
 (vedi [Architettura](02-architecture.md#programma-estratto-da-un-software-esistente-nomeuc)).
 I prodotti che non fanno parte del programma stanno nella sua cartella `extraction/`,
 insieme all'**origine**: il percorso dell'originale e la revisione esatta da cui si è
@@ -270,9 +270,9 @@ se l'originale cambia.
 
 | Prodotto | Contenuto |
 |---|---|
-| **Programma UC** | Gli strati 1–4 |
+| **Programma Concept Code** | Gli strati 1–4 |
 | **Layout `original`** | Lo strato 5: Finestre, stile e materiali (le schermate catturate dell'originale) |
-| **`.uc/` dell'originale** | L'originale come prima release: stack, corrispondenza fra layout e componenti, scelte lette |
+| **`.concept/` dell'originale** | L'originale come prima release: stack, corrispondenza fra layout e componenti, scelte lette |
 | **Profilo "così com'è"** | Il contesto d'uso dell'originale: utenti, scala, piattaforme, sistemi esterni concreti |
 | **Registro dei comportamenti incerti** | Punti dubbi, con categoria, origine e decisione |
 | **Mappa di tracciabilità** | Per ogni elemento del programma, i punti del codice originale da cui deriva (file e righe); e viceversa |
@@ -348,7 +348,7 @@ CREATE TABLE prestito (
 </aside>
 ```
 
-Programma UC estratto (frammento):
+Programma Concept Code estratto (frammento):
 
 ```markdown
 # Azione: Presta copia
@@ -368,7 +368,7 @@ Effetto:
 - si crea un Prestito con Socio il Socio, Copia la Copia, Data di inizio oggi
 - lo Stato della Copia diventa in prestito
 
-# Finestra: Scheda socio   (layouts/original/windows.uc.md)
+# Finestra: Scheda socio   (layouts/original/windows.concept.md)
 
 Vale per: Scheda socio.
 
@@ -388,7 +388,7 @@ Registro dei comportamenti incerti (frammento):
 
 Mappa di tracciabilità (frammento):
 
-| Elemento UC | Origine |
+| Elemento Concept Code | Origine |
 |---|---|
 | Azione Presta copia | `prestiti.service.ts:2-14` |
 | Concetto Prestito, attributi | `schema.sql:2-8` |
@@ -404,7 +404,7 @@ serve un **passo zero**: ricostruire un codice leggibile, poi applicare il metod
 Per questo passo si possono usare strumenti e pratiche di reverse engineering, per esempio
 la skill [claude-reverse-engineering-skill](https://github.com/EncidXVII/claude-reverse-engineering-skill):
 
-| Che cosa offre | A che cosa serve per UC |
+| Che cosa offre | A che cosa serve per Concept Code |
 |---|---|
 | Riconoscimento del tipo di file e del framework (`triage.py`) | Riconoscimento dello stack (passo 2) |
 | Decompilazione senza interfaccia grafica (Ghidra, jadx, ILSpy) | Ricostruzione di un codice leggibile |

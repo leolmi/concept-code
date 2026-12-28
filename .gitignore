@@ -8,5 +8,5 @@ __pycache__/
 tmp/
 .tmp/
 
-# mappa generata da `uc map`
-uc-map.html
+# mappa generata da `concept map`
+concept-map.html

@@ -4,72 +4,72 @@
  "lexicon": "it",
  "files": [
   {
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "external.uc.md",
+   "file": "concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "features.uc.md",
+   "file": "external.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "interaction.uc.md",
+   "file": "features.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "loans.uc.md",
+   "file": "interaction.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "members.uc.md",
+   "file": "loans.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "uc.md",
+   "file": "members.concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "layouts/classic/layout.uc.md",
+   "file": "layouts/classic/layout.concept.md",
    "area": "layout",
    "preamble": 0
   },
   {
-   "file": "layouts/classic/style.uc.md",
+   "file": "layouts/classic/style.concept.md",
    "area": "layout",
    "preamble": 0
   },
   {
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "area": "layout",
    "preamble": 0
   },
   {
-   "file": "profiles/national-network.profile.uc.md",
+   "file": "profiles/national-network.profile.concept.md",
    "area": "profile",
    "preamble": 0
   },
   {
-   "file": "profiles/neighborhood.profile.uc.md",
+   "file": "profiles/neighborhood.profile.concept.md",
    "area": "profile",
    "preamble": 0
   }
  ],
  "program": {
   "name": "Biblioteca",
-  "file": "uc.md",
+  "file": "concept.md",
   "line": 1,
   "version": "1.1",
-  "ucVersion": "0.1",
+  "languageVersion": "0.1",
   "language": "italiano",
   "intent": "Una biblioteca presta libri ai propri soci. Oggi tiene traccia dei prestiti su un registro: non sa con certezza quali copie siano fuori, scopre i ritardi solo quando qualcuno li cerca, e i soci dimenticano le scadenze.\n\nIl software serve ai bibliotecari per sapere in ogni momento quali copie sono disponibili, chi ha in prestito che cosa e da quando, e per applicare in modo uniforme le regole su limiti, scadenze e multe. Ai soci serve per consultare il catalogo, vedere i propri prestiti e ricevere un promemoria prima della scadenza.",
   "outOfScope": [
@@ -82,37 +82,37 @@
   "modules": [
    {
     "name": "Soci",
-    "file": "members.uc.md",
+    "file": "members.concept.md",
     "summary": "chi usa la biblioteca, i soci e il personale.",
     "line": 34
    },
    {
     "name": "Catalogo",
-    "file": "catalog.uc.md",
+    "file": "catalog.concept.md",
     "summary": "i libri e le loro copie fisiche, con lo stato di ogni copia.",
     "line": 35
    },
    {
     "name": "Prestiti",
-    "file": "loans.uc.md",
+    "file": "loans.concept.md",
     "summary": "prestiti, restituzioni, multe, promemoria. È il cuore del programma.",
     "line": 36
    },
    {
     "name": "Sistemi esterni",
-    "file": "external.uc.md",
+    "file": "external.concept.md",
     "summary": "la posta elettronica.",
     "line": 37
    },
    {
     "name": "Interazione",
-    "file": "interaction.uc.md",
+    "file": "interaction.concept.md",
     "summary": "le schermate di bibliotecari e soci.",
     "line": 38
    },
    {
     "name": "Funzionalità",
-    "file": "features.uc.md",
+    "file": "features.concept.md",
     "summary": "che cosa fa il sistema e che cosa ne ottiene chi lo usa.",
     "line": 39
    }
@@ -121,8 +121,8 @@
    "layouts/classic: sobrio, denso al banco, arioso per i soci; si adatta al telefono"
   ],
   "knownProfiles": [
-   "profiles/neighborhood.profile.uc.md: una biblioteca di quartiere, costo minimo",
-   "profiles/national-network.profile.uc.md: la rete nazionale delle biblioteche, alta affidabilità"
+   "profiles/neighborhood.profile.concept.md: una biblioteca di quartiere, costo minimo",
+   "profiles/national-network.profile.concept.md: la rete nazionale delle biblioteche, alta affidabilità"
   ],
   "conventions": [
    {
@@ -185,7 +185,7 @@
    "id": "Module:Catalogo",
    "class": "Module",
    "name": "Catalogo",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 1,
    "area": "program",
    "module": "Catalogo",
@@ -214,7 +214,7 @@
    "id": "Concept:Libro",
    "class": "Concept",
    "name": "Libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 7,
    "area": "program",
    "module": "Catalogo",
@@ -392,7 +392,7 @@
    "id": "Concept:Copia",
    "class": "Concept",
    "name": "Copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 24,
    "area": "program",
    "module": "Catalogo",
@@ -544,7 +544,7 @@
    "id": "Action:Aggiungi libro",
    "class": "Action",
    "name": "Aggiungi libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 42,
    "area": "program",
    "module": "Catalogo",
@@ -824,7 +824,7 @@
    "id": "Action:Aggiungi copia",
    "class": "Action",
    "name": "Aggiungi copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 75,
    "area": "program",
    "module": "Catalogo",
@@ -976,7 +976,7 @@
    "id": "Action:Manda in riparazione",
    "class": "Action",
    "name": "Manda in riparazione",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 95,
    "area": "program",
    "module": "Catalogo",
@@ -1168,7 +1168,7 @@
    "id": "Action:Rientro da riparazione",
    "class": "Action",
    "name": "Rientro da riparazione",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 120,
    "area": "program",
    "module": "Catalogo",
@@ -1360,7 +1360,7 @@
    "id": "Action:Dismetti copia",
    "class": "Action",
    "name": "Dismetti copia",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 145,
    "area": "program",
    "module": "Catalogo",
@@ -1605,7 +1605,7 @@
    "id": "Query:Catalogo",
    "class": "Query",
    "name": "Catalogo",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 176,
    "area": "program",
    "module": "Catalogo",
@@ -1826,7 +1826,7 @@
    "id": "ExposedService:Disponibilità libro",
    "class": "ExposedService",
    "name": "Disponibilità libro",
-   "file": "catalog.uc.md",
+   "file": "catalog.concept.md",
    "line": 205,
    "area": "program",
    "module": "Catalogo",
@@ -1969,10 +1969,287 @@
    ]
   },
   {
+   "id": "Program:Biblioteca",
+   "class": "Program",
+   "name": "Biblioteca",
+   "file": "concept.md",
+   "line": 1,
+   "area": "program",
+   "module": null,
+   "description": "Una biblioteca presta libri ai propri soci e sa in ogni momento quali copie sono fuori, chi le ha e quando devono rientrare.",
+   "other": [
+    {
+     "section": "Intento",
+     "line": 12,
+     "text": "Una biblioteca presta libri ai propri soci. Oggi tiene traccia dei prestiti su un registro: non sa con certezza quali copie siano fuori, scopre i ritardi solo quando qualcuno li cerca, e i soci dimenticano le scadenze."
+    },
+    {
+     "section": "Intento",
+     "line": 16,
+     "text": "Il software serve ai bibliotecari per sapere in ogni momento quali copie sono disponibili, chi ha in prestito che cosa e da quando, e per applicare in modo uniforme le regole su limiti, scadenze e multe. Ai soci serve per consultare il catalogo, vedere i propri prestiti e ricevere un promemoria prima della scadenza."
+    },
+    {
+     "section": "Lettura",
+     "line": 30,
+     "text": "I moduli sono nell'ordine in cui conviene leggerli. Layout e profili non fanno parte del programma: descrivono l'aspetto e i contesti d'uso."
+    },
+    {
+     "section": "Lettura",
+     "line": 41,
+     "text": "Catalogo usa Soci; Prestiti usa Soci, Catalogo e Sistemi esterni; Interazione usa tutti i precedenti; Funzionalità usa Soci, Catalogo e Prestiti."
+    }
+   ],
+   "clauses": {
+    "version": [
+     {
+      "line": 6,
+      "text": "1.1",
+      "label": "Versione:"
+     }
+    ],
+    "languageVersion": [
+     {
+      "line": 7,
+      "text": "0.1",
+      "label": "Versione linguaggio:"
+     }
+    ],
+    "language": [
+     {
+      "line": 8,
+      "text": "italiano",
+      "label": "Lingua:"
+     }
+    ],
+    "outOfScope": [
+     {
+      "line": 21,
+      "items": [
+       {
+        "line": 22,
+        "text": "acquisto e catalogazione bibliografica dei libri (si registra solo ciò che serve al prestito)"
+       },
+       {
+        "line": 23,
+        "text": "prestito tra biblioteche diverse"
+       },
+       {
+        "line": 24,
+        "text": "pagamento delle multe (il software le calcola; l'incasso avviene al banco)"
+       },
+       {
+        "line": 25,
+        "text": "prenotazione delle copie"
+       },
+       {
+        "line": 26,
+        "text": "gestione degli account del personale e modo di accedere al sistema (dipendono dal profilo)"
+       }
+      ],
+      "label": "Fuori perimetro:",
+      "section": "Intento"
+     }
+    ],
+    "modules": [
+     {
+      "line": 33,
+      "items": [
+       {
+        "line": 34,
+        "text": "Soci (members.concept.md): chi usa la biblioteca, i soci e il personale."
+       },
+       {
+        "line": 35,
+        "text": "Catalogo (catalog.concept.md): i libri e le loro copie fisiche, con lo stato di ogni copia."
+       },
+       {
+        "line": 36,
+        "text": "Prestiti (loans.concept.md): prestiti, restituzioni, multe, promemoria. È il cuore del programma."
+       },
+       {
+        "line": 37,
+        "text": "Sistemi esterni (external.concept.md): la posta elettronica."
+       },
+       {
+        "line": 38,
+        "text": "Interazione (interaction.concept.md): le schermate di bibliotecari e soci."
+       },
+       {
+        "line": 39,
+        "text": "Funzionalità (features.concept.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa."
+       }
+      ],
+      "label": "Moduli:",
+      "section": "Lettura"
+     }
+    ],
+    "knownLayouts": [
+     {
+      "line": 44,
+      "items": [
+       {
+        "line": 45,
+        "text": "layouts/classic: sobrio, denso al banco, arioso per i soci; si adatta al telefono"
+       }
+      ],
+      "label": "Layout noti:",
+      "section": "Lettura"
+     }
+    ],
+    "knownProfiles": [
+     {
+      "line": 47,
+      "items": [
+       {
+        "line": 48,
+        "text": "profiles/neighborhood.profile.concept.md: una biblioteca di quartiere, costo minimo"
+       },
+       {
+        "line": 49,
+        "text": "profiles/national-network.profile.concept.md: la rete nazionale delle biblioteche, alta affidabilità"
+       }
+      ],
+      "label": "Profili noti:",
+      "section": "Lettura"
+     }
+    ],
+    "conventions": [
+     {
+      "line": 53,
+      "items": [
+       {
+        "line": 54,
+        "text": "Fuso orario: Europe/Rome"
+       },
+       {
+        "line": 55,
+        "text": "Valuta: euro"
+       },
+       {
+        "line": 56,
+        "text": "Arrotondamento importi: al centesimo, metà per eccesso"
+       },
+       {
+        "line": 57,
+        "text": "Calendario: giorni di calendario"
+       },
+       {
+        "line": 58,
+        "text": "Testi senza lunghezza dichiarata: al più 200 caratteri"
+       },
+       {
+        "line": 59,
+        "text": "Confronto testi: senza distinguere maiuscole e minuscole; spazi iniziali e finali ignorati"
+       },
+       {
+        "line": 60,
+        "text": "Azioni non eseguibili nelle schermate: mostrate come non disponibili"
+       },
+       {
+        "line": 61,
+        "text": "Uscita con modifiche non salvate: si chiede conferma prima di perderle"
+       }
+      ],
+      "label": "Convenzioni:",
+      "section": "Regole di progetto"
+     }
+    ],
+    "guarantees": [
+     {
+      "line": 63,
+      "items": [
+       {
+        "line": 64,
+        "text": "Nessuna azione confermata va persa."
+       },
+       {
+        "line": 65,
+        "text": "Ogni azione su Prestiti e Copie si registra con chi l'ha eseguita e quando."
+       },
+       {
+        "line": 66,
+        "text": "Nome, Cognome, Indirizzo email e Telefono del Socio sono dati personali."
+       }
+      ],
+      "label": "Garanzie:",
+      "section": "Regole di progetto"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "term": "Socio",
+     "line": 34,
+     "in": "modules"
+    },
+    {
+     "term": "Catalogo",
+     "line": 35,
+     "in": "modules"
+    },
+    {
+     "term": "Prestito",
+     "line": 36,
+     "in": "modules"
+    },
+    {
+     "term": "Sistemi esterni",
+     "line": 37,
+     "in": "modules"
+    },
+    {
+     "term": "Interazione",
+     "line": 38,
+     "in": "modules"
+    },
+    {
+     "term": "Funzionalità",
+     "line": 39,
+     "in": "modules"
+    },
+    {
+     "term": "Prestito",
+     "line": 65,
+     "in": "guarantees"
+    },
+    {
+     "term": "Copia",
+     "line": 65,
+     "in": "guarantees"
+    },
+    {
+     "term": "Nome",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
+     "term": "Cognome",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
+     "term": "Indirizzo email",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
+     "term": "Telefono",
+     "line": 66,
+     "in": "guarantees"
+    },
+    {
+     "term": "Socio",
+     "line": 66,
+     "in": "guarantees",
+     "as": "Socio"
+    }
+   ]
+  },
+  {
    "id": "Module:Sistemi esterni",
    "class": "Module",
    "name": "Sistemi esterni",
-   "file": "external.uc.md",
+   "file": "external.concept.md",
    "line": 1,
    "area": "program",
    "module": "Sistemi esterni",
@@ -1984,7 +2261,7 @@
    "id": "ExternalSystem:Posta",
    "class": "ExternalSystem",
    "name": "Posta",
-   "file": "external.uc.md",
+   "file": "external.concept.md",
    "line": 6,
    "area": "program",
    "module": "Sistemi esterni",
@@ -2047,7 +2324,7 @@
    "id": "Module:Funzionalità",
    "class": "Module",
    "name": "Funzionalità",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 1,
    "area": "program",
    "module": "Funzionalità",
@@ -2088,7 +2365,7 @@
    "id": "Feature:Prestito e restituzione",
    "class": "Feature",
    "name": "Prestito e restituzione",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 7,
    "area": "program",
    "module": "Funzionalità",
@@ -2150,7 +2427,7 @@
    "id": "Feature:Controllo delle scadenze",
    "class": "Feature",
    "name": "Controllo delle scadenze",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 16,
    "area": "program",
    "module": "Funzionalità",
@@ -2212,7 +2489,7 @@
    "id": "Feature:Consultazione del catalogo",
    "class": "Feature",
    "name": "Consultazione del catalogo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 24,
    "area": "program",
    "module": "Funzionalità",
@@ -2270,7 +2547,7 @@
    "id": "Feature:Gestione dei libri e delle copie",
    "class": "Feature",
    "name": "Gestione dei libri e delle copie",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 31,
    "area": "program",
    "module": "Funzionalità",
@@ -2343,7 +2620,7 @@
    "id": "Feature:Gestione dei soci",
    "class": "Feature",
    "name": "Gestione dei soci",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 38,
    "area": "program",
    "module": "Funzionalità",
@@ -2425,7 +2702,7 @@
    "id": "Task:Prestare una copia",
    "class": "Task",
    "name": "Prestare una copia",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 45,
    "area": "program",
    "module": "Funzionalità",
@@ -2513,7 +2790,7 @@
    "id": "Task:Riprendere una copia",
    "class": "Task",
    "name": "Riprendere una copia",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 52,
    "area": "program",
    "module": "Funzionalità",
@@ -2591,7 +2868,7 @@
    "id": "Task:Sollecitare chi è in ritardo",
    "class": "Task",
    "name": "Sollecitare chi è in ritardo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 59,
    "area": "program",
    "module": "Funzionalità",
@@ -2650,7 +2927,7 @@
    "id": "Task:Iscrivere un socio",
    "class": "Task",
    "name": "Iscrivere un socio",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 65,
    "area": "program",
    "module": "Funzionalità",
@@ -2728,7 +3005,7 @@
    "id": "Task:Decidere chi può usare la tessera",
    "class": "Task",
    "name": "Decidere chi può usare la tessera",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 72,
    "area": "program",
    "module": "Funzionalità",
@@ -2826,7 +3103,7 @@
    "id": "Task:Mettere un libro a disposizione",
    "class": "Task",
    "name": "Mettere un libro a disposizione",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 80,
    "area": "program",
    "module": "Funzionalità",
@@ -2914,7 +3191,7 @@
    "id": "Task:Occuparsi di una copia rovinata",
    "class": "Task",
    "name": "Occuparsi di una copia rovinata",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 87,
    "area": "program",
    "module": "Funzionalità",
@@ -3012,7 +3289,7 @@
    "id": "Task:Trovare un libro da leggere",
    "class": "Task",
    "name": "Trovare un libro da leggere",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 94,
    "area": "program",
    "module": "Funzionalità",
@@ -3072,7 +3349,7 @@
    "id": "Task:Restituire in tempo",
    "class": "Task",
    "name": "Restituire in tempo",
-   "file": "features.uc.md",
+   "file": "features.concept.md",
    "line": 100,
    "area": "program",
    "module": "Funzionalità",
@@ -3151,7 +3428,7 @@
    "id": "Module:Interazione",
    "class": "Module",
    "name": "Interazione",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 1,
    "area": "program",
    "module": "Interazione",
@@ -3192,7 +3469,7 @@
    "id": "Screen:Banco",
    "class": "Screen",
    "name": "Banco",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 9,
    "area": "program",
    "module": "Interazione",
@@ -3320,7 +3597,7 @@
    "id": "Screen:Elenco soci",
    "class": "Screen",
    "name": "Elenco soci",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 25,
    "area": "program",
    "module": "Interazione",
@@ -3446,7 +3723,7 @@
    "id": "Screen:Scheda socio",
    "class": "Screen",
    "name": "Scheda socio",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 37,
    "area": "program",
    "module": "Interazione",
@@ -3707,7 +3984,7 @@
    "id": "Screen:Restituzione",
    "class": "Screen",
    "name": "Restituzione",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 55,
    "area": "program",
    "module": "Interazione",
@@ -3854,7 +4131,7 @@
    "id": "Screen:Catalogo",
    "class": "Screen",
    "name": "Catalogo",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 70,
    "area": "program",
    "module": "Interazione",
@@ -4000,7 +4277,7 @@
    "id": "Screen:Scheda libro",
    "class": "Screen",
    "name": "Scheda libro",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 82,
    "area": "program",
    "module": "Interazione",
@@ -4183,7 +4460,7 @@
    "id": "Screen:Prestiti scaduti",
    "class": "Screen",
    "name": "Prestiti scaduti",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 95,
    "area": "program",
    "module": "Interazione",
@@ -4270,7 +4547,7 @@
    "id": "Screen:I miei prestiti",
    "class": "Screen",
    "name": "I miei prestiti",
-   "file": "interaction.uc.md",
+   "file": "interaction.concept.md",
    "line": 105,
    "area": "program",
    "module": "Interazione",
@@ -4353,7 +4630,7 @@
    "id": "Module:Prestiti",
    "class": "Module",
    "name": "Prestiti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 1,
    "area": "program",
    "module": "Prestiti",
@@ -4400,7 +4677,7 @@
    "id": "Concept:Prestito",
    "class": "Concept",
    "name": "Prestito",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 7,
    "area": "program",
    "module": "Prestiti",
@@ -4735,7 +5012,7 @@
    "id": "Action:Presta copia",
    "class": "Action",
    "name": "Presta copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 41,
    "area": "program",
    "module": "Prestiti",
@@ -5279,7 +5556,7 @@
    "id": "Action:Restituisci copia",
    "class": "Action",
    "name": "Restituisci copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 101,
    "area": "program",
    "module": "Prestiti",
@@ -5653,7 +5930,7 @@
    "id": "Procedure:Calcola multa",
    "class": "Procedure",
    "name": "Calcola multa",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 144,
    "area": "program",
    "module": "Prestiti",
@@ -5778,7 +6055,7 @@
    "id": "Reaction:Promemoria di scadenza",
    "class": "Reaction",
    "name": "Promemoria di scadenza",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 166,
    "area": "program",
    "module": "Prestiti",
@@ -5899,7 +6176,7 @@
    "id": "Query:Cerca copia",
    "class": "Query",
    "name": "Cerca copia",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 185,
    "area": "program",
    "module": "Prestiti",
@@ -6185,7 +6462,7 @@
    "id": "Message:Promemoria scadenza",
    "class": "Message",
    "name": "Promemoria scadenza",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 216,
    "area": "program",
    "module": "Prestiti",
@@ -6248,7 +6525,7 @@
    "id": "Query:Prestiti scaduti",
    "class": "Query",
    "name": "Prestiti scaduti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 223,
    "area": "program",
    "module": "Prestiti",
@@ -6382,7 +6659,7 @@
    "id": "Query:I miei prestiti",
    "class": "Query",
    "name": "I miei prestiti",
-   "file": "loans.uc.md",
+   "file": "loans.concept.md",
    "line": 235,
    "area": "program",
    "module": "Prestiti",
@@ -6497,7 +6774,7 @@
    "id": "Module:Soci",
    "class": "Module",
    "name": "Soci",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 1,
    "area": "program",
    "module": "Soci",
@@ -6509,7 +6786,7 @@
    "id": "Concept:Socio",
    "class": "Concept",
    "name": "Socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 5,
    "area": "program",
    "module": "Soci",
@@ -6747,7 +7024,7 @@
    "id": "Actor:Bibliotecario",
    "class": "Actor",
    "name": "Bibliotecario",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 28,
    "area": "program",
    "module": "Soci",
@@ -6759,7 +7036,7 @@
    "id": "Actor:Socio",
    "class": "Actor",
    "name": "Socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 32,
    "area": "program",
    "module": "Soci",
@@ -6812,7 +7089,7 @@
    "id": "Action:Iscrivi socio",
    "class": "Action",
    "name": "Iscrivi socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 40,
    "area": "program",
    "module": "Soci",
@@ -7093,7 +7370,7 @@
    "id": "Action:Sospendi socio",
    "class": "Action",
    "name": "Sospendi socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 76,
    "area": "program",
    "module": "Soci",
@@ -7293,7 +7570,7 @@
    "id": "Action:Riattiva socio",
    "class": "Action",
    "name": "Riattiva socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 101,
    "area": "program",
    "module": "Soci",
@@ -7493,7 +7770,7 @@
    "id": "Action:Cessa socio",
    "class": "Action",
    "name": "Cessa socio",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 126,
    "area": "program",
    "module": "Soci",
@@ -7711,7 +7988,7 @@
    "id": "Query:Elenco soci",
    "class": "Query",
    "name": "Elenco soci",
-   "file": "members.uc.md",
+   "file": "members.concept.md",
    "line": 154,
    "area": "program",
    "module": "Soci",
@@ -7837,287 +8114,10 @@
    ]
   },
   {
-   "id": "Program:Biblioteca",
-   "class": "Program",
-   "name": "Biblioteca",
-   "file": "uc.md",
-   "line": 1,
-   "area": "program",
-   "module": null,
-   "description": "Una biblioteca presta libri ai propri soci e sa in ogni momento quali copie sono fuori, chi le ha e quando devono rientrare.",
-   "other": [
-    {
-     "section": "Intento",
-     "line": 12,
-     "text": "Una biblioteca presta libri ai propri soci. Oggi tiene traccia dei prestiti su un registro: non sa con certezza quali copie siano fuori, scopre i ritardi solo quando qualcuno li cerca, e i soci dimenticano le scadenze."
-    },
-    {
-     "section": "Intento",
-     "line": 16,
-     "text": "Il software serve ai bibliotecari per sapere in ogni momento quali copie sono disponibili, chi ha in prestito che cosa e da quando, e per applicare in modo uniforme le regole su limiti, scadenze e multe. Ai soci serve per consultare il catalogo, vedere i propri prestiti e ricevere un promemoria prima della scadenza."
-    },
-    {
-     "section": "Lettura",
-     "line": 30,
-     "text": "I moduli sono nell'ordine in cui conviene leggerli. Layout e profili non fanno parte del programma: descrivono l'aspetto e i contesti d'uso."
-    },
-    {
-     "section": "Lettura",
-     "line": 41,
-     "text": "Catalogo usa Soci; Prestiti usa Soci, Catalogo e Sistemi esterni; Interazione usa tutti i precedenti; Funzionalità usa Soci, Catalogo e Prestiti."
-    }
-   ],
-   "clauses": {
-    "version": [
-     {
-      "line": 6,
-      "text": "1.1",
-      "label": "Versione:"
-     }
-    ],
-    "ucVersion": [
-     {
-      "line": 7,
-      "text": "0.1",
-      "label": "Versione UC:"
-     }
-    ],
-    "language": [
-     {
-      "line": 8,
-      "text": "italiano",
-      "label": "Lingua:"
-     }
-    ],
-    "outOfScope": [
-     {
-      "line": 21,
-      "items": [
-       {
-        "line": 22,
-        "text": "acquisto e catalogazione bibliografica dei libri (si registra solo ciò che serve al prestito)"
-       },
-       {
-        "line": 23,
-        "text": "prestito tra biblioteche diverse"
-       },
-       {
-        "line": 24,
-        "text": "pagamento delle multe (il software le calcola; l'incasso avviene al banco)"
-       },
-       {
-        "line": 25,
-        "text": "prenotazione delle copie"
-       },
-       {
-        "line": 26,
-        "text": "gestione degli account del personale e modo di accedere al sistema (dipendono dal profilo)"
-       }
-      ],
-      "label": "Fuori perimetro:",
-      "section": "Intento"
-     }
-    ],
-    "modules": [
-     {
-      "line": 33,
-      "items": [
-       {
-        "line": 34,
-        "text": "Soci (members.uc.md): chi usa la biblioteca, i soci e il personale."
-       },
-       {
-        "line": 35,
-        "text": "Catalogo (catalog.uc.md): i libri e le loro copie fisiche, con lo stato di ogni copia."
-       },
-       {
-        "line": 36,
-        "text": "Prestiti (loans.uc.md): prestiti, restituzioni, multe, promemoria. È il cuore del programma."
-       },
-       {
-        "line": 37,
-        "text": "Sistemi esterni (external.uc.md): la posta elettronica."
-       },
-       {
-        "line": 38,
-        "text": "Interazione (interaction.uc.md): le schermate di bibliotecari e soci."
-       },
-       {
-        "line": 39,
-        "text": "Funzionalità (features.uc.md): che cosa fa il sistema e che cosa ne ottiene chi lo usa."
-       }
-      ],
-      "label": "Moduli:",
-      "section": "Lettura"
-     }
-    ],
-    "knownLayouts": [
-     {
-      "line": 44,
-      "items": [
-       {
-        "line": 45,
-        "text": "layouts/classic: sobrio, denso al banco, arioso per i soci; si adatta al telefono"
-       }
-      ],
-      "label": "Layout noti:",
-      "section": "Lettura"
-     }
-    ],
-    "knownProfiles": [
-     {
-      "line": 47,
-      "items": [
-       {
-        "line": 48,
-        "text": "profiles/neighborhood.profile.uc.md: una biblioteca di quartiere, costo minimo"
-       },
-       {
-        "line": 49,
-        "text": "profiles/national-network.profile.uc.md: la rete nazionale delle biblioteche, alta affidabilità"
-       }
-      ],
-      "label": "Profili noti:",
-      "section": "Lettura"
-     }
-    ],
-    "conventions": [
-     {
-      "line": 53,
-      "items": [
-       {
-        "line": 54,
-        "text": "Fuso orario: Europe/Rome"
-       },
-       {
-        "line": 55,
-        "text": "Valuta: euro"
-       },
-       {
-        "line": 56,
-        "text": "Arrotondamento importi: al centesimo, metà per eccesso"
-       },
-       {
-        "line": 57,
-        "text": "Calendario: giorni di calendario"
-       },
-       {
-        "line": 58,
-        "text": "Testi senza lunghezza dichiarata: al più 200 caratteri"
-       },
-       {
-        "line": 59,
-        "text": "Confronto testi: senza distinguere maiuscole e minuscole; spazi iniziali e finali ignorati"
-       },
-       {
-        "line": 60,
-        "text": "Azioni non eseguibili nelle schermate: mostrate come non disponibili"
-       },
-       {
-        "line": 61,
-        "text": "Uscita con modifiche non salvate: si chiede conferma prima di perderle"
-       }
-      ],
-      "label": "Convenzioni:",
-      "section": "Regole di progetto"
-     }
-    ],
-    "guarantees": [
-     {
-      "line": 63,
-      "items": [
-       {
-        "line": 64,
-        "text": "Nessuna azione confermata va persa."
-       },
-       {
-        "line": 65,
-        "text": "Ogni azione su Prestiti e Copie si registra con chi l'ha eseguita e quando."
-       },
-       {
-        "line": 66,
-        "text": "Nome, Cognome, Indirizzo email e Telefono del Socio sono dati personali."
-       }
-      ],
-      "label": "Garanzie:",
-      "section": "Regole di progetto"
-     }
-    ]
-   },
-   "refs": [
-    {
-     "term": "Socio",
-     "line": 34,
-     "in": "modules"
-    },
-    {
-     "term": "Catalogo",
-     "line": 35,
-     "in": "modules"
-    },
-    {
-     "term": "Prestito",
-     "line": 36,
-     "in": "modules"
-    },
-    {
-     "term": "Sistemi esterni",
-     "line": 37,
-     "in": "modules"
-    },
-    {
-     "term": "Interazione",
-     "line": 38,
-     "in": "modules"
-    },
-    {
-     "term": "Funzionalità",
-     "line": 39,
-     "in": "modules"
-    },
-    {
-     "term": "Prestito",
-     "line": 65,
-     "in": "guarantees"
-    },
-    {
-     "term": "Copia",
-     "line": 65,
-     "in": "guarantees"
-    },
-    {
-     "term": "Nome",
-     "line": 66,
-     "in": "guarantees"
-    },
-    {
-     "term": "Cognome",
-     "line": 66,
-     "in": "guarantees"
-    },
-    {
-     "term": "Indirizzo email",
-     "line": 66,
-     "in": "guarantees"
-    },
-    {
-     "term": "Telefono",
-     "line": 66,
-     "in": "guarantees"
-    },
-    {
-     "term": "Socio",
-     "line": 66,
-     "in": "guarantees",
-     "as": "Socio"
-    }
-   ]
-  },
-  {
    "id": "Layout:Classico",
    "class": "Layout",
    "name": "Classico",
-   "file": "layouts/classic/layout.uc.md",
+   "file": "layouts/classic/layout.concept.md",
    "line": 1,
    "area": "layout",
    "module": null,
@@ -8147,14 +8147,14 @@
     "style": [
      {
       "line": 10,
-      "text": "style.uc.md.",
+      "text": "style.concept.md.",
       "label": "Stile:"
      }
     ],
     "windows": [
      {
       "line": 11,
-      "text": "windows.uc.md.",
+      "text": "windows.concept.md.",
       "label": "Finestre:"
      }
     ]
@@ -8171,7 +8171,7 @@
    "id": "Style:Classico",
    "class": "Style",
    "name": "Classico",
-   "file": "layouts/classic/style.uc.md",
+   "file": "layouts/classic/style.concept.md",
    "line": 1,
    "area": "layout",
    "module": null,
@@ -8275,7 +8275,7 @@
    "id": "Window:Elenco",
    "class": "Window",
    "name": "Elenco",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 1,
    "area": "layout",
    "module": null,
@@ -8341,7 +8341,7 @@
    "id": "Window:Scheda",
    "class": "Window",
    "name": "Scheda",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 12,
    "area": "layout",
    "module": null,
@@ -8421,7 +8421,7 @@
    "id": "Window:Banco",
    "class": "Window",
    "name": "Banco",
-   "file": "layouts/classic/windows.uc.md",
+   "file": "layouts/classic/windows.concept.md",
    "line": 27,
    "area": "layout",
    "module": null,
@@ -8478,14 +8478,14 @@
    "id": "Profile:Rete nazionale delle biblioteche",
    "class": "Profile",
    "name": "Rete nazionale delle biblioteche",
-   "file": "profiles/national-network.profile.uc.md",
+   "file": "profiles/national-network.profile.concept.md",
    "line": 1,
    "area": "profile",
    "module": null,
    "notes": [
     {
      "line": 37,
-     "text": "Nota: realizzazione attesa (indicativa): servizi distribuiti per area, database replicato, client al banco con funzionamento offline e sincronizzazione, app mobile. Il programma UC è lo stesso del profilo \"Biblioteca di quartiere\": cambiano le scelte tecnologiche. Il funzionamento offline però permette a due sedi di superare insieme il limite di 5 prestiti: è il caso aperto C4 in Idee, dubbi, proposte, che il programma dovrà gestire."
+     "text": "Nota: realizzazione attesa (indicativa): servizi distribuiti per area, database replicato, client al banco con funzionamento offline e sincronizzazione, app mobile. Il programma Concept Code è lo stesso del profilo \"Biblioteca di quartiere\": cambiano le scelte tecnologiche. Il funzionamento offline però permette a due sedi di superare insieme il limite di 5 prestiti: è il caso aperto C4 in Idee, dubbi, proposte, che il programma dovrà gestire."
     }
    ],
    "clauses": {
@@ -8666,7 +8666,7 @@
    "id": "Profile:Biblioteca di quartiere",
    "class": "Profile",
    "name": "Biblioteca di quartiere",
-   "file": "profiles/neighborhood.profile.uc.md",
+   "file": "profiles/neighborhood.profile.concept.md",
    "line": 1,
    "area": "profile",
    "module": null,
@@ -8819,7 +8819,7 @@
     {
      "class": "Action",
      "owner": "Action:Aggiungi copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 75
     }
    ]
@@ -8830,7 +8830,7 @@
     {
      "class": "Action",
      "owner": "Action:Aggiungi libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 42
     }
    ]
@@ -8841,7 +8841,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 15
     }
    ]
@@ -8852,7 +8852,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 14
     }
    ]
@@ -8863,13 +8863,13 @@
     {
      "class": "Screen",
      "owner": "Screen:Banco",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 9
     },
     {
      "class": "Window",
      "owner": "Window:Banco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 27
     }
    ]
@@ -8880,7 +8880,7 @@
     {
      "class": "Program",
      "owner": "Program:Biblioteca",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 1
     }
    ]
@@ -8891,7 +8891,7 @@
     {
      "class": "Profile",
      "owner": "Profile:Biblioteca di quartiere",
-     "file": "profiles/neighborhood.profile.uc.md",
+     "file": "profiles/neighborhood.profile.concept.md",
      "line": 1
     }
    ]
@@ -8902,7 +8902,7 @@
     {
      "class": "Actor",
      "owner": "Actor:Bibliotecario",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 28
     }
    ]
@@ -8913,7 +8913,7 @@
     {
      "class": "Procedure",
      "owner": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 144
     }
    ]
@@ -8924,19 +8924,19 @@
     {
      "class": "Module",
      "owner": "Module:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 1
     },
     {
      "class": "Query",
      "owner": "Query:Catalogo",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 176
     },
     {
      "class": "Screen",
      "owner": "Screen:Catalogo",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 70
     }
    ]
@@ -8947,7 +8947,7 @@
     {
      "class": "Query",
      "owner": "Query:Cerca copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 185
     }
    ]
@@ -8958,7 +8958,7 @@
     {
      "class": "Action",
      "owner": "Action:Cessa socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 126
     }
    ]
@@ -8969,13 +8969,13 @@
     {
      "class": "Layout",
      "owner": "Layout:Classico",
-     "file": "layouts/classic/layout.uc.md",
+     "file": "layouts/classic/layout.concept.md",
      "line": 1
     },
     {
      "class": "Style",
      "owner": "Style:Classico",
-     "file": "layouts/classic/style.uc.md",
+     "file": "layouts/classic/style.concept.md",
      "line": 1
     }
    ]
@@ -8986,13 +8986,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 29
     },
     {
      "class": "Attribute",
      "owner": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 40,
      "derived": true
     }
@@ -9004,7 +9004,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 12
     }
    ]
@@ -9015,7 +9015,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 12
     }
    ]
@@ -9026,19 +9026,19 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 17
     },
     {
      "class": "Concept",
      "owner": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 24
     },
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 13
     }
    ]
@@ -9049,7 +9049,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 14
     }
    ]
@@ -9060,13 +9060,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 15
     },
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 26,
      "derived": true
     }
@@ -9078,7 +9078,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 15
     }
    ]
@@ -9089,7 +9089,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 19,
      "derived": true
     }
@@ -9101,7 +9101,7 @@
     {
      "class": "Action",
      "owner": "Action:Dismetti copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 145
     }
    ]
@@ -9112,7 +9112,7 @@
     {
      "class": "ExposedService",
      "owner": "ExposedService:Disponibilità libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 205
     }
    ]
@@ -9123,7 +9123,7 @@
     {
      "class": "Window",
      "owner": "Window:Elenco",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 1
     }
    ]
@@ -9134,13 +9134,13 @@
     {
      "class": "Screen",
      "owner": "Screen:Elenco soci",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 25
     },
     {
      "class": "Query",
      "owner": "Query:Elenco soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 154
     }
    ]
@@ -9151,7 +9151,7 @@
     {
      "class": "Module",
      "owner": "Module:Funzionalità",
-     "file": "features.uc.md",
+     "file": "features.concept.md",
      "line": 1
     }
    ]
@@ -9162,7 +9162,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 16
     }
    ]
@@ -9173,13 +9173,13 @@
     {
      "class": "Screen",
      "owner": "Screen:I miei prestiti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 105
     },
     {
      "class": "Query",
      "owner": "Query:I miei prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 235
     }
    ]
@@ -9190,7 +9190,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 13
     }
    ]
@@ -9201,7 +9201,7 @@
     {
      "class": "Module",
      "owner": "Module:Interazione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 1
     }
    ]
@@ -9212,7 +9212,7 @@
     {
      "class": "Capability",
      "owner": "ExternalSystem:Posta",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 9
     }
    ]
@@ -9223,7 +9223,7 @@
     {
      "class": "Action",
      "owner": "Action:Iscrivi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 40
     }
    ]
@@ -9234,13 +9234,13 @@
     {
      "class": "Concept",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 7
     },
     {
      "class": "Attribute",
      "owner": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 30
     }
    ]
@@ -9251,7 +9251,7 @@
     {
      "class": "Action",
      "owner": "Action:Manda in riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 95
     }
    ]
@@ -9262,7 +9262,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 16
     }
    ]
@@ -9273,7 +9273,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 11
     }
    ]
@@ -9284,7 +9284,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 22,
      "derived": true
     }
@@ -9296,13 +9296,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 10
     },
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 25,
      "derived": true
     }
@@ -9314,7 +9314,7 @@
     {
      "class": "ExternalSystem",
      "owner": "ExternalSystem:Posta",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 6
     }
    ]
@@ -9325,7 +9325,7 @@
     {
      "class": "Action",
      "owner": "Action:Presta copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 41
     }
    ]
@@ -9336,13 +9336,13 @@
     {
      "class": "Screen",
      "owner": "Screen:Prestiti scaduti",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 95
     },
     {
      "class": "Query",
      "owner": "Query:Prestiti scaduti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 223
     }
    ]
@@ -9353,13 +9353,13 @@
     {
      "class": "Module",
      "owner": "Module:Prestiti",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 1
     },
     {
      "class": "Concept",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 7
     }
    ]
@@ -9370,7 +9370,7 @@
     {
      "class": "Reaction",
      "owner": "Reaction:Promemoria di scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 166
     }
    ]
@@ -9381,7 +9381,7 @@
     {
      "class": "Message",
      "owner": "Message:Promemoria scadenza",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 216
     }
    ]
@@ -9392,7 +9392,7 @@
     {
      "class": "Action",
      "owner": "Action:Restituisci copia",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 101
     }
    ]
@@ -9403,7 +9403,7 @@
     {
      "class": "Screen",
      "owner": "Screen:Restituzione",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 55
     }
    ]
@@ -9414,7 +9414,7 @@
     {
      "class": "Profile",
      "owner": "Profile:Rete nazionale delle biblioteche",
-     "file": "profiles/national-network.profile.uc.md",
+     "file": "profiles/national-network.profile.concept.md",
      "line": 1
     }
    ]
@@ -9425,7 +9425,7 @@
     {
      "class": "Action",
      "owner": "Action:Riattiva socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 101
     }
    ]
@@ -9436,7 +9436,7 @@
     {
      "class": "Action",
      "owner": "Action:Rientro da riparazione",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 120
     }
    ]
@@ -9447,7 +9447,7 @@
     {
      "class": "LocalName",
      "owner": "Procedure:Calcola multa",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 150,
      "scope": "Procedure:Calcola multa"
     }
@@ -9459,7 +9459,7 @@
     {
      "class": "Window",
      "owner": "Window:Scheda",
-     "file": "layouts/classic/windows.uc.md",
+     "file": "layouts/classic/windows.concept.md",
      "line": 12
     }
    ]
@@ -9470,7 +9470,7 @@
     {
      "class": "Screen",
      "owner": "Screen:Scheda libro",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 82
     }
    ]
@@ -9481,7 +9481,7 @@
     {
      "class": "Screen",
      "owner": "Screen:Scheda socio",
-     "file": "interaction.uc.md",
+     "file": "interaction.concept.md",
      "line": 37
     }
    ]
@@ -9492,7 +9492,7 @@
     {
      "class": "Module",
      "owner": "Module:Sistemi esterni",
-     "file": "external.uc.md",
+     "file": "external.concept.md",
      "line": 1
     }
    ]
@@ -9503,25 +9503,25 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prestito",
-     "file": "loans.uc.md",
+     "file": "loans.concept.md",
      "line": 12
     },
     {
      "class": "Module",
      "owner": "Module:Soci",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 1
     },
     {
      "class": "Concept",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 5
     },
     {
      "class": "Actor",
      "owner": "Actor:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 32
     }
    ]
@@ -9532,7 +9532,7 @@
     {
      "class": "Action",
      "owner": "Action:Sospendi socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 76
     }
    ]
@@ -9543,13 +9543,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Copia",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 31
     },
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 16
     }
    ]
@@ -9560,7 +9560,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Socio",
-     "file": "members.uc.md",
+     "file": "members.concept.md",
      "line": 14
     }
    ]
@@ -9571,7 +9571,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Libro",
-     "file": "catalog.uc.md",
+     "file": "catalog.concept.md",
      "line": 13
     }
    ]

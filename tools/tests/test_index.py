@@ -1,7 +1,7 @@
 """Test dell'indice: `python -I tools/tests/run.py`.
 
 Il risultato atteso dell'esempio `examples/library` è in `tests/expected/library.index.json`;
-si rigenera con `UC_UPDATE_EXPECTED=1 python -I tools/tests/run.py`.
+si rigenera con `CONCEPT_UPDATE_EXPECTED=1 python -I tools/tests/run.py`.
 """
 import json
 import os
@@ -11,8 +11,8 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from uclib import index, lexicon, model  # noqa: E402
-from uclib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib import index, lexicon, model  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 LIBRARY = os.path.join(REPO, 'examples', 'library')
@@ -44,7 +44,7 @@ class IndexTest(unittest.TestCase):
 
     def test_expected(self):
         got = json.dumps(self.ix, ensure_ascii=False, indent=1) + '\n'
-        if os.environ.get('UC_UPDATE_EXPECTED') or not os.path.exists(EXPECTED):
+        if os.environ.get('CONCEPT_UPDATE_EXPECTED') or not os.path.exists(EXPECTED):
             write_text(EXPECTED, got)
         self.assertEqual(got, read_text(EXPECTED))
         again, _ = build(LIBRARY)
@@ -58,7 +58,7 @@ class IndexTest(unittest.TestCase):
 
     def test_element_span_and_definitions(self):
         copia = self.ix['elements']['Concept:Copia']
-        self.assertEqual((copia['file'], copia['line'], copia['endLine']), ('catalog.uc.md', 24, 40))
+        self.assertEqual((copia['file'], copia['line'], copia['endLine']), ('catalog.concept.md', 24, 40))
         self.assertIn('Codice inventario', copia['defines'])
 
     def test_uses_resolve_to_declarations(self):
@@ -93,9 +93,9 @@ class IndexTest(unittest.TestCase):
     def test_markdown(self):
         md = index.as_markdown(self.ix, self.lex)
         self.assertTrue(md.startswith('# Indice: Biblioteca 1.1\n'))
-        self.assertIn('## Modulo: Catalogo — [catalog.uc.md](catalog.uc.md)', md)
-        self.assertIn('- Concetto **Copia** — [catalog.uc.md:24-40](catalog.uc.md#L24)', md)
-        self.assertIn('| Titolo | attributo o relazione [catalog.uc.md:13](catalog.uc.md#L13) |', md)
+        self.assertIn('## Modulo: Catalogo — [catalog.concept.md](catalog.concept.md)', md)
+        self.assertIn('- Concetto **Copia** — [catalog.concept.md:24-40](catalog.concept.md#L24)', md)
+        self.assertIn('| Titolo | attributo o relazione [catalog.concept.md:13](catalog.concept.md#L13) |', md)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
-# Contributing to UC
+# Contributing to Concept Code
 
-UC is a language still being defined. What helps most right now is not code: it is **real cases
+Concept Code is a language still being defined. What helps most right now is not code: it is **real cases
 that put the language to the test**.
 
 You can write in **English or Italian**, in issues and pull requests alike. *Si può scrivere in
@@ -10,13 +10,13 @@ italiano, ovunque.*
 
 | You are… | You can… |
 |---|---|
-| an analyst or a domain expert | describe a piece of software you know, and tell us where UC cannot say it |
+| an analyst or a domain expert | describe a piece of software you know, and tell us where Concept Code cannot say it |
 | a developer | work on the [core tools](tools/README.md): parser, checker, index, semantic diff |
 | the keeper of a legacy system | try the [extraction](docs/06-extraction.md) and report what it gets wrong |
 | interested in languages | challenge the [open questions](docs/04-ideas-doubts-proposals.md) |
 
 New here? Look for the
-[good first issues](https://github.com/leolmi/uc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+[good first issues](https://github.com/leolmi/concept-code/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Bringing a real case
 
@@ -24,7 +24,7 @@ Open an issue with:
 
 1. what the software does and for whom, in a few lines;
 2. the rule, action or screen that is hard to express, in your own words;
-3. your attempt in UC, if you made one, even a wrong one.
+3. your attempt in Concept Code, if you made one, even a wrong one.
 
 Do not include confidential data or code you are not allowed to share. Change the names if needed.
 
@@ -43,26 +43,26 @@ You need Python 3 and git. There is nothing to install: the tools use the standa
 and they must stay that way.
 
 ```
-git clone https://github.com/leolmi/uc.git
-cd uc
+git clone https://github.com/leolmi/concept-code.git
+cd concept
 python -I tools/tests/run.py
-python -I tools/uc.py check examples/library
+python -I tools/concept.py check examples/library
 ```
 
 Some things to know before you start:
 
 - **`tools/lexicon/it.json` is generated.** Edit the tables in
-  [the ontology](docs/07-ontology.md), then run `python -I tools/uc.py lexicon`.
+  [the ontology](docs/07-ontology.md), then run `python -I tools/concept.py lexicon`.
 - **No natural-language word in the parser or checker logic.** Words come from the lexicon; only
   the messages are written in the code, in Italian for now.
 - **Every diagnostic code has its defect** in `tools/tests/fixtures/defects`. A new code needs one.
 - **Expected results** are in `tools/tests/expected`. If you change them on purpose, regenerate
-  them with the variable `UC_UPDATE_EXPECTED=1` set, then read the difference before committing.
+  them with the variable `CONCEPT_UPDATE_EXPECTED=1` set, then read the difference before committing.
 
 ## Pull requests
 
 - One topic per pull request, with the reason for the change in the description.
-- The tests pass, and the example programs you touched have no errors with `uc.py check`.
+- The tests pass, and the example programs you touched have no errors with `concept.py check`.
 - AI-assisted work is welcome. You answer for it: read it and test it before you send it.
 
 Contributions are released under the project's [Apache License 2.0](LICENSE).

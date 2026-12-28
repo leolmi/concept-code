@@ -827,8 +827,8 @@
      "type": "testo"
     },
     {
-     "label": "Versione UC:",
-     "property": "ucVersion",
+     "label": "Versione linguaggio:",
+     "property": "languageVersion",
      "card": "1",
      "type": "testo"
     },
@@ -1086,35 +1086,35 @@
    "patterns": [],
    "phrases": [
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "project"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "programVersion"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "profile"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "layout"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "decisions"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "componentMapping"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "localDetails"
     },
     {
-     "text": ".uc/",
+     "text": ".concept/",
      "property": "appearanceApproval"
     }
    ]
@@ -1805,7 +1805,7 @@
   "Procedure": "procedimento",
   "Profile": "profilo di realizzazione",
   "Program": "programma",
-  "Project": "progetto UC",
+  "Project": "progetto Concept Code",
   "Property": "proprietà",
   "Query": "interrogazione",
   "Reaction": "reazione",

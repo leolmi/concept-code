@@ -1,7 +1,7 @@
 # Saluti — release `hello-web`
 
-Realizzazione del programma UC [Saluti](../hello/uc.md) 0.2 per il profilo
-[Pubblico, in rete](../hello/profiles/public-web.profile.uc.md).
+Realizzazione del programma Concept Code [Saluti](../hello/concept.md) 0.2 per il profilo
+[Pubblico, in rete](../hello/profiles/public-web.profile.concept.md).
 
 È una pagina statica: il saluto si calcola nel browser e il nome non lascia il dispositivo.
 
@@ -23,4 +23,4 @@ node --test
 ```
 
 `tests/examples.test.js` contiene gli esempi del programma, `tests/other.test.js` le altre
-prove. La cartella `.uc/` registra da che cosa è nata la release (vedi `.uc/release.md`).
+prove. La cartella `.concept/` registra da che cosa è nata la release (vedi `.concept/release.md`).

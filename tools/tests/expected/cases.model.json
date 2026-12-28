@@ -4,29 +4,29 @@
  "lexicon": "it",
  "files": [
   {
-   "file": "rooms.uc.md",
+   "file": "concept.md",
    "area": "program",
    "preamble": 0
   },
   {
-   "file": "uc.md",
+   "file": "rooms.concept.md",
    "area": "program",
    "preamble": 0
   }
  ],
  "program": {
   "name": "Prenotazioni",
-  "file": "uc.md",
+  "file": "concept.md",
   "line": 1,
   "version": "0.1",
-  "ucVersion": "0.1",
+  "languageVersion": "0.1",
   "language": "italiano",
   "intent": "Prova del parser: tabelle di casi e riuso dello stato negli esempi.",
   "outOfScope": [],
   "modules": [
    {
     "name": "Sale",
-    "file": "rooms.uc.md",
+    "file": "rooms.concept.md",
     "summary": "le sale e le loro prenotazioni.",
     "line": 14
    }
@@ -45,10 +45,82 @@
  },
  "elements": [
   {
+   "id": "Program:Prenotazioni",
+   "class": "Program",
+   "name": "Prenotazioni",
+   "file": "concept.md",
+   "line": 1,
+   "area": "program",
+   "module": null,
+   "other": [
+    {
+     "section": "Intento",
+     "line": 9,
+     "text": "Prova del parser: tabelle di casi e riuso dello stato negli esempi."
+    }
+   ],
+   "clauses": {
+    "version": [
+     {
+      "line": 3,
+      "text": "0.1",
+      "label": "Versione:"
+     }
+    ],
+    "languageVersion": [
+     {
+      "line": 4,
+      "text": "0.1",
+      "label": "Versione linguaggio:"
+     }
+    ],
+    "language": [
+     {
+      "line": 5,
+      "text": "italiano",
+      "label": "Lingua:"
+     }
+    ],
+    "modules": [
+     {
+      "line": 13,
+      "items": [
+       {
+        "line": 14,
+        "text": "Sale (`rooms.concept.md`) — le sale e le loro prenotazioni."
+       }
+      ],
+      "label": "Moduli:",
+      "section": "Lettura"
+     }
+    ],
+    "conventions": [
+     {
+      "line": 18,
+      "items": [
+       {
+        "line": 19,
+        "text": "Fuso orario: Europe/Rome"
+       }
+      ],
+      "label": "Convenzioni:",
+      "section": "Regole di progetto"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "term": "Sala",
+     "line": 14,
+     "in": "modules"
+    }
+   ]
+  },
+  {
    "id": "Module:Sale",
    "class": "Module",
    "name": "Sale",
-   "file": "rooms.uc.md",
+   "file": "rooms.concept.md",
    "line": 1,
    "area": "program",
    "module": "Sale",
@@ -60,7 +132,7 @@
    "id": "Concept:Sala",
    "class": "Concept",
    "name": "Sala",
-   "file": "rooms.uc.md",
+   "file": "rooms.concept.md",
    "line": 5,
    "area": "program",
    "module": "Sale",
@@ -131,7 +203,7 @@
    "id": "Concept:Prenotazione",
    "class": "Concept",
    "name": "Prenotazione",
-   "file": "rooms.uc.md",
+   "file": "rooms.concept.md",
    "line": 13,
    "area": "program",
    "module": "Sale",
@@ -340,7 +412,7 @@
    "id": "Actor:Impiegato",
    "class": "Actor",
    "name": "Impiegato",
-   "file": "rooms.uc.md",
+   "file": "rooms.concept.md",
    "line": 28,
    "area": "program",
    "module": "Sale",
@@ -352,7 +424,7 @@
    "id": "Action:Prenota sala",
    "class": "Action",
    "name": "Prenota sala",
-   "file": "rooms.uc.md",
+   "file": "rooms.concept.md",
    "line": 32,
    "area": "program",
    "module": "Sale",
@@ -680,78 +752,6 @@
      "as": "Sala"
     }
    ]
-  },
-  {
-   "id": "Program:Prenotazioni",
-   "class": "Program",
-   "name": "Prenotazioni",
-   "file": "uc.md",
-   "line": 1,
-   "area": "program",
-   "module": null,
-   "other": [
-    {
-     "section": "Intento",
-     "line": 9,
-     "text": "Prova del parser: tabelle di casi e riuso dello stato negli esempi."
-    }
-   ],
-   "clauses": {
-    "version": [
-     {
-      "line": 3,
-      "text": "0.1",
-      "label": "Versione:"
-     }
-    ],
-    "ucVersion": [
-     {
-      "line": 4,
-      "text": "0.1",
-      "label": "Versione UC:"
-     }
-    ],
-    "language": [
-     {
-      "line": 5,
-      "text": "italiano",
-      "label": "Lingua:"
-     }
-    ],
-    "modules": [
-     {
-      "line": 13,
-      "items": [
-       {
-        "line": 14,
-        "text": "Sale (`rooms.uc.md`) — le sale e le loro prenotazioni."
-       }
-      ],
-      "label": "Moduli:",
-      "section": "Lettura"
-     }
-    ],
-    "conventions": [
-     {
-      "line": 18,
-      "items": [
-       {
-        "line": 19,
-        "text": "Fuso orario: Europe/Rome"
-       }
-      ],
-      "label": "Convenzioni:",
-      "section": "Regole di progetto"
-     }
-    ]
-   },
-   "refs": [
-    {
-     "term": "Sala",
-     "line": 14,
-     "in": "modules"
-    }
-   ]
   }
  ],
  "terms": [
@@ -761,7 +761,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 9
     }
    ]
@@ -772,7 +772,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 22,
      "derived": true
     }
@@ -784,13 +784,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 18
     },
     {
      "class": "Input",
      "owner": "Action:Prenota sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 39,
      "scope": "Action:Prenota sala"
     }
@@ -802,7 +802,7 @@
     {
      "class": "Actor",
      "owner": "Actor:Impiegato",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 28
     }
    ]
@@ -813,13 +813,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 17
     },
     {
      "class": "Input",
      "owner": "Action:Prenota sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 38,
      "scope": "Action:Prenota sala"
     }
@@ -831,7 +831,7 @@
     {
      "class": "Attribute",
      "owner": "Concept:Sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 8
     }
    ]
@@ -842,13 +842,13 @@
     {
      "class": "Attribute",
      "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 19
     },
     {
      "class": "Input",
      "owner": "Action:Prenota sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 40,
      "scope": "Action:Prenota sala"
     }
@@ -860,7 +860,7 @@
     {
      "class": "Action",
      "owner": "Action:Prenota sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 32
     }
    ]
@@ -869,16 +869,16 @@
    "text": "Prenotazione",
    "definedBy": [
     {
-     "class": "Concept",
-     "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
-     "line": 13
-    },
-    {
      "class": "Program",
      "owner": "Program:Prenotazioni",
-     "file": "uc.md",
+     "file": "concept.md",
      "line": 1
+    },
+    {
+     "class": "Concept",
+     "owner": "Concept:Prenotazione",
+     "file": "rooms.concept.md",
+     "line": 13
     }
    ]
   },
@@ -888,19 +888,19 @@
     {
      "class": "Module",
      "owner": "Module:Sale",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 1
     },
     {
      "class": "Concept",
      "owner": "Concept:Sala",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 5
     },
     {
      "class": "Attribute",
      "owner": "Concept:Prenotazione",
-     "file": "rooms.uc.md",
+     "file": "rooms.concept.md",
      "line": 16
     }
    ]

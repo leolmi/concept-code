@@ -10,9 +10,9 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from uclib import lexicon, model  # noqa: E402
-from uclib import map as ucmap  # noqa: E402
-from uclib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib import lexicon, model  # noqa: E402
+from conceptlib import map as conceptmap  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 CARPOOL = os.path.join(EXAMPLES, 'carpool')
@@ -21,16 +21,16 @@ LIBRARY = os.path.join(EXAMPLES, 'library')
 
 def build(path):
     m = model.parse_project(path)
-    return ucmap.build(m, path, lexicon.load(m['language']))
+    return conceptmap.build(m, path, lexicon.load(m['language']))
 
 
 def build_bare(path):
     """Il programma senza Funzionalità e Compiti scritti."""
     with tempfile.TemporaryDirectory() as tmp:
         root = os.path.join(tmp, 'project')
-        shutil.copytree(path, root, ignore=shutil.ignore_patterns('features.uc.md'))
-        uc = os.path.join(root, 'uc.md')
-        write_text(uc, re.sub(r'(?m)^\d+\. Funzionalità .*\n', '', read_text(uc)))
+        shutil.copytree(path, root, ignore=shutil.ignore_patterns('features.concept.md'))
+        concept = os.path.join(root, 'concept.md')
+        write_text(concept, re.sub(r'(?m)^\d+\. Funzionalità .*\n', '', read_text(concept)))
         return build(root)
 
 
@@ -95,7 +95,7 @@ class MapTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.join(tmp, 'carpool')
             shutil.copytree(CARPOOL, root)
-            path = os.path.join(root, 'features.uc.md')
+            path = os.path.join(root, 'features.concept.md')
             write_text(path, read_text(path).replace('Azioni: Ritira auto.', 'Azioni: Ritira la macchina.')
                         .replace('Cambia posti, Ritira auto.', 'Cambia posti.'))
             d = build(root)
@@ -107,11 +107,11 @@ class MapTest(unittest.TestCase):
         self.assertTrue(any(t.get('loose') and t['actions'] == ['Ritira auto'] for t in d['tasks']))
 
     def test_page(self):
-        html = ucmap.as_html(self.d, CARPOOL, os.path.join(CARPOOL, 'uc-map.html'))
+        html = conceptmap.as_html(self.d, CARPOOL, os.path.join(CARPOOL, 'concept-map.html'))
         data = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
         self.assertEqual(data['program']['name'], 'Passaggi')
         self.assertEqual(data['root'], '.')
-        self.assertEqual(html, ucmap.as_html(build(CARPOOL), CARPOOL, os.path.join(CARPOOL, 'uc-map.html')))
+        self.assertEqual(html, conceptmap.as_html(build(CARPOOL), CARPOOL, os.path.join(CARPOOL, 'concept-map.html')))
 
     def test_two_actors(self):
         d = build(LIBRARY)

@@ -1,5 +1,5 @@
 {
-  "description": "Dopo ogni scrittura di un file .uc.md esegue il controllo UC e restituisce gli errori del file; se c'è la mappa, la rigenera.",
+  "description": "Dopo ogni scrittura di un file .concept.md esegue il controllo Concept Code e restituisce gli errori del file; se c'è la mappa, la rigenera.",
   "hooks": {
     "PostToolUse": [
       {
@@ -8,7 +8,7 @@
           {
             "type": "command",
             "shell": "bash",
-            "command": "py=$(command -v python || command -v python3) && \"$py\" -I \"${CLAUDE_PLUGIN_ROOT}/hooks/check_uc.py\"",
+            "command": "py=$(command -v python || command -v python3) && \"$py\" -I \"${CLAUDE_PLUGIN_ROOT}/hooks/check_concept.py\"",
             "timeout": 30
           }
         ]

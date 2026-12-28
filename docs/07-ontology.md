@@ -1,25 +1,25 @@
 # Ontologia del linguaggio
 
 > Bozza, allineata a [Linguaggio](03-language.md) bozza 0.1. Il linguaggio spiega e dà
-> esempi; questo file fissa la **struttura**: che cosa esiste in un progetto UC, con quali
+> esempi; questo file fissa la **struttura**: che cosa esiste in un progetto Concept Code, con quali
 > proprietà e quali legami. Se i due divergono, è un difetto da correggere; una modifica del
 > linguaggio si scrive prima qui.
 
-L'ontologia è il bersaglio di tutto ciò che lavora sui programmi UC:
+L'ontologia è il bersaglio di tutto ciò che lavora sui programmi Concept Code:
 
-- la **forma canonica** (§14 del linguaggio, `uc.lock`) è un insieme di istanze di queste
+- la **forma canonica** (§14 del linguaggio, `concept.lock`) è un insieme di istanze di queste
   classi;
 - la **diagnostica** (ERR, WRN) è il controllo che un programma rispetti i vincoli scritti
   qui;
-- l'**estrazione** (skill `uc-extraction`) traduce il software esistente in istanze di
+- l'**estrazione** (skill `concept-extraction`) traduce il software esistente in istanze di
   queste classi.
 
 ## 1. Lingue: tre livelli di nome
 
 | Livello | Lingua | Dove compare | Esempio |
 |---|---|---|---|
-| **Identificatore** dell'ontologia | inglese, sempre | qui, nella forma canonica, in `uc.lock`, nella diagnostica, negli strumenti e nelle regole della skill | `Concept`, `Action.requires` |
-| **Parola chiave** | la lingua del programma (`Lingua:` in `uc.md`), presa dal lessico | il testo del programma | `# Concetto:`, `Richiede:` |
+| **Identificatore** dell'ontologia | inglese, sempre | qui, nella forma canonica, in `concept.lock`, nella diagnostica, negli strumenti e nelle regole della skill | `Concept`, `Action.requires` |
+| **Parola chiave** | la lingua del programma (`Lingua:` in `concept.md`), presa dal lessico | il testo del programma | `# Concetto:`, `Richiede:` |
 | **Termine di dominio** | la lingua del programma, mai tradotto | il testo del programma e la forma canonica | `Prestito`, `Data di scadenza` |
 
 Regole:
@@ -53,7 +53,7 @@ Parole chiave delle dichiarazioni (lessico italiano):
 
 | Classe | Dichiarazione (it) | Classe | Dichiarazione (it) |
 |---|---|---|---|
-| `Program` | `# Programma:` (in `uc.md`) | `Actor` | `# Attore:` |
+| `Program` | `# Programma:` (in `concept.md`) | `Actor` | `# Attore:` |
 | `Module` | `# Modulo:` | `Screen` | `# Schermata:` |
 | `Concept` | `# Concetto:` | `Path` | `# Percorso:` |
 | `Value` | `# Valore:` | `ExposedService` | `# Servizio esposto:` |
@@ -67,10 +67,10 @@ Parole chiave delle dichiarazioni (lessico italiano):
 
 ## 3. Progetto e programma
 
-### Project — progetto UC
+### Project — progetto Concept Code
 
 La cartella che contiene il programma con i suoi layout e profili. Non ha parola chiave: lo
-identifica `uc.md`.
+identifica `concept.md`.
 
 | Proprietà | Parola chiave (it) | Card. | Tipo | Note |
 |---|---|---|---|---|
@@ -80,14 +80,14 @@ identifica `uc.md`.
 | `contracts` | — (cartella `contracts/`) | 0..* | → ContractFile | |
 | `releases` | — (progetti `<nome>-<specifica>/`) | 0..* | → Release | inversa di `Release.project` |
 
-### Program — programma, in `uc.md`
+### Program — programma, in `concept.md`
 
 | Proprietà | Parola chiave (it) | Card. | Tipo | Note |
 |---|---|---|---|---|
 | `name` | `# Programma:` | 1 | testo | |
 | `description` | prosa sotto `# Programma:` | 0..1 | descrizione | la sintesi, in una frase; non normativa |
 | `version` | `Versione:` | 1 | testo | |
-| `ucVersion` | `Versione UC:` | 1 | testo | |
+| `languageVersion` | `Versione linguaggio:` | 1 | testo | |
 | `language` | `Lingua:` | 1 | testo | sceglie il lessico |
 | `intent` | `## Intento` | 1 | descrizione | non normativo |
 | `outOfScope` | `Fuori perimetro:` | 0..* | testo | normativo |
@@ -97,7 +97,7 @@ identifica `uc.md`.
 | `conventions` | `Convenzioni:` (in `## Regole di progetto`) | 0..* | → Convention | |
 | `guarantees` | `Garanzie:` | 0..* | → Guarantee | |
 
-Vincoli: ogni file `.uc.md` è citato (ERR13); le convenzioni obbligatorie ci sono (ERR12).
+Vincoli: ogni file `.concept.md` è citato (ERR13); le convenzioni obbligatorie ci sono (ERR12).
 
 ### Module — modulo
 
@@ -188,7 +188,7 @@ Vincoli: ogni termine usato è definito (ERR10); un termine per concetto (ERR02)
 
 ### Guarantee — garanzia
 
-Voce di `Garanzie:` in `uc.md` o di un blocco `# Garanzie` (GuaranteeBlock) di un modulo.
+Voce di `Garanzie:` in `concept.md` o di un blocco `# Garanzie` (GuaranteeBlock) di un modulo.
 
 | Proprietà | Parola chiave (it) | Card. | Tipo | Note |
 |---|---|---|---|---|
@@ -570,8 +570,8 @@ Fuori dal programma, nel progetto: `layouts/<nome>/`.
 | `program` | `Programma:` | 1 | → Program, con versione | |
 | `intent` | `Intento:` | 0..1 | testo | |
 | `devices` | `Dispositivi:` | 0..* | testo | |
-| `style` | `Stile:` | 1 | → Style | file `style.uc.md` |
-| `windows` | `Finestre:` | 1..* | → Window | file `windows.uc.md` |
+| `style` | `Stile:` | 1 | → Style | file `style.concept.md` |
+| `windows` | `Finestre:` | 1..* | → Window | file `windows.concept.md` |
 | `materials` | `Materiali:` | 0..* | → Material | |
 
 ### Window — finestra
@@ -621,7 +621,7 @@ riferimento, mai normativo.
 
 ### Profile — profilo di realizzazione
 
-Fuori dal programma: `profiles/<nome>.profile.uc.md`.
+Fuori dal programma: `profiles/<nome>.profile.concept.md`.
 
 | Proprietà | Parola chiave (it) | Card. | Tipo |
 |---|---|---|---|
@@ -643,18 +643,18 @@ Nel profilo le stime ("circa") sono ammesse.
 
 ### Release
 
-Un progetto a sé, `<nome>-<specifica>/`, con la cartella `.uc/`.
+Un progetto a sé, `<nome>-<specifica>/`, con la cartella `.concept/`.
 
 | Proprietà | Dove | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `project` | `.uc/` | 1 | → Project | |
-| `programVersion` | `.uc/` | 1 | testo | |
-| `profile` | `.uc/` | 1 | → Profile, con versione | |
-| `layout` | `.uc/` | 1 | → Layout, con versione | |
-| `decisions` | `.uc/` | 0..* | → Decision | scelte architetturali e verticali |
-| `componentMapping` | `.uc/` | 0..* | Window, Region → componente | l'unico posto delle librerie grafiche |
-| `localDetails` | `.uc/` | 0..* | testo | dettagli grafici non promossi nel layout |
-| `appearanceApproval` | `.uc/` | 0..1 | chi, quando, su quale versione | livello E4 |
+| `project` | `.concept/` | 1 | → Project | |
+| `programVersion` | `.concept/` | 1 | testo | |
+| `profile` | `.concept/` | 1 | → Profile, con versione | |
+| `layout` | `.concept/` | 1 | → Layout, con versione | |
+| `decisions` | `.concept/` | 0..* | → Decision | scelte architetturali e verticali |
+| `componentMapping` | `.concept/` | 0..* | Window, Region → componente | l'unico posto delle librerie grafiche |
+| `localDetails` | `.concept/` | 0..* | testo | dettagli grafici non promossi nel layout |
+| `appearanceApproval` | `.concept/` | 0..1 | chi, quando, su quale versione | livello E4 |
 
 ### Decision — decisione della release
 

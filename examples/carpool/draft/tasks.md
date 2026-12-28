@@ -2,7 +2,7 @@
 
 Ricavati il 2026-12-24 da `idea.md` e dal programma 0.1, **non raccontati dall'utente**: i
 racconti, la frequenza e le condizioni sono supposizioni da confermare. Forma e domande in
-`skills/uc-new/guides/tasks.md`.
+`skills/concept-new/guides/tasks.md`.
 
 ## Sapere come viaggia mio figlio
 

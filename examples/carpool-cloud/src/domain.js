@@ -33,7 +33,7 @@ const M = {
   afterEnd: "Al ritorno si arriva dopo la fine dell'allenamento.",
 };
 
-// Testi della release: valori non validi senza messaggio nel programma (elencati in .uc/release.md).
+// Testi della release: valori non validi senza messaggio nel programma (elencati in .concept/release.md).
 const R = {
   day: 'Scegli il giorno.',
   start: "Indica l'ora di inizio.",

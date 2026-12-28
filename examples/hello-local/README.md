@@ -1,7 +1,7 @@
 # Saluti — release `hello-local`
 
-Realizzazione del programma UC [Saluti](../hello/uc.md) per il profilo
-[Personale, locale](../hello/profiles/personal-local.profile.uc.md).
+Realizzazione del programma Concept Code [Saluti](../hello/concept.md) per il profilo
+[Personale, locale](../hello/profiles/personal-local.profile.concept.md).
 
 ## Avvio
 
@@ -21,4 +21,4 @@ python -m unittest discover -s tests -v
 ```
 
 `tests/test_examples.py` contiene gli esempi del programma, `tests/test_other.py` le altre
-prove. La cartella `.uc/` registra da che cosa è nata la release (vedi `.uc/release.md`).
+prove. La cartella `.concept/` registra da che cosa è nata la release (vedi `.concept/release.md`).

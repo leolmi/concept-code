@@ -4,7 +4,7 @@
 
 I risultati attesi sono in `tests/expected/`; per rigenerarli dopo una modifica voluta:
 
-    UC_UPDATE_EXPECTED=1 python -I tools/tests/run.py
+    CONCEPT_UPDATE_EXPECTED=1 python -I tools/tests/run.py
 """
 import copy
 import json
@@ -15,8 +15,8 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from uclib import lexicon, model  # noqa: E402
-from uclib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib import lexicon, model  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 EXPECTED = os.path.join(TOOLS, 'tests', 'expected')
@@ -34,7 +34,7 @@ class LexiconTest(unittest.TestCase):
     def test_lexicon_in_sync(self):
         saved = read_text(lexicon.path_for('it'))
         self.assertEqual(saved, lexicon.dumps(lexicon.build()),
-                         'tools/lexicon/it.json non coincide con docs/07-ontology.md: python -I tools/uc.py lexicon')
+                         'tools/lexicon/it.json non coincide con docs/07-ontology.md: python -I tools/concept.py lexicon')
 
     def test_declarations(self):
         lex = lexicon.load('italiano')
@@ -81,7 +81,7 @@ class ExpectedTest(unittest.TestCase):
                 got = dump(model.parse_project(path))
                 self.assertEqual(got, dump(model.parse_project(path)), 'risultato non deterministico')
                 target = os.path.join(EXPECTED, name + '.model.json')
-                if os.environ.get('UC_UPDATE_EXPECTED') or not os.path.exists(target):
+                if os.environ.get('CONCEPT_UPDATE_EXPECTED') or not os.path.exists(target):
                     os.makedirs(EXPECTED, exist_ok=True)
                     write_text(target, got)
                 self.assertEqual(got, read_text(target))
@@ -97,8 +97,8 @@ class LibraryTest(unittest.TestCase):
         p = self.m['program']
         self.assertEqual((p['name'], p['version'], p['language']), ('Biblioteca', '1.1', 'italiano'))
         self.assertEqual([x['file'] for x in p['modules']],
-                         ['members.uc.md', 'catalog.uc.md', 'loans.uc.md', 'external.uc.md', 'interaction.uc.md',
-                          'features.uc.md'])
+                         ['members.concept.md', 'catalog.concept.md', 'loans.concept.md', 'external.concept.md', 'interaction.concept.md',
+                          'features.concept.md'])
         self.assertTrue(p['intent'].startswith('Una biblioteca presta libri'))
         self.assertIn({'kind': 'currency', 'label': 'Valuta', 'value': 'euro', 'line': 55}, p['conventions'])
 

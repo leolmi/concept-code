@@ -11,9 +11,9 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
-from uclib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
-HOOK = os.path.join(REPO, 'hooks', 'check_uc.py')
+HOOK = os.path.join(REPO, 'hooks', 'check_concept.py')
 HELLO = os.path.join(REPO, 'examples', 'hello')
 
 
@@ -22,9 +22,9 @@ class HookTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = os.path.join(self.tmp.name, 'hello')
-        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('uc-map.html'))
-        self.uc = os.path.join(self.root, 'uc.md')
-        self.map = os.path.join(self.root, 'uc-map.html')
+        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('concept-map.html'))
+        self.concept = os.path.join(self.root, 'concept.md')
+        self.map = os.path.join(self.root, 'concept-map.html')
 
     def fire(self, path):
         r = subprocess.run([sys.executable, '-I', HOOK], input=json.dumps({'tool_input': {'file_path': path}}),
@@ -33,12 +33,12 @@ class HookTest(unittest.TestCase):
         return r.stdout
 
     def test_map_is_not_created(self):
-        self.assertEqual(self.fire(self.uc), '')
+        self.assertEqual(self.fire(self.concept), '')
         self.assertFalse(os.path.exists(self.map))
 
     def test_existing_map_is_refreshed_silently(self):
         write_text(self.map, 'vecchia')
-        self.assertEqual(self.fire(self.uc), '')
+        self.assertEqual(self.fire(self.concept), '')
         self.assertIn('<title>Mappa di Saluti', read_text(self.map))
 
     def test_other_files_leave_the_map_alone(self):
@@ -48,23 +48,23 @@ class HookTest(unittest.TestCase):
 
     def test_map_is_refreshed_with_errors_too(self):
         write_text(self.map, 'vecchia')
-        text = read_text(self.uc)
+        text = read_text(self.concept)
         self.assertIn('- Fuso orario:', text)
-        write_text(self.uc, '\n'.join(x for x in text.split('\n') if not x.startswith('- Fuso orario:')))
-        self.assertIn('ERR12', self.fire(self.uc))
+        write_text(self.concept, '\n'.join(x for x in text.split('\n') if not x.startswith('- Fuso orario:')))
+        self.assertIn('ERR12', self.fire(self.concept))
         self.assertIn('ERR12', read_text(self.map))
 
     def test_failure_does_not_stop_the_check(self):
         os.mkdir(self.map)  # non si può scrivere
-        write_text(self.uc, '\n'.join(x for x in read_text(self.uc).split('\n') if not x.startswith('- Fuso orario:')))
-        self.assertIn('ERR12', self.fire(self.uc))
+        write_text(self.concept, '\n'.join(x for x in read_text(self.concept).split('\n') if not x.startswith('- Fuso orario:')))
+        self.assertIn('ERR12', self.fire(self.concept))
 
     def test_failed_build_keeps_the_old_map(self):
         sys.path.insert(0, os.path.dirname(HOOK))
         self.addCleanup(sys.path.remove, os.path.dirname(HOOK))
-        import check_uc
+        import check_concept
         write_text(self.map, 'vecchia')
-        check_uc.refresh_map({}, self.root, {})  # modello non valido
+        check_concept.refresh_map({}, self.root, {})  # modello non valido
         self.assertEqual(read_text(self.map), 'vecchia')
 
 
