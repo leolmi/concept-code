@@ -19,6 +19,8 @@ Ha:
 Identificato da: Titolo.
 
 Regole:
+- Due Codici ISBN che differiscono solo per trattini o spazi sono lo stesso Codice ISBN.
+- Un Codice ISBN di 10 cifre e il corrispondente di 13 cifre sono lo stesso Codice ISBN.
 - Il numero di Copie disponibili di un Libro è il numero delle Copie del Libro con Stato disponibile.
 
 # Concetto: Copia (plurale: Copie)
@@ -71,6 +73,16 @@ Dato: un Libro "Il nome della rosa" con Codice ISBN "9788845200014".
 Quando: un Bibliotecario esegue Aggiungi libro con Codice ISBN "9788845200014",
 Titolo "Il nome della rosa (nuova edizione)", Autori "Umberto Eco", Genere romanzo.
 Allora: rifiutata con "Il libro è già in catalogo."
+
+### Stesso codice, scritto in modo diverso
+Dato: un Libro "Il nome della rosa" con Codice ISBN "9788845200014".
+Quando: un Bibliotecario esegue Aggiungi libro con Codice ISBN "<Codice ISBN>",
+Titolo "Il nome della rosa", Autori "Umberto Eco", Genere romanzo.
+
+| Codice ISBN       | Allora                                      |
+|-------------------|---------------------------------------------|
+| 978-88-452-0001-4 | rifiutata con "Il libro è già in catalogo." |
+| 88-452-0001-9     | rifiutata con "Il libro è già in catalogo." |
 
 # Azione: Aggiungi copia
 

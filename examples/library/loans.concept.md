@@ -4,6 +4,10 @@ Prestiti, restituzioni, multe e promemoria.
 
 Usa: Soci, Catalogo, Sistemi esterni.
 
+Regole:
+- Se alle 08:00 il sistema è fermo, la reazione Promemoria di scadenza si esegue appena il
+  sistema riparte, se è ancora lo stesso giorno; altrimenti per quel giorno non si esegue.
+
 # Concetto: Prestito
 
 Registra che un Socio ha portato a casa una Copia.
@@ -181,6 +185,21 @@ Quando: sono le 08:00.
 Allora:
 - si invia a "Mario Rossi" il messaggio Promemoria scadenza, con Data di scadenza 2026-04-09
 - non si invia nulla ad "Anna Bianchi"
+
+### Sistema fermo alle 08:00
+Dato:
+- oggi è 2026-04-06
+- un Prestito attivo di "Mario Rossi" per "C-001" con Data di inizio 2026-03-10
+- alle 08:00 il sistema è fermo
+Quando: il sistema riparte alle 10:30.
+Allora: si invia a "Mario Rossi" il messaggio Promemoria scadenza, con Data di scadenza 2026-04-09.
+
+### Sistema fermo per tutto il giorno
+Dato:
+- un Prestito attivo di "Mario Rossi" per "C-001" con Data di inizio 2026-03-10
+- il 2026-04-06 il sistema è fermo per tutto il giorno
+Quando: il sistema riparte il 2026-04-07 alle 10:30.
+Allora: non si invia nulla a "Mario Rossi".
 
 # Interrogazione: Cerca copia
 

@@ -1,0 +1,9 @@
+{
+  "name": "biblioteca",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "LIBRARY", "class_name": "Library" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Library"] }]
+  // I valori riservati non stanno qui, ma in `wrangler secret put <NOME>`: vedi README.md.
+}

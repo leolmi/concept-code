@@ -31,11 +31,14 @@ Personale della biblioteca. Gestisce catalogo, soci e prestiti.
 
 # Attore: Socio
 
-È: un Socio.
+È: un Socio non cessato.
 
 Vede:
 - il Catalogo
 - solo i propri Prestiti
+
+> Nota: un Socio cessato non può più usare il sistema; i suoi dati restano. Per quanto tempo
+> conservarli è ancora da decidere.
 
 # Azione: Iscrivi socio
 

@@ -3,7 +3,7 @@
 Una biblioteca presta libri ai propri soci e sa in ogni momento quali copie sono fuori, chi le
 ha e quando devono rientrare.
 
-Versione: 1.1
+Versione: 1.2
 Versione linguaggio: 0.1
 Lingua: italiano
 
@@ -46,6 +46,7 @@ Layout noti:
 
 Profili noti:
 - profiles/neighborhood.profile.concept.md: una biblioteca di quartiere, costo minimo
+- profiles/school.profile.concept.md: una biblioteca scolastica, su un PC della scuola, senza cloud
 - profiles/national-network.profile.concept.md: la rete nazionale delle biblioteche, alta affidabilità
 
 ## Regole di progetto
@@ -59,8 +60,10 @@ Convenzioni:
 - Confronto testi: senza distinguere maiuscole e minuscole; spazi iniziali e finali ignorati
 - Azioni non eseguibili nelle schermate: mostrate come non disponibili
 - Uscita con modifiche non salvate: si chiede conferma prima di perderle
+- Comandi sempre disponibili: andare a Banco (solo un Bibliotecario); andare a I miei prestiti (solo un Socio)
 
 Garanzie:
 - Nessuna azione confermata va persa.
 - Ogni azione su Prestiti e Copie si registra con chi l'ha eseguita e quando.
+- Le date si mostrano nella forma gg/mm/aaaa (09/04/2026), anche nei messaggi inviati.
 - Nome, Cognome, Indirizzo email e Telefono del Socio sono dati personali.

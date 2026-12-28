@@ -1,0 +1,156 @@
+{{define "top"}}<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{.Title}}{{if ne .Title "Biblioteca"}} · Biblioteca{{end}}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/guard.js" defer></script>
+</head>
+<body class="{{if .By.Staff}}staff{{else if .By.Label}}member{{end}}">
+{{- if .By.Label}}
+  <header class="bar"><a href="/">{{if .By.Staff}}Banco{{else}}I miei prestiti{{end}}</a><span class="push">{{.By.Name}}</span>
+    <form method="post" action="/esci"><button>Esci</button></form></header>
+{{- end}}
+  <main>
+{{- if .Refused}}<p class="alarm" role="alert">{{.Refused}}</p>{{end}}
+{{- if .Fine}}<p class="result" role="status">Multa: {{.Fine}}</p>{{end}}
+{{end}}
+
+{{define "bottom"}}
+  </main>
+</body>
+</html>
+{{end}}
+
+{{define "search"}}<form method="get" action="{{.Path}}"><div class="fields"><label>{{.SearchLabel}}<input name="q" type="search" autocomplete="off" value="{{.Search}}"></label><button>Cerca</button></div>
+{{- if .SearchRefused}}<p class="error" role="alert">{{.SearchRefused}}</p>{{end}}</form>{{end}}
+
+{{define "pages"}}{{if or .Previous .Next}}<nav class="pages">{{if .Previous}}<a href="{{.Path}}?q={{.Search}}&p={{.Previous}}">Pagina precedente</a>{{end}}{{if .Next}}<a href="{{.Path}}?q={{.Search}}&p={{.Next}}">Pagina seguente</a>{{end}}</nav>{{end}}{{end}}
+
+{{/* Un'azione: se non si può fare, si vede non disponibile, con il motivo accanto. */}}
+{{define "action"}}{{if .Cannot}}<span><button type="button" disabled aria-label="{{.Label}} {{.Of}}">{{.Label}}</button><span class="why">{{.Cannot}}</span></span>
+{{- else}}<form method="post" action="{{.Action}}"><input type="hidden" name="{{.Field}}" value="{{.ID}}"><input type="hidden" name="back" value="{{.Page.Path}}"><input type="hidden" name="q" value="{{.Page.Search}}"><button{{if .Main}} class="main"{{end}} aria-label="{{.Label}} {{.Of}}">{{.Label}}</button></form>{{end}}{{end}}
+
+{{define "desk"}}{{template "top" .}}
+<h1>Prestiti scaduti: {{.Data}}</h1>
+{{if .Data}}<p class="alarm">Prestiti scaduti</p>{{end}}
+<nav class="tiles"><a href="/soci">Elenco soci</a><a href="/catalogo">Catalogo</a><a href="/restituzione">Restituzione</a><a href="/prestiti-scaduti">Prestiti scaduti</a></nav>
+{{template "bottom" .}}{{end}}
+
+{{define "members"}}{{template "top" .}}
+<h1>Elenco soci</h1>
+<div class="tools">{{template "search" .}}
+<details class="create"{{if .FormRefused}} open{{end}}><summary>Iscrivi socio</summary>
+<form method="post" action="/iscrivi-socio" class="card stack" data-guard novalidate>
+<label>Nome<input name="name" autocomplete="off" value="{{.Form.Get "name"}}"></label>
+<label>Cognome<input name="surname" autocomplete="off" value="{{.Form.Get "surname"}}"></label>
+<label>Indirizzo email<input name="email" type="email" autocomplete="off" value="{{.Form.Get "email"}}"></label>
+<label>Telefono (facoltativo)<input name="phone" type="tel" autocomplete="off" value="{{.Form.Get "phone"}}"></label>
+<button class="main">Iscrivi socio</button>{{if .FormRefused}}<p class="error" role="alert">{{.FormRefused}}</p>{{end}}
+</form></details></div>
+{{if .Data.Rows}}<table><thead><tr><th scope="col">Nome e cognome</th><th scope="col">Numero di tessera</th><th scope="col">Stato</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr class="go"><td data-label="Nome e cognome"><a href="/socio/{{.ID}}">{{.FullName}}</a></td><td data-label="Numero di tessera">{{.Card}}</td><td data-label="Stato">{{.Status}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun risultato.</p>{{end}}
+{{template "pages" .}}
+{{template "bottom" .}}{{end}}
+
+{{define "found-head"}}<thead><tr><th scope="col">Codice inventario</th><th scope="col">Titolo</th><th scope="col">Stato</th><th scope="col">Socio</th><th scope="col">Data di scadenza</th><th scope="col">Azioni</th></tr></thead>{{end}}
+{{define "found-cells"}}<td data-label="Codice inventario">{{.Code}}</td><td data-label="Titolo">{{.Title}}</td><td data-label="Stato">{{.Status}}</td><td data-label="Socio">{{if .Loan}}<a href="/socio/{{.Borrower.ID}}">{{.Borrower.FullName}}</a>{{end}}</td><td data-label="Data di scadenza">{{if .Loan}}{{.Due}}{{end}}</td>{{end}}
+
+{{define "member"}}{{template "top" .}}{{$page := .}}{{with .Data.Sheet}}
+<div class="head"><h1>{{.FullName}}</h1><span class="soft">{{.Card}}</span><span class="soft">{{.Status}}</span></div>
+<div class="sheet"><div>
+{{if .Overdue}}<p class="alarm">Prestiti scaduti</p>{{end}}
+<p><span class="soft">Indirizzo email: </span>{{.Email}}</p>
+{{if .Phone}}<p><span class="soft">Telefono: </span>{{.Phone}}</p>{{end}}
+<h2>Prestiti attivi</h2>
+{{if .Loans}}<table><thead><tr><th scope="col">Titolo</th><th scope="col">Codice inventario</th><th scope="col">Data di scadenza</th><th scope="col">Azioni</th></tr></thead><tbody>
+{{range .Loans}}<tr><td data-label="Titolo">{{.Title}}</td><td data-label="Codice inventario">{{.Code}}</td><td data-label="Data di scadenza"><span{{if .Overdue}} class="late"{{end}}>{{.Due}}</span></td><td data-label="Azioni">{{template "action" (action $page "Restituisci copia" "/restituisci-copia" "loan" .ID .Code "" false)}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun prestito attivo.</p>{{end}}
+<h2>Cerca copia</h2>
+{{template "search" $page}}
+{{if $page.Searched}}{{if $page.Data.Found.Rows}}<table>{{template "found-head"}}<tbody>
+{{range $page.Data.Found.Rows}}<tr>{{template "found-cells" .}}<td data-label="Azioni">{{template "action" (action $page "Presta copia" (printf "/presta-copia/%d" $page.Data.Sheet.ID) "copy" .ID .Code .CannotLend false)}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun risultato.</p>{{end}}{{template "pages" $page}}{{end}}
+</div><aside class="side">
+{{template "action" (action $page "Sospendi socio" "/sospendi-socio" "member" .ID "" .CannotSuspend true)}}
+{{template "action" (action $page "Riattiva socio" "/riattiva-socio" "member" .ID "" .CannotReactivate false)}}
+{{template "action" (action $page "Cessa socio" "/cessa-socio" "member" .ID "" .CannotCease false)}}
+</aside></div>
+{{end}}{{template "bottom" .}}{{end}}
+
+{{define "return"}}{{template "top" .}}{{$page := .}}
+<h1>Restituzione</h1>
+<div class="tools">{{template "search" .}}</div>
+{{if .Searched}}{{if .Data.Rows}}<table>{{template "found-head"}}<tbody>
+{{range .Data.Rows}}<tr>{{template "found-cells" .}}<td data-label="Azioni">{{if .Loan}}{{template "action" (action $page "Restituisci copia" "/restituisci-copia" "loan" .Loan .Code "" false)}}{{end}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun risultato.</p>{{end}}{{template "pages" .}}{{end}}
+{{template "bottom" .}}{{end}}
+
+{{define "catalogue"}}{{template "top" .}}{{$staff := .By.Staff}}
+<h1>Catalogo</h1>
+<div class="tools">{{template "search" .}}
+{{if $staff}}<details class="create"{{if .FormRefused}} open{{end}}><summary>Aggiungi libro</summary>
+<form method="post" action="/aggiungi-libro" class="card stack" data-guard novalidate>
+<label>Codice ISBN<input name="isbn" autocomplete="off" value="{{.Form.Get "isbn"}}"></label>
+<label>Titolo<input name="title" autocomplete="off" value="{{.Form.Get "title"}}"></label>
+<label>Autori, uno per riga<textarea name="authors" rows="3">
+{{.Form.Get "authors"}}</textarea></label>
+<label>Anno di pubblicazione (facoltativo)<input name="year" inputmode="numeric" autocomplete="off" value="{{.Form.Get "year"}}"></label>
+<label>Genere<select name="genre"><option value="">—</option>{{$genre := .Form.Get "genre"}}{{range genres}}<option{{if eq . $genre}} selected{{end}}>{{.}}</option>{{end}}</select></label>
+<button class="main">Aggiungi libro</button>{{if .FormRefused}}<p class="error" role="alert">{{.FormRefused}}</p>{{end}}
+</form></details>{{end}}</div>
+{{if .Data.Rows}}<table><thead><tr><th scope="col">Titolo</th><th scope="col">Autori</th><th scope="col" class="number">Copie disponibili</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr{{if $staff}} class="go"{{end}}><td data-label="Titolo">{{if $staff}}<a href="/libro/{{.ID}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</td><td data-label="Autori">{{join .Authors}}</td><td data-label="Copie disponibili" class="number">{{.Available}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun risultato.</p>{{end}}
+{{template "pages" .}}
+{{template "bottom" .}}{{end}}
+
+{{define "book"}}{{template "top" .}}{{$page := .}}{{with .Data}}
+<div class="head"><h1>{{.Title}}</h1><span class="soft">{{join .Authors}}</span></div>
+<div class="sheet"><div>
+{{if .Year}}<p><span class="soft">Anno di pubblicazione: </span>{{.Year}}</p>{{end}}
+<p><span class="soft">Genere: </span>{{.Genre}}</p>
+<p><span class="soft">Codice ISBN: </span>{{.ISBN}}</p>
+<h2>Copie</h2>
+{{if .Copies}}<table><thead><tr><th scope="col">Codice inventario</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead><tbody>
+{{range .Copies}}<tr><td data-label="Codice inventario">{{.Code}}</td><td data-label="Stato">{{.Status}}</td><td data-label="Azioni"><div class="row">
+{{template "action" (action $page "Manda in riparazione" "/manda-in-riparazione" "copy" .ID .Code .CannotRepair false)}}
+{{template "action" (action $page "Rientro da riparazione" "/rientro-da-riparazione" "copy" .ID .Code .CannotEndRepair false)}}
+{{template "action" (action $page "Dismetti copia" "/dismetti-copia" "copy" .ID .Code .CannotDismiss false)}}</div></td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessuna copia.</p>{{end}}
+</div><aside class="side">{{template "action" (action $page "Aggiungi copia" "/aggiungi-copia" "book" .ID "" "" true)}}</aside></div>
+{{end}}{{template "bottom" .}}{{end}}
+
+{{define "overdue"}}{{template "top" .}}
+<h1>Prestiti scaduti</h1>
+{{if .Data.Rows}}<table><thead><tr><th scope="col">Socio</th><th scope="col">Titolo</th><th scope="col">Data di scadenza</th><th scope="col" class="number">Giorni di ritardo</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr class="go"><td data-label="Socio"><a href="/socio/{{.Member.ID}}">{{.Member.FullName}}</a></td><td data-label="Titolo">{{.Title}}</td><td data-label="Data di scadenza">{{.Due}}</td><td data-label="Giorni di ritardo" class="number">{{.Late}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Nessun risultato.</p>{{end}}
+{{template "pages" .}}
+{{template "bottom" .}}{{end}}
+
+{{define "my-loans"}}{{template "top" .}}
+<h1>I miei prestiti</h1>
+{{if .Data}}<table><thead><tr><th scope="col">Titolo</th><th scope="col">Data di scadenza</th><th scope="col">Stato</th></tr></thead><tbody>
+{{range .Data}}<tr><td data-label="Titolo">{{.Title}}</td><td data-label="Data di scadenza">{{.Due}}</td><td data-label="Stato">{{if .Overdue}}<span class="late">scaduto</span>{{end}}</td></tr>
+{{end}}</tbody></table>{{else}}<p class="soft">Non hai libri in prestito.</p>{{end}}
+<p><a href="/catalogo">Catalogo</a></p>
+{{template "bottom" .}}{{end}}
+
+{{define "access"}}{{template "top" .}}
+<section class="card narrow stack"><h1>Biblioteca</h1>
+{{if .Data.Sent}}<p>Se l'indirizzo è conosciuto, fra poco arriva un'email con il collegamento, valido 15 minuti.</p>
+{{else if .Data.Key}}<form method="post" action="/entra"><input type="hidden" name="k" value="{{.Data.Key}}"><button class="main">Entra</button></form>
+{{else}}<h2>Soci</h2>
+<p>Scrivi il tuo indirizzo email: ti mandiamo un collegamento per entrare.</p>
+<form method="post" action="/collegamento" novalidate><label>Indirizzo email<input name="email" type="email" autocomplete="email"></label><button class="main">Mandami il collegamento</button></form>
+<h2>Bibliotecari</h2>
+<form method="post" action="/entra-bibliotecario"><label>Nome<input name="name" autocomplete="username" value="{{.Form.Get "name"}}"></label><label>Password<input name="password" type="password" autocomplete="current-password"></label><button>Entra</button>
+{{if .FormRefused}}<p class="error" role="alert">{{.FormRefused}}</p>{{end}}</form>{{end}}</section>
+{{template "bottom" .}}{{end}}
+
+{{define "message"}}{{template "top" .}}{{template "bottom" .}}{{end}}

@@ -10,6 +10,11 @@
       mappa (`concept map`), skill, `features.concept.md` in `examples/carpool/` e `examples/library/`.
 - [x] Rigenerazione automatica della mappa: la fa l'hook, se `concept-map.html` esiste.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
+- [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
+      (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:
+      approvazione dell'aspetto, prova su Cloudflare vero e con una casella email vera.
+- [ ] Lacune del linguaggio viste in Biblioteca 1.2: convenzione per la forma dei valori (date), oggi
+      scritta nelle Garanzie; conservazione dei dati di un Socio cessato (lacuna del programma).
 - [ ] Resto di B21: `Dipendenze:` nel compito, `Compiti:` nel profilo, invecchiamento delle schermate.
 - [ ] Mockup generato dal programma Concept Code, da confrontare con i materiali di `draft/`.
 - [ ] Flusso del primo utente (hello world): installazione → `concept-new` → `concept-realize` →

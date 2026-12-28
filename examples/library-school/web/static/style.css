@@ -1,0 +1,94 @@
+/* Layout "Classico" della Biblioteca: colori, caratteri e disposizioni di layouts/classic. */
+:root {
+  color-scheme: light;
+  --main: #1f4e79;
+  --accent: #e3a21a;
+  --alarm: #b00020;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --ink: #1c2733;
+  --soft: #55616e;
+  --line: #d5dbe1;
+  --pad: .4rem;
+  --gap: 1rem;
+}
+/* Densità: compatta per i Bibliotecari, ariosa per i Soci. */
+body.member { --pad: .9rem; --gap: 1.75rem; font-size: 1.0625rem; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.45 system-ui, "Segoe UI", sans-serif; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; color: var(--main); text-wrap: balance; }
+h1 { font-size: 1.7rem; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.2rem; margin: var(--gap) 0 .5rem; }
+p { margin: .3rem 0; }
+#bar, .bar { background: var(--main); color: #fff; border-bottom: 4px solid var(--accent); display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; padding: .5rem 1rem; }
+#bar:empty { display: none; }
+.bar a, #bar a { color: #fff; font-weight: 600; }
+.bar .push, #bar .push { margin-left: auto; }
+.bar button, #bar button { background: transparent; border-color: #fff; color: #fff; }
+.bar form { margin: 0; }
+main { max-width: 72rem; margin: 0 auto; padding: var(--gap) 1rem 5rem; }
+.narrow { max-width: 26rem; margin: 2rem auto; }
+.head { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; margin-bottom: var(--gap); }
+.soft { color: var(--soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; justify-content: space-between; margin: var(--gap) 0; }
+.tools form { margin: 0; }
+.alarm { border-left: 5px solid var(--alarm); background: #fdecee; color: var(--alarm); font-weight: 700; padding: .5rem .8rem; border-radius: .3rem; margin: .5rem 0; }
+.result { border-left: 5px solid var(--accent); background: #fff7e3; font-weight: 700; padding: .5rem .8rem; border-radius: .3rem; margin: .5rem 0; }
+.error { color: var(--alarm); font-weight: 600; }
+.error:empty { display: none; }
+.late { color: var(--alarm); font-weight: 700; }
+.why { display: block; font-size: .8rem; color: var(--soft); max-width: 16rem; }
+.sheet > div { min-width: 0; }
+.sheet { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); align-items: start; }
+.side { display: flex; flex-direction: column; gap: .5rem; }
+.side button { width: 100%; }
+.side form { margin: 0; }
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap); margin-top: var(--gap); }
+.tiles a { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--main); border-radius: .4rem; padding: 1.5rem 1rem; text-align: center; font-weight: 600; text-decoration: none; }
+.tiles a:hover { border-top-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+th, td { text-align: left; padding: var(--pad) .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+/* Solo i testi liberi si possono spezzare: stati, codici e date restano interi. */
+td:is([data-label=Titolo], [data-label=Socio], [data-label=Autori], [data-label^=Nome]) { overflow-wrap: anywhere; min-width: 5rem; }
+th { color: var(--soft); font-size: .85rem; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+tr.go { cursor: pointer; }
+tr.go:hover { background: #eef3f8; }
+td form { margin: 0; display: inline-block; }
+a { color: var(--main); }
+button, input, select, textarea, .button { font: inherit; color: inherit; min-height: 2.5rem; border-radius: .4rem; border: 1px solid #7c8894; background: var(--card); padding: .35rem .8rem; max-width: 100%; }
+button, .button { white-space: nowrap; cursor: pointer; color: var(--main); border-color: var(--main); text-decoration: none; display: inline-block; }
+button.main, .button.main { background: var(--main); color: #fff; font-weight: 600; }
+button[aria-disabled=true], button:disabled { color: var(--soft); border: 1px dashed #7c8894; background: transparent; cursor: default; font-weight: 400; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+form { margin: .5rem 0; }
+label { display: block; font-size: .875rem; color: var(--soft); }
+label input, label select, label textarea { display: block; margin-top: .2rem; color: var(--ink); font-size: 1rem; }
+.fields { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.stack label { margin-bottom: .75rem; }
+.stack input, .stack select, .stack textarea { width: 100%; }
+.pages { display: flex; gap: 1rem; margin: .75rem 0; }
+#toast { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); background: var(--ink); color: #fff; border-radius: .4rem; padding: .7rem 1rem; }
+dialog { border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--ink); max-width: 24rem; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+@media (max-width: 45rem) {
+  .sheet { grid-template-columns: 1fr; }
+  .side { order: -1; }
+  .tiles { grid-auto-flow: row; }
+  table, tbody, tr, td { display: block; }
+  table { border: 0; background: none; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { background: var(--card); border: 1px solid var(--line); border-radius: .4rem; margin-bottom: .75rem; padding: .4rem 0; }
+  td { border: 0; padding: .25rem .8rem; }
+  td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: .85rem; }
+  .number { text-align: left; }
+}
+/* L'azione di creazione: un pulsante a destra che apre il modulo, senza script. */
+details.create { flex: 0 1 auto; margin-left: auto; }
+details.create[open] { flex-basis: 100%; }
+details.create summary { list-style: none; width: max-content; margin-left: auto; background: var(--main); color: #fff; font-weight: 600; border-radius: .4rem; padding: .5rem .8rem; cursor: pointer; }
+details.create summary::-webkit-details-marker { display: none; }
+details.create .card { margin-top: .75rem; }

@@ -58,7 +58,7 @@ class IndexTest(unittest.TestCase):
 
     def test_element_span_and_definitions(self):
         copia = self.ix['elements']['Concept:Copia']
-        self.assertEqual((copia['file'], copia['line'], copia['endLine']), ('catalog.concept.md', 24, 40))
+        self.assertEqual((copia['file'], copia['line'], copia['endLine']), ('catalog.concept.md', 26, 42))
         self.assertIn('Codice inventario', copia['defines'])
 
     def test_uses_resolve_to_declarations(self):
@@ -92,9 +92,9 @@ class IndexTest(unittest.TestCase):
 
     def test_markdown(self):
         md = index.as_markdown(self.ix, self.lex)
-        self.assertTrue(md.startswith('# Indice: Biblioteca 1.1\n'))
+        self.assertTrue(md.startswith('# Indice: Biblioteca 1.2\n'))
         self.assertIn('## Modulo: Catalogo — [catalog.concept.md](catalog.concept.md)', md)
-        self.assertIn('- Concetto **Copia** — [catalog.concept.md:24-40](catalog.concept.md#L24)', md)
+        self.assertIn('- Concetto **Copia** — [catalog.concept.md:26-42](catalog.concept.md#L26)', md)
         self.assertIn('| Titolo | attributo o relazione [catalog.concept.md:13](catalog.concept.md#L13) |', md)
 
 

@@ -95,12 +95,12 @@ class LibraryTest(unittest.TestCase):
 
     def test_program(self):
         p = self.m['program']
-        self.assertEqual((p['name'], p['version'], p['language']), ('Biblioteca', '1.1', 'italiano'))
+        self.assertEqual((p['name'], p['version'], p['language']), ('Biblioteca', '1.2', 'italiano'))
         self.assertEqual([x['file'] for x in p['modules']],
                          ['members.concept.md', 'catalog.concept.md', 'loans.concept.md', 'external.concept.md', 'interaction.concept.md',
                           'features.concept.md'])
         self.assertTrue(p['intent'].startswith('Una biblioteca presta libri'))
-        self.assertIn({'kind': 'currency', 'label': 'Valuta', 'value': 'euro', 'line': 55}, p['conventions'])
+        self.assertIn({'kind': 'currency', 'label': 'Valuta', 'value': 'euro', 'line': 56}, p['conventions'])
 
     def test_concept(self):
         c = self.e['Concept:Copia']
