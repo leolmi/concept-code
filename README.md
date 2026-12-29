@@ -171,6 +171,47 @@ python -I tools/concept.py atlas examples/library-en --open
 "Exactly the same software" is not a promise about the code: it is **verified**. Every
 realization, on any stack, must pass the program's examples and properties.
 
+### The first experiment: one program, two stacks
+
+The [Library](examples/library/concept.md) (version 1.2, in Italian) has been realized twice, from the same text, for two
+opposite contexts of use. The AI proposed the stacks from the profiles, and a person confirmed them.
+
+| | [library-cloud](examples/library-cloud) | [library-school](examples/library-school) |
+|---|---|---|
+| **Context of use** | [neighborhood library](examples/library/profiles/neighborhood.profile.concept.md), no server to manage | [school](examples/library/profiles/school.profile.concept.md), one PC, works without internet |
+| **Stack** | JavaScript on Cloudflare Workers | one Go executable |
+| **Data** | SQLite in a Durable Object | a SQLite file on the PC |
+| **Pages** | single page in the browser | prepared by the server |
+| **Librarians sign in with** | a link received by email | name and password |
+| **Program examples passed** | **42 of 42** | **42 of 42** |
+| **Program properties passed** | **2 of 2** | **2 of 2** |
+
+*Tests last run on 29 December 2026.*
+
+**What stays the same:** rules, rejections and their messages, fines, reminders.
+**What diverges:** what the program leaves open, such as how people sign in, how long lists are split, backups.
+Each choice is recorded with its reason, for [cloud](examples/library-cloud/.concept/decisions.md)
+and for [school](examples/library-school/.concept/decisions.md).
+
+**What it does not prove yet:**
+
+- the tests were written by the AI from the program's examples, once per stack: a common example runner does not exist yet;
+- neither release is in real use: the first has never been deployed to Cloudflare, the second never installed in a
+  school, and neither has sent email from a real mailbox;
+- it is one small program, realized by its own authors. **Trying another one is the most useful thing you can do.**
+
+To run the tests yourself, with Node.js 24 in the first folder and Go 1.27 in the second:
+
+```
+cd examples/library-cloud
+node --test
+```
+
+```
+cd examples/library-school
+go test ./...
+```
+
 ## There and back
 
 - **Writing (Concept Code → software).** You describe the software, letting the AI interview you if you
@@ -215,10 +256,11 @@ Concept Code is **being defined** (language 0.1). Today there are:
   [Atlas](#atlas-see-the-program) and an MCP server (standard Python only);
 - a plugin for Claude Code with skills to create, maintain, realize, evolve and extract a Concept Code
   project;
-- a complete example, the [Library](examples/library-en/concept.md), with two opposite profiles.
+- a complete example, the [Library](examples/library-en/concept.md), with two opposite profiles
+  and [a release for each](#the-first-experiment-one-program-two-stacks), on different stacks.
 
-Next steps: the frozen interpretation (`concept.lock`), the example runner and the first complete
-experiment, that is, the same program on two different stacks passing the same examples.
+Next steps: the frozen interpretation (`concept.lock`), a common example runner and the two Library releases
+tried in real use.
 
 ## Try it (Claude Code)
 
