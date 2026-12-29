@@ -2,6 +2,8 @@
 
 Ogni lingua è un file solo, `tools/lexicon/<codice>.json`, scritto a mano:
 - `language`: il nome della lingua, come si scrive in `Lingua:`;
+- `writing`: come si scrive. `capitals` dice che cosa vuol dire una maiuscola: `terms` (è un termine), `nouns` (è un
+  sostantivo, come in tedesco: può essere un termine) o `none` (non ce ne sono); `spaces`, se gli spazi separano le parole;
 - `declarations`: la parola che dichiara ogni classe (`# Azione: …`);
 - `names`: il nome di ogni classe dentro una frase;
 - `labels`: le etichette delle clausole (`Chi:`), delle sezioni (`## Esempi`) e quelle con una parte
@@ -30,6 +32,7 @@ LEXICON_DIR = os.path.join(TOOLS, 'lexicon')
 
 SHORT = 60  # il motivo di una segnalazione si legge accanto a lei
 MODEL = 'it'  # la lingua che dice quali messaggi servono
+CAPITALS = ('terms', 'nouns', 'none')
 UNNAMED = {'GuaranteeBlock'}  # si dichiarano senza un nome: `# Garanzie`
 
 
@@ -92,7 +95,7 @@ def expand(src):
             if kind == 'etichetta variabile':
                 item['regex'] = pattern_regex(label)
             entry[{'clausola': 'clauses', 'sezione': 'subsections'}.get(kind, 'patterns')].append(item)
-    return {'language': src['language'],
+    return {'language': src['language'], 'writing': src['writing'],
             'declarations': {w: {'class': c, 'named': c not in UNNAMED} for c, w in src['declarations'].items()},
             'names': src['names'], 'classes': classes, 'values': src['words'], 'messages': src['messages']}
 
@@ -165,6 +168,9 @@ def problems(code, path=ONTOLOGY):
     def same(where, have, want):
         out.extend('%s: manca `%s`' % (where, x) for x in sorted(set(want) - set(have)))
         out.extend('%s: `%s` non è nell\'ontologia' % (where, x) for x in sorted(set(have) - set(want)))
+    writing = src.get('writing', {})
+    if set(writing) != {'capitals', 'spaces'} or writing['capitals'] not in CAPITALS or not isinstance(writing['spaces'], bool):
+        out.append('writing: servono `capitals` (%s) e `spaces` (true o false)' % ', '.join(CAPITALS))
     same('declarations', src['declarations'], onto['declarations'])
     out += ['names: manca `%s`' % c for c in sorted(onto['declarations'] - set(src['names']))]
     for part in ('labels', 'words'):

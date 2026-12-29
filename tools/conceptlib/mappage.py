@@ -11,7 +11,7 @@ import re
 
 from . import dataflow, map as conceptmap
 from .lexicon import LANGUAGES, read_text, say
-from .model import BL, alt, loose, rejected_message, words
+from .model import BL, NL, alt, loose, named, rejected_message, adapt, words
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
@@ -39,7 +39,7 @@ def _examples(m, d, nodes):
     """
     out = []
     actors = [a['name'] for a in d['actors']]
-    executes, silent = r'\s%s\s' % alt(words('Example', 'executes')), alt(words('Example', 'nothingSent'))
+    executes, silent = adapt(r'\s%s\s' % alt(words('Example', 'executes'))), alt(words('Example', 'nothingSent'))
     for e in m['elements']:
         for ex in e.get('examples', []) if e['area'] == 'program' else []:
             part = next((p + ex['executes'] for p in ('a:', 'q:') if ex.get('executes') and p + ex['executes'] in nodes),
@@ -68,7 +68,7 @@ def _examples(m, d, nodes):
                 r['silent'] = bool(r['then']) and all(re.match(silent, t) for t in r['then'])
             who = re.split(executes, when, maxsplit=1)[0] if re.search(executes, when) else ''
             out.append({'name': ex['name'], 'part': part, 'file': e['file'], 'line': ex['line'], 'runs': runs,
-                        'actor': next(('Actor:' + a for a in actors if re.search(r'\b%s\b' % re.escape(a), who)), None)})
+                        'actor': next(('Actor:' + a for a in actors if re.search(named(a), who)), None)})
     return out
 
 
@@ -143,7 +143,7 @@ def build(m, root, lex):
         node('other:', 'entry', 'altri sistemi', tell('others'), text=s['for'])
 
     names = sorted(d['screens'], key=len, reverse=True)
-    scope, result = BL + alt(words('Screen', 'scope')), BL + alt(words('Screen', 'result')) + r'\s+(.+)'
+    scope, result = adapt(BL + alt(words('Screen', 'scope'))), adapt(BL + alt(words('Screen', 'result')) + r'\s+(.+)')
     for n, s in d['screens'].items():
         e = by_id[s['id']]
         if s['initial']:
@@ -152,7 +152,7 @@ def build(m, root, lex):
         for a in e.get('allows', []):
             # `Scheda socio del Socio di ciascun Prestito`: vale il nome di schermata più lungo con cui comincia.
             goal = a.get('target') if a.get('kind') == 'Navigation' else None
-            to = next((x for x in names if goal and re.match(re.escape(x) + r'\b', goal)), None)
+            to = next((x for x in names if goal and re.match(adapt(re.escape(x) + NL), goal)), None)
             if to:
                 wire(s['id'], d['screens'][to]['id'], 'nav', a['text'], s['id'], a['line'])
             if not goal:

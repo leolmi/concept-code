@@ -735,6 +735,10 @@ Le parole di una lingua che il controllo deterministico cerca nel testo del prog
 Le parole della lingua che le forme delle frasi usano attorno ai termini. Il parser le legge
 da qui: nessuna è scritta nel codice degli strumenti.
 
+Il lessico dice anche come la lingua si scrive (`writing`): `capitals`, che cosa vuol dire una maiuscola (`terms`: è un
+termine; `nouns`: è un sostantivo, forse un termine; `none`: non ci sono maiuscole), e `spaces`, se gli spazi separano
+le parole. Senza spazi vale anche la punteggiatura a larghezza intera.
+
 | Valore | Note |
 |---|---|
 | `indefiniteArticle` | cardinalità 1 negli attributi |

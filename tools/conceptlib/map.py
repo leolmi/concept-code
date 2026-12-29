@@ -8,7 +8,8 @@ import re
 from . import check, index
 from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text, say
-from .model import BL, F, READING, alt, classify_rule, effect_parts, loose, parse_attribute, rejection, use_lexicon, without_names, words
+from .model import (BL, F, READING, alt, classify_rule, condition_name, effect_parts, loose, named, parse_attribute, rejection, adapt,
+                    use_lexicon, without_names, words)
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
@@ -45,7 +46,7 @@ def _screens(prog, queries, lex):
             continue
         # Solo `il risultato dell'interrogazione X`: X da solo può essere una condizione con lo stesso nome.
         said = ' '.join(it['text'] for it in _items(e, 'shows'))
-        shown = {q for q in queries if re.search(r"%s\s+%s\b" % (said_of, re.escape(q)), said)}
+        shown = {q for q in queries if re.search(adapt(r'%s\s+%s\b' % (said_of, re.escape(q))), said)}
         out[e['name']] = {
             'id': e['id'], 'initial': bool(e.get('initial')),
             'who': [w['actor'] for w in e.get('who', []) if w.get('actor')],
@@ -153,8 +154,7 @@ def build(m, root, lex):
     for e in prog:
         for x in e.get('rules', []):
             if x.get('kind') == 'NamedCondition':
-                # `senza passaggio in una Corsa`: il nome della condizione è `senza passaggio`.
-                term = re.split(r'\s+\w+\s+%s' % F['indef'], x['term'])[0]
+                term = condition_name(x['term'])
                 conditions.append({'term': term, 'text': x['text'], 'file': e['file'], 'line': x['line'],
                                    'element': e['id'], 'words': [loose(w) for w in (x['subject'], term)]})
     for t in m['terms']:
@@ -231,7 +231,7 @@ def build(m, root, lex):
         """I dati che i messaggi inviati mostrano: `{Titolo del Libro della Copia}`."""
         for x in e.get('effects', []):
             for msg in messages if x.get('kind') == 'Send' else []:
-                if re.search(r'\b%s\b' % re.escape(msg['name']), x['text']):
+                if re.search(named(msg['name']), x['text']):
                     for p in ('subject', 'text'):
                         for it in _items(msg, p):
                             for part in re.findall(r'\{([^}]*)\}', it['text']):

@@ -76,6 +76,9 @@ frase ("Socio" all'inizio di una frase è il termine o solo la maiuscola grammat
 Opzioni: maiuscola + vocabolario (il controllo conosce i termini); marcatura esplicita
 (`[Socio]`, `*Socio*`); entrambe, con la marcatura usata solo in caso di conflitto.
 Proposta: maiuscola + vocabolario; marcatura solo quando serve.
+Nelle lingue in cui la maiuscola non basta (tedesco, cinese, giapponese) vale il solo vocabolario (`writing` nel lessico).
+Resta aperto: lì un termine scritto male non dà ERR10, e senza spazi un termine si riconosce anche dentro una parola
+più lunga non dichiarata. La marcatura esplicita risolverebbe entrambi.
 
 ### B2 — Lingua naturale: una o tante? · `proposta`
 Parole chiave localizzate (come Gherkin) e forma canonica unica.

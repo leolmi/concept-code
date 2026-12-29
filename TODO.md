@@ -19,8 +19,9 @@
 - [x] Biblioteca in inglese (`examples/library-en/`), con la stessa struttura dell'italiana: stesso modello, stessi dati e fili in Atlas.
 - [x] Atlas e segnalazioni nella lingua del programma (`messages` in `tools/lexicon/`), con l'immagine vera nel README.
 - [x] Spagnolo: `tools/lexicon/es.json`, `examples/hello-es/`, e una prova con tutte le forme (`tools/tests/fixtures/spanish/`).
-- [ ] Altre lingue: il riconoscimento dei termini senza contare su maiuscole e spazi
-      (`conceptlib/model.py`), che serve a tedesco, cinese semplificato e giapponese. Testi riletti da un madrelingua.
+- [x] Termini riconosciuti senza contare su maiuscole e spazi (`writing` in `tools/lexicon/`).
+- [ ] Tedesco, cinese semplificato, giapponese. In cinese e giapponese il proprietario precede il dato, al contrario di
+      `Titolo del Libro`: va aggiunto a `conceptlib/dataflow.py`. Testi (anche spagnoli) riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
       (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:

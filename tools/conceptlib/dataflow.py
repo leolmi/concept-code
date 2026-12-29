@@ -7,7 +7,7 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 import re
 
 from .map import _items
-from .model import BL, F, alt, effect_parts, loose, rejection, without_names, words
+from .model import BL, F, NL, _re, alt, condition_name, effect_parts, loose, named, rejection, adapt, without_names, words
 
 
 class Forms:
@@ -17,25 +17,25 @@ class Forms:
         g = lambda *ids: alt([w for i in ids for w in words('Grammar', i)])  # noqa: E731
         art, same = r'(?:(?:%s|%s)\s*)?' % (F['def'], F['indef']), g('same')
         self.prep = r'%s\s*(?:%s\s*)?' % (F['ofArt'], F['indef'])
-        self.of = re.compile(r'(?:\s+[a-zà-ÿ]+){0,3}?\s+' + self.prep)
-        self.join = re.compile(r'(?:\s*,\s*|\s+(?=%s\s))(?:%s\s*)?%s' % (g('join'), g('join'), art))
-        self.with_ = re.compile(r'\s+%s\s*%s' % (F['with'], art))
-        self.has = re.compile(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
-        self.has_one = re.compile(r'%s%s\s+%s\s*$' % (BL, g('has'), F['indef']))
+        self.of = _re(r'(?:\s+[a-zà-ÿ]+){0,3}?\s+' + self.prep)
+        self.join = _re(r'(?:\s*,\s*|\s+(?=%s\s))(?:%s\s*)?%s' % (g('join'), g('join'), art))
+        self.with_ = _re(r'\s+%s\s*%s' % (F['with'], art))
+        self.has = _re(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
+        self.has_one = _re(r'%s%s\s+%s\s*$' % (BL, g('has'), F['indef']))
         # `una Fermata in un Viaggio`, `due Esoneri per la stessa Corsa`: vale solo fra due concetti che un attributo tiene insieme.
-        self.in_ = re.compile(r'\s+%s\s*%s(?:%s\s+)?' % (g('in'), art, same))
-        self.same = re.compile(r'\s+%s\s+.*%s%s\s+' % (g('has'), BL, same))
-        self.given_after = re.compile(r'\s+' + g('given'))
-        self.given_before = re.compile(r'%s%s\s+$' % (BL, g('given')))
-        self.new = r'(?:%s\s+)?' % F['new']
+        self.in_ = _re(r'\s+%s\s*%s(?:%s\s+)?' % (g('in'), art, same))
+        self.same = _re(r'\s+%s\s+.*%s%s\s+' % (g('has'), BL, same))
+        self.given_after = _re(r'\s+' + g('given'))
+        self.given_before = _re(r'%s%s\s+$' % (BL, g('given')))
+        self.new = adapt(r'(?:%s\s+)?' % F['new'])
         copula = alt(words('Rule', 'copula'))
-        self.is_ = r'\s%s[\s,]' % copula
-        self.between = r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula)
+        self.is_ = adapt(r'\s%s(?:\s|,)' % copula)
+        self.between = adapt(r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula))
         # `con Nome …, Cognome … e Data …`: i valori di ciò che si crea.
-        self.values = r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and']
-        self.data = BL + alt(words('Input', 'data'))
-        self.data_of = self.data + r'\s+' + F['ofArt']
-        self.result = BL + alt(words('Screen', 'result'))
+        self.values = adapt(r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and'])
+        self.data = adapt(BL + alt(words('Input', 'data')))
+        self.data_of = adapt(self.data + r'\s+' + F['ofArt'])
+        self.result = adapt(BL + alt(words('Screen', 'result')))
 
 
 class Data:
@@ -71,7 +71,7 @@ class Data:
                 src = next((i['text'] for i in _items(e, 'rules') if i['line'] == d['line']), None)
                 if not d.get('derived') or not src:
                     continue
-                head = re.match(r'.*?%s\s+%s%s' % (loose(t['text']).pattern, f.prep, f.new), src)
+                head = re.match(adapt(r'.*?%s\s+%s%s' % (loose(t['text']).pattern, f.prep, f.new)), src)
                 subject = self._starts(src[head.end():]) if head else e['name'] if e['name'] in self.owners else None
                 body = re.split(f.is_, src, maxsplit=1)
                 if subject and len(body) > 1 and (subject, t['text']) not in self.data:
@@ -80,7 +80,7 @@ class Data:
         for e in self.prog:
             for r in e.get('rules', []):
                 if r.get('kind') == 'NamedCondition':
-                    term = re.split(r'\s+\w+\s+%s' % F['indef'], r['term'])[0]
+                    term = condition_name(r['term'])
                     subject = self._concept(r['subject'])
                     if subject:
                         self._add(subject, term, r['text'], e, r['line'], derived=True)
@@ -173,7 +173,7 @@ class Data:
         for subject, term, key in self.conditions:
             who, what = loose(subject).pattern, '(%s)' % loose(term).pattern
             # `il Prestito è scaduto`, oppure `an overdue Loan`.
-            found = re.search(who + f.between + what, text) or re.search(what + r'\s+' + who, text)
+            found = re.search(who + f.between + what, text) or re.search(adapt(what + r'\s+' + who), text)
             if not found and len({c[2] for c in self.conditions if c[1] == term}) == 1 and loose(subject).search(text):
                 found = loose(term).search(text)
             if found:
@@ -246,11 +246,11 @@ def build(m, d):
                 tell(D.cited(before, ctx, inputs), 'sceglie')
                 if D.owners.get(made, {}).get('class') != 'Concept':
                     continue
-                rest = re.split(r'\s%s\s' % F['with'], after, maxsplit=1)
+                rest = re.split(adapt(r'\s%s\s' % F['with']), after, maxsplit=1)
                 mine = sorted((a for o, a in D.data if o == made and not D.data[(o, a)]['derived']), key=len, reverse=True)
                 given = {}
                 for part_text in re.split(D.f.values, rest[1] if len(rest) > 1 else ''):
-                    name = next((a for a in mine if re.match(re.escape(a) + r'\b', part_text)), None)
+                    name = next((a for a in mine if re.match(adapt(re.escape(a) + NL), part_text)), None)
                     if name:
                         given[name] = D.cited(part_text[len(name):], ctx, inputs) + called(part_text)
                     elif re.search(D.f.data, part_text):
@@ -271,7 +271,7 @@ def build(m, d):
                 tell(D.cited(text, ctx), 'manda')
                 to = first(after) or first(text)
                 for s in systems:
-                    if not re.search(r'\b%s\b' % re.escape(s['name']), text):
+                    if not re.search(named(s['name']), text):
                         continue
                     # `Invia messaggio a un indirizzo email`: serve l'attributo di quel tipo del destinatario.
                     for block in s.get('clauses', {}).values():
@@ -281,7 +281,7 @@ def build(m, d):
                                     if o == to and info.get('type') and info['type'] in it['text']:
                                         use(part, [(o, a)], 'manda', it['text'], s['id'], it['line'])
                 for msg in messages:
-                    if re.search(r'\b%s\b' % re.escape(msg['name']), text):
+                    if re.search(named(msg['name']), text):
                         for p in ('subject', 'text'):
                             for it in _items(msg, p):
                                 for hole in re.findall(r'\{([^}]*)\}', it['text']):

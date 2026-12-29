@@ -24,7 +24,7 @@ import functools
 import re
 
 from . import facts
-from .model import CITES, READING, parse_attribute, rejected_message, term_key, texts_of
+from .model import CITES, READING, parse_attribute, rejected_message, adapt, term_key, texts_of, use_lexicon
 from .lexicon import say
 
 SEVERITY = {'ERR': 'error', 'WRN': 'warning', 'INT': 'warning', 'FMT': 'format'}
@@ -59,7 +59,7 @@ class Words:
         start = '|'.join(re.escape(w) for w in diag.get('rangeStart', [])) or '(?!)'
         join = '|'.join(re.escape(w) for w in diag.get('rangeJoin', [])) or '(?!)'
         bound = '|'.join(re.escape(w) for w in diag.get('rangeBound', [])) or '(?!)'
-        self.range = re.compile(r'\b(?:%s)\s+(\S*\d\S*)\s+(?:%s)\s+(\S*\d\S*)(?!\s*(?:%s))' % (start, join, bound),
+        self.range = re.compile(adapt(r'\b(?:%s)\s+(\S*\d\S*)\s+(?:%s)\s+(\S*\d\S*)(?!\s*(?:%s))' % (start, join, bound)),
                                 re.I)
         self.bounds = functools.reduce(lambda a, b: say(lex, 'check', 'or', a=a, b=b), diag.get('rangeBound', []) or [''])
         window = lex.get('values', {}).get('Window', {})
@@ -85,7 +85,7 @@ Words.name = _class_name
 def _any_word(words):
     if not words:
         return None
-    return re.compile(r'(?<![\wÀ-ÿ])(%s)(?![\wÀ-ÿ])' % '|'.join(re.escape(w) for w in sorted(words, key=len, reverse=True)),
+    return re.compile(adapt(r'(?<![\wÀ-ÿ])(%s)(?![\wÀ-ÿ])' % '|'.join(re.escape(w) for w in sorted(words, key=len, reverse=True))),
                       re.I)
 
 
@@ -123,6 +123,7 @@ class Report:
 
 
 def check(m, lex):
+    use_lexicon(lex)
     r = Report(lex)
     els = m['elements']
     prog = [e for e in els if e['area'] == 'program']

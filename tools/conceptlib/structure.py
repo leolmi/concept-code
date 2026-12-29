@@ -18,6 +18,25 @@ from .lexicon import read_text
 HEADING = re.compile(r'^(#{1,6}) +(.*?)\s*$')
 ITEM = re.compile(r'^(-|\d+\.) +(.*)$')
 LABEL = re.compile(r'^([A-ZÀ-ÖÙ-Ý][^:"`|]{0,60}?):(?:[ \t]+(.*))?$')
+ANY_LABEL = re.compile(r'^([^\W\d_][^:"`|]{0,60}?):(?:[ \t]+(.*))?$')  # dove non ci sono maiuscole
+# La punteggiatura a larghezza intera e quella che le forme delle frasi si aspettano.
+WIDE = {'：': ': ', '，': ', ', '、': ', ', '；': '; ', '。': '. ', '．': '. ', '！': '! ', '？': '? ', '（': ' (', '）': ') ',
+        '｛': '{', '｝': '}', '＃': '#', '｜': '|', '\u3000': ' '}
+WIDE_OR_TEXT = re.compile(r'"(?:[^"\\\n]|\\.)*"|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|[%s]' % ''.join(WIDE))
+
+
+def plain(text, lex):
+    """Nelle lingue senza spazi, il testo con la punteggiatura delle altre; ciò che è tra virgolette non cambia.
+    Le righe restano le stesse."""
+    if lex.get('writing', {}).get('spaces', True):
+        return text
+
+    def one(m):
+        s = m.group()
+        if s in WIDE:
+            return WIDE[s]
+        return s if s[0] == '"' else '"%s"' % s[1:-1].replace('"', '\\"')
+    return WIDE_OR_TEXT.sub(one, text)
 
 
 def _indent(t):
@@ -51,6 +70,7 @@ class LabelMatcher:
     def __init__(self, lex, cls):
         entry = lex['classes'].get(cls, {})
         self.cls = cls
+        self.form = ANY_LABEL if lex.get('writing', {}).get('capitals') == 'none' else LABEL
         self.labels = {c['label']: c['property'] for c in entry.get('clauses', [])}
         if cls not in ('Example',):
             # Le note valgono per ogni dichiarazione (Declaration.notes), ma sono blocchi `>`.
@@ -62,7 +82,7 @@ class LabelMatcher:
 
     def match(self, text):
         """-> (etichetta, proprietà o None, resto in linea, variabile del modello) o None."""
-        m = LABEL.match(text)
+        m = self.form.match(text)
         if not m:
             return None
         label = m.group(1).strip() + ':'
@@ -234,7 +254,7 @@ def examples_titles(lex):
 
 def parse_file(path, rel, lex):
     """-> {'file', 'declarations': [...]}: dichiarazioni con sezioni ed esempi."""
-    text = read_text(path)
+    text = plain(read_text(path), lex)
     pre, heads = split_headings(text)
     decls = []
     current = None

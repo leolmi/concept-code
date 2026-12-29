@@ -20,7 +20,10 @@ from . import structure
 from .lexicon import read_text
 
 QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"|«[^»]*»')
-WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]+")
+# Le parole di un testo. Dove non ci sono spazi, ogni carattere è una parola; restano intere le sequenze in lettere
+# latine e in katakana, che si leggono come una parola sola.
+WORD = re.compile(r'[^\W_]+')
+SIGN = re.compile(r'[0-9A-Za-zÀ-ÖØ-öø-ÿ]+|[ァ-ヺー]+|[^\W_]')
 # Clausole che non si controllano per i termini non definiti: impostazioni, o definizioni di termini.
 TERM_RANK = ['Concept', 'Value', 'Actor', 'Action', 'Query', 'Procedure', 'Reaction', 'Message', 'ExternalSystem',
              'Capability', 'ExposedService', 'Screen', 'Path', 'Attribute', 'NamedCondition', 'Input', 'LocalName',
@@ -39,13 +42,44 @@ _CTX = {'examples': set(), 'intent': set(), 'values': {}, 'kinds': {}}
 
 # Le forme delle frasi si compilano dal lessico: qui non c'è
 # nessuna parola della lingua del programma, solo la struttura delle forme.
-F = {}
+F = {'capitals': 'terms', 'spaces': True}
 NL = r"(?![\wÀ-ÿ])"   # fine di parola
 BL = r"(?<![\wÀ-ÿ])"  # inizio di parola
+# Senza spazi, una parola può cominciare e finire ovunque, tranne che dentro una sequenza latina o in katakana.
+EDGE = ''.join('(?:(?<![%s])|(?![%s]))' % (x, x) for x in ('0-9A-Za-zÀ-ÖØ-öø-ÿ', 'ァ-ヺー'))
+UPPER, LOWER, LETTER = '[A-ZÀ-Ý]', '[a-zà-ÿ]', r'[^\W\d_]'
 STR = r'"(?:[^"\\]|\\.)*"'
 PLACEHOLDER = re.compile(r'\{([^{}]+)\}')
 CARDS = {'atMostOne': '0..1', 'oneOrMore': '1..*', 'zeroOrMore': '0..*', 'twoOrMore': '2..*'}
 QUALIFIERS = ['optional', 'unique', 'assignedBySystem', 'format', 'partOf', 'aliases', 'plural']
+
+
+def adapt(pattern):
+    """Una regex scritta per una lingua con spazi e maiuscole, adattata alla lingua in uso (`writing` nel lessico)."""
+    if not F['spaces']:
+        pattern = pattern.replace(LOWER + '+', LETTER + '{1,2}').replace(NL, EDGE).replace(BL, EDGE).replace(r'\b', EDGE)
+        pattern = re.sub(r'\\s(?!\*)\+?', lambda _: r'\s*', pattern)
+    if F['capitals'] == 'none':
+        pattern = pattern.replace(UPPER, LETTER).replace(LOWER, LETTER)
+    return pattern
+
+
+def _re(pattern, flags=0):
+    return re.compile(adapt(pattern), flags)
+
+
+def tokens(text):
+    return F['word'].findall(text)
+
+
+def named(name):
+    """Regex di un nome così com'è scritto, non dentro una parola più lunga."""
+    return adapt(BL + re.escape(name) + NL)
+
+
+def is_name(text):
+    """Il testo comincia come un nome: con la maiuscola, dove le maiuscole ci sono."""
+    return bool(text) and (F['capitals'] == 'none' or text[0].isupper())
 
 
 def words(cls, ident):
@@ -55,7 +89,7 @@ def words(cls, ident):
 def alt(ws):
     """Alternativa fra parole, senza distinguere maiuscole; dopo un apostrofo non serve lo spazio."""
     parts = [re.escape(w) + ('' if w.endswith("'") else NL) for w in sorted(set(ws), key=len, reverse=True)]
-    return '(?i:%s)' % '|'.join(parts) if parts else '(?!)'
+    return adapt('(?i:%s)' % '|'.join(parts)) if parts else '(?!)'
 
 
 def _pattern(w):
@@ -76,10 +110,13 @@ def _label(lex, cls, prop):
 
 def use_lexicon(lex):
     """Prepara il parser per la lingua del lessico."""
+    writing = lex.get('writing', {})
+    F['capitals'], F['spaces'] = writing.get('capitals', 'terms'), writing.get('spaces', True)
+    F['word'] = WORD if F['spaces'] else SIGN
     _CTX['examples'] = structure.examples_titles(lex)
     _CTX['values'] = lex.get('values', {})
     # Le parole che dichiarano un tipo (`Schermata`, `Servizio esposto`): premesse a un nome dicono quale si intende.
-    _CTX['kinds'] = {tuple(w.lower() for w in WORD.findall(k)): v['class']
+    _CTX['kinds'] = {tuple(w.lower() for w in tokens(k)): v['class']
                      for k, v in lex.get('declarations', {}).items() if v['named']}
     _CTX['intent'] = {s['label'][3:] for s in lex['classes'].get('Program', {}).get('subsections', [])
                       if s['property'] == 'intent'}
@@ -96,38 +133,41 @@ def use_lexicon(lex):
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
     F['card'] = {w.lower(): ident for ident in CARDS for w in words('Attribute', ident)}
     F['range'] = [_pattern(w) for w in words('Attribute', 'range')]
-    F['article'] = re.compile(r'^(?:(?P<card>%s)\s*|(?P<range>%s)\s*|(?P<one>%s)\s*)' % (
+    F['article'] = _re(r'^(?:(?P<card>%s)\s*|(?P<range>%s)\s*|(?P<one>%s)\s*)' % (
         alt(F['card']), '|'.join(F['range']) or '(?!)', F['indef']))
-    F['quals'] = [(q, re.compile(alt(words('Attribute', q)))) for q in QUALIFIERS]
-    F['plural'] = re.compile(alt(words('Attribute', 'plural')) + r'\s*([^,)]+)')
-    F['inputAlias'] = re.compile(BL + alt(words('Input', 'alias')) + r'\s+([A-ZÀ-Ý][^,.;]*)')
-    F['rejection'] = re.compile(r',?\s*%s\s*(%s)\.?\s*$' % (alt(words('Precondition', 'otherwise')), STR), re.S)
+    F['quals'] = [(q, _re(alt(words('Attribute', q)))) for q in QUALIFIERS]
+    F['plural'] = _re(alt(words('Attribute', 'plural')) + r'\s*([^,)]+)')
+    F['inputAlias'] = _re(BL + alt(words('Input', 'alias')) + r'\s+([A-ZÀ-Ý][^,.;]*)')
+    F['rejection'] = _re(r',?\s*%s\s*(%s)\.?\s*$' % (alt(words('Precondition', 'otherwise')), STR), re.S)
     r = lambda i: alt(words('Rule', i))  # noqa: E731
     F['copula'] = r('copula')
-    F['expectation'] = re.compile('^' + r('expectation'))
-    F['constraint'] = re.compile(BL + r('constraint'))
-    F['change'] = re.compile(BL + r('change'))
-    F['named'] = re.compile(r'^%s\s*(?P<subject>.+?)\s+%s\s+(?P<term>.+?)\s+%s\s+(?P<cond>.+)$' % (
+    F['expectation'] = _re('^' + r('expectation'))
+    F['constraint'] = _re(BL + r('constraint'))
+    F['change'] = _re(BL + r('change'))
+    F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s+%s\s+(?P<term>.+?)\s+%s\s+(?P<cond>.+)$' % (
         F['indef'], F['copula'], r('when')), re.S)
-    F['derived'] = re.compile(r'^%s\s*(.+?)\s+%s\s*(?:(?:%s|%s|%s)\s*)*[A-ZÀ-Ý]\S*\s+%s' % (
+    F['derived'] = _re(r'^%s\s*(.+?)\s+%s\s*(?:(?:%s|%s|%s)\s*)*[A-ZÀ-Ý]\S*\s+%s' % (
         F['def'], F['ofArt'], F['indef'], F['every'], F['new'], F['copula']))
     F['effects'] = [(ident[0].upper() + ident[1:], alt(ws)) for ident, ws in _CTX['values'].get('Effect', {}).items()]
     F['outcomes'] = re.escape(_label(lex, 'Capability', 'outcomes') or 'outcomes:')
-    F['anyone'] = re.compile('^' + alt(words('Action', 'anyone')))
-    F['let'] = re.compile(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ÿ]+ [A-ZÀ-Ý]\S*)*)' % (
+    F['anyone'] = _re('^' + alt(words('Action', 'anyone')))
+    F['let'] = _re(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ÿ]+ [A-ZÀ-Ý]\S*)*)' % (
         alt(words('Procedure', 'let')), F['def']))
-    F['schedule'] = re.compile(r'^%s\s+(?:%s|\d+)' % (F['every'], alt(words('Reaction', 'scheduleUnit'))))
-    F['navigate'] = re.compile(r'^%s\s+(.+?)(?:[,;.]|$)' % alt(words('Screen', 'navigate')))
+    if not F['spaces']:
+        # Il nome finisce dove comincia ciò che se ne dice.
+        F['let'] = _re(r'^%s\s*(?:%s\s*)?(\S+?)(?=\s*(?:%s|[,.]|$))' % (alt(words('Procedure', 'let')), F['def'], F['copula']))
+    F['schedule'] = _re(r'^%s\s+(?:%s|\d+)' % (F['every'], alt(words('Reaction', 'scheduleUnit'))))
+    F['navigate'] = _re(r'^%s\s+(.+?)(?:[,;.]|$)' % alt(words('Screen', 'navigate')))
     c = lambda i: alt(words('Confirmation', i))  # noqa: E731
-    F['confirm'] = re.compile(r'%s\s*(%s)(?:,?\s*%s\s+([^;]+))?' % (c('withConfirmation'), STR, c('if')))
-    F['warnings'] = re.compile(c('withWarnings'))
-    F['warning'] = re.compile(r'^(%s),?\s*(?:%s\s+(.+))?$' % (STR, c('if')))
-    F['choices'] = re.compile(r'%s\s*("[^"]*")\s+%s\s+("[^"]*")' % (c('withChoices'), F['and']))
+    F['confirm'] = _re(r'%s\s*(%s)(?:,?\s*%s\s+([^;]+))?' % (c('withConfirmation'), STR, c('if')))
+    F['warnings'] = _re(c('withWarnings'))
+    F['warning'] = _re(r'^(%s),?\s*(?:%s\s+(.+))?$' % (STR, c('if')))
+    F['choices'] = _re(r'%s\s*("[^"]*")\s+%s\s+("[^"]*")' % (c('withChoices'), F['and']))
     e = lambda i: alt(words('Example', i))  # noqa: E731
-    F['givenFrom'] = re.compile(r'^%s\s*"((?:[^"\\]|\\.)*)"(,\s*%s)?\.?$' % (e('sameAs'), e('andAlso')))
-    F['executes'] = re.compile(r'%s%s\s+(.+?)(?:\s+%s|\.$|$)' % (BL, e('executes'), F['with']))
-    F['rejected'] = re.compile(r'^%s(?:\s+%s\s*(%s))?\.?$' % (e('rejected'), F['with'], STR))
-    F['returned'] = re.compile(r'^%s\s+(.+?)\.?$' % e('returned'))
+    F['givenFrom'] = _re(r'^%s\s*"((?:[^"\\]|\\.)*)"(,\s*%s)?\.?$' % (e('sameAs'), e('andAlso')))
+    F['executes'] = _re(r'%s%s\s+(.+?)(?:\s+%s|\.$|$)' % (BL, e('executes'), F['with']))
+    F['rejected'] = _re(r'^%s(?:\s+%s\s*(%s))?\.?$' % (e('rejected'), F['with'], STR))
+    F['returned'] = _re(r'^%s\s+(.+?)\.?$' % e('returned'))
 
 
 def value_of(cls, text):
@@ -161,7 +201,7 @@ def word_key(w):
 
 
 def term_key(text):
-    return tuple(word_key(w) for w in WORD.findall(text))
+    return tuple(word_key(w) for w in tokens(text))
 
 
 def _same_word(a, b):
@@ -178,7 +218,7 @@ def _same_word(a, b):
 
 def same_name(a, b):
     """Due nomi sono lo stesso termine se ogni parola è uguale o è il plurale regolare dell'altra."""
-    wa, wb = WORD.findall(a), WORD.findall(b)
+    wa, wb = tokens(a), tokens(b)
     return len(wa) == len(wb) and all(_same_word(x, y) for x, y in zip(wa, wb))
 
 
@@ -194,14 +234,14 @@ def without_names(elements):
     parla di `Due date`. Senza il tipo non si sa (`Prestiti scaduti` è un'interrogazione, ma anche una condizione)."""
     kinds, names = {}, {}
     for ws, cls in _CTX['kinds'].items():
-        kinds.setdefault(cls, []).append(r'\s+'.join(map(re.escape, ws)))
+        kinds.setdefault(cls, []).append((r'\s+' if F['spaces'] else r'\s*').join(map(re.escape, ws)))
     for e in elements:
         if e['class'] in PROPER_NAMES and e['name'] and e['class'] in kinds:
             names.setdefault(e['class'], set()).add(e['name'])
     found = [r'(?i:%s)\s+(?:%s)' % ('|'.join(kinds[c]), '|'.join(map(re.escape, sorted(ns, key=lambda n: (-len(n), n)))))
              for c, ns in sorted(names.items())]
-    rx = re.compile('%s(?:%s)%s' % (BL, '|'.join(found) or '(?!)', NL))
-    return lambda text: rx.sub(lambda m: ' ' * len(m.group()), text)
+    whole = _re('%s(?:%s)%s' % (BL, '|'.join(found) or '(?!)', NL))
+    return lambda text: whole.sub(lambda m: ' ' * len(m.group()), text)
 
 
 class Terms:
@@ -278,7 +318,7 @@ class Terms:
         del tipo, parole del nome), o None. I nomi propri valgono solo nella forma dichiarata."""
         for n in range(min(max(map(len, _CTX['kinds']), default=0), len(toks) - i - 1), 0, -1):
             cls = _CTX['kinds'].get(tuple(t[0].lower() for t in toks[i:i + n]))
-            if not cls or not toks[i + n][0][0].isupper():
+            if not cls or not is_name(toks[i + n][0]):
                 continue
             for size in range(min(self.maxlen, len(toks) - i - n), 0, -1):
                 last = toks[i + n + size - 1]
@@ -288,21 +328,26 @@ class Terms:
                 name = ' '.join(t[0] for t in toks[i + n:i + n + size]).lower()
                 for own, d in self.defs.get(key, {}).get('names', []):
                     if d['class'] == cls and (cls not in PROPER_NAMES or
-                                              ' '.join(WORD.findall(own)).lower() == name):
+                                              ' '.join(tokens(own)).lower() == name):
                         return key, cls, n, size
         return None
+
+    @staticmethod
+    def _joined(text, toks):
+        """Senza spazi le parole sono caratteri: quelli di un termine sono di seguito, senza segni in mezzo."""
+        return F['spaces'] or not any(text[a + len(w):b].strip() for (w, a), (_, b) in zip(toks, toks[1:]))
 
     def find(self, text, scope=None, written=False):
         """-> (riferimenti, non risolti): [(termine, posizione)], [(parola, posizione)]. Con `written` ogni
         riferimento ha anche la forma scritta, quando conta per scegliere fra le definizioni (`_written`), e la
         classe, se il testo la dice (`la Schermata Allenamenti`)."""
         clean = strip_literals(text)
-        toks = [(m.group(0), m.start()) for m in WORD.finditer(clean)]
+        toks = [(m.group(0), m.start()) for m in F['word'].finditer(clean)]
         refs, unresolved = [], []
         i = 0
         while i < len(toks):
             w, pos = toks[i]
-            if not w[0].isupper():
+            if not is_name(w):
                 i += 1
                 continue
             hit, cls = None, None
@@ -313,7 +358,7 @@ class Terms:
                 i += skip
             for size in range(0 if hit else min(self.maxlen, len(toks) - i), 0, -1):
                 key = tuple(word_key(t[0]) for t in toks[i:i + size])
-                if self.visible(key, scope):
+                if self.visible(key, scope) and self._joined(clean, toks[i:i + size]):
                     hit = (key, size)
                     break
             if hit:
@@ -327,7 +372,8 @@ class Terms:
                 continue
             before = clean[:pos].rstrip()
             initial = not before or before[-1] in '.:;!?(' or before.endswith('- ')
-            if not initial and not w.isdigit() and not (len(w) > 1 and w.isupper()):
+            # Solo dove la maiuscola è riservata ai termini una parola maiuscola è di sicuro un termine.
+            if F['capitals'] == 'terms' and not initial and not w.isdigit() and not (len(w) > 1 and w.isupper()):
                 unresolved.append((w, pos))
             i += 1
         return refs, unresolved
@@ -375,7 +421,7 @@ def entries(value):
 def split_names(text):
     """`Nome e Cognome.` / `Informazione, Soggetto.` -> ['Nome', 'Cognome']."""
     text = text.strip().rstrip('.')
-    parts = re.split(r',\s*|\s+%s\s+(?=[A-ZÀ-Ý])' % F['and'], text)
+    parts = re.split(adapt(r',\s*|\s+%s\s+(?=[A-ZÀ-Ý])' % F['and']), text)
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -471,17 +517,22 @@ def classify_rule(text):
     elif body.endswith(':'):
         r['kind'] = 'Constraint'
         r['constraintKind'] = 'conditional'
-    elif re.search(r'\s%s\s' % F['copula'], body):
+    elif re.search(adapt(r'\s%s\s' % F['copula']), body):
         r['kind'] = 'Derivation'
     else:
         r['kind'] = None
     return r
 
 
+def condition_name(term):
+    """`senza passaggio in una Corsa`: il nome della condizione è `senza passaggio`."""
+    return re.split(r'\s+\w+\s+%s' % F['indef'], term)[0]
+
+
 def loose(term):
     """Regex di un termine in ogni sua flessione, con le desinenze del lessico: `aperta`, `aperte`; `Figlio`, `Figli`."""
     if term not in F['loose']:
-        F['loose'][term] = re.compile(r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b')
+        F['loose'][term] = _re(r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b')
     return F['loose'][term]
 
 
@@ -499,8 +550,8 @@ def _inflected(w):
 def _effect_marker(text):
     """La sottoclasse dell'effetto: prima le parole che aprono la frase, poi quelle al suo interno."""
     for anchored in (True, False):
-        for kind, rx in F['effects']:
-            m = re.match(rx, text) if anchored else re.search(BL + rx, text)
+        for kind, form in F['effects']:
+            m = re.match(form, text) if anchored else re.search(adapt(BL + form), text)
             if m:
                 return kind, m
     return None, None
@@ -546,12 +597,12 @@ def classify_effect(text, terms):
             elif kind == 'Request':
                 rest = re.sub(r'^\s*%s\s*' % F['to'], '', rest)
                 refs, _ = terms.find(rest)
-                if re.match(r'\s*%s\s+[A-ZÀ-Ý]' % F['of'], rest):
+                if re.match(adapt(r'\s*%s\s+[A-ZÀ-Ý]' % F['of']), rest):
                     # `the Mail is asked to Send …`: dopo c'è già la capacità, il sistema sta prima.
                     refs = terms.find(text[:m.start()])[0][-1:] or refs
                 if refs:
                     e['system'] = refs[0][0]
-                cm = re.search(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with']), rest)
+                cm = re.search(adapt(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with'])), rest)
                 if cm:
                     e['capability'] = cm.group(1).strip().rstrip('.')
     return e
@@ -561,18 +612,19 @@ def parse_capabilities(item):
     """`Inserire, Modificare, Eliminare l'informazione.  Esiti: eseguito, rifiutato.`"""
     text = item['text']
     outcomes = []
-    om = re.search(BL + F['outcomes'] + r'\s*(.+)$', text)
+    om = re.search(adapt(BL + F['outcomes'] + r'\s*(.+)$'), text)
     if om:
         outcomes = [o.strip() for o in re.split(r',\s*(?![^()]*\))', om.group(1).rstrip('.')) if o.strip()]
         text = text[:om.start()].strip()
     first = re.split(r'\.(?:\s|$)', text, maxsplit=1)[0]
     inputs = None
-    cm = re.search(r'\s+%s\s+' % F['with'], first)
+    cm = re.search(adapt(r'\s+%s\s+' % F['with']), first)
     if cm:
         inputs = first[cm.end():]
         first = first[:cm.start()]
-    first = re.split(r',\s+(?![A-ZÀ-Ý]\w+[,\s])', first, maxsplit=1)[0].rstrip(' ,')
-    vm = re.match(r'^((?:[A-ZÀ-Ý]\w+,\s*)+[A-ZÀ-Ý]\w+)\s+(.+)$', first)
+    first = re.split(adapt(r',\s+(?![A-ZÀ-Ý]\w+[,\s])'), first, maxsplit=1)[0].rstrip(' ,')
+    # `Inserire, Modificare l'informazione`: dove finisce il verbo lo dice lo spazio.
+    vm = F['spaces'] and re.match(adapt(r'^((?:[A-ZÀ-Ý]\w+,\s*)+[A-ZÀ-Ý]\w+)\s+(.+)$'), first)
     if vm:
         names = [v.strip() + ' ' + vm.group(2).strip() for v in vm.group(1).split(',')]
     else:
@@ -598,7 +650,7 @@ def parse_allows(item, terms):
         kind = next((k for k, c in _CTX['kinds'].items() if c == 'Screen'), None)
         if kind:
             # `andare alla Schermata Allenamenti`: la destinazione è Allenamenti.
-            a['target'] = re.sub(r'^%s\s+(?=[A-ZÀ-Ý])' % r'\s+'.join('(?i:%s)' % re.escape(w) for w in kind), '', a['target'])
+            a['target'] = re.sub(adapt(r'^%s\s+(?=[A-ZÀ-Ý])' % r'\s+'.join('(?i:%s)' % re.escape(w) for w in kind)), '', a['target'])
     refs, _ = terms.find(text)
     if refs and 'kind' not in a:
         a['targets'] = [r[0] for r in refs]
@@ -702,10 +754,11 @@ def read_language(root):
     """La lingua del programma: l'etichetta di `Program.language` in uno dei lessici disponibili."""
     p = os.path.join(root, 'concept.md')
     if os.path.isfile(p):
-        text = read_text(p)
+        raw = read_text(p)
         for language in lexmod.LANGUAGES:
-            label = _label(lexmod.load(language), 'Program', 'language')
-            m = label and re.search(r'(?m)^%s\s*(\S+)' % re.escape(label), text)
+            lex = lexmod.load(language)
+            label = _label(lex, 'Program', 'language')
+            m = label and re.search(r'(?m)^%s\s*(\S+)' % re.escape(label), structure.plain(raw, lex))
             if m:
                 return m.group(1).rstrip('.')
     return 'italiano'
@@ -853,7 +906,8 @@ def _define_terms(elements, terms):
             for it in _all_entries(el, 'rules'):
                 m = F['named'].match(rejection(it['text'])[0])
                 term = re.sub(r'^(?:%s|%s)\s*' % (F['def'], F['indef']), '', m.group('term')) if m else ''
-                if term[:1].isupper():
+                # Senza maiuscole, è un nome se ha l'articolo: `un Socio è un Socio studente quando …`.
+                if term[:1].isupper() if F['capitals'] != 'none' else m and term != m.group('term'):
                     terms.define(term, 'NamedCondition', el['id'], el['file'], it['line'])
                 dm = F['derived'].match(rejection(it['text'])[0])
                 if dm and classify_rule(it['text'])['kind'] == 'Derivation':
@@ -865,7 +919,7 @@ def _define_terms(elements, terms):
                     terms.define(lm.group(1), 'LocalName', el['id'], el['file'], it['line'], scope=el['id'])
         for it in _all_entries(el, 'requires') + _all_entries(el, 'receives'):
             a = parse_attribute(it['text'])
-            if a['name'][:1].isupper() and a.get('type'):
+            if is_name(a['name']) and a.get('type'):
                 # `una Password (testo)`: un ingresso con un tipo introduce un nome nell'azione.
                 terms.define(a['name'], 'Input', el['id'], el['file'], it['line'], scope=el['id'])
             am = F['inputAlias'].search(it['text'])
@@ -932,14 +986,14 @@ def _semantics(el, d, terms):
         who = []
         for it in _all_entries(el, prop):
             # `un Bibliotecario, un Socio`: una voce per attore.
-            for text in re.split(r',\s+(?=%s)' % F['indef'], it['text']):
+            for text in re.split(adapt(r',\s+(?=%s)' % F['indef']), it['text']):
                 refs, _ = terms.find(text)
                 w = {'text': text, 'line': it['line']}
                 if refs:
                     w['actor'] = refs[0][0]
                 elif F['anyone'].match(text.strip()):
                     w['actor'] = '*'
-                cm = re.search(r'%s%s\s+%s\s*(.+)$' % (BL, F['with'], F['def']), text.rstrip('.'))
+                cm = re.search(adapt(r'%s%s\s+%s\s*(.+)$' % (BL, F['with'], F['def'])), text.rstrip('.'))
                 if cm:
                     w['condition'] = cm.group(0)
                 who.append(w)
@@ -976,7 +1030,7 @@ def _semantics(el, d, terms):
             el['orderedBy'] = ob.get('text') or [i['text'] for i in ob.get('items', [])]
         fe = _one(el, 'forEach')
         if fe:
-            fm = re.match(r'^%s\s+(.+?)\.?$' % F['as'], fe.get('text', ''))
+            fm = re.match(adapt(r'^%s\s+(.+?)\.?$' % F['as']), fe.get('text', ''))
             el['forEach'] = {'as': fm.group(1)} if fm else [i['text'] for i in entries(fe)]
     if cls == 'Screen':
         el['allows'] = [parse_allows(it, terms) for it in _all_entries(el, 'allows')]

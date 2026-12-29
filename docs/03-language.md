@@ -62,6 +62,9 @@ Ogni nome del dominio (concetti, attributi, stati, azioni, attori…) è un **te
 - Un termine può essere composto da più parole: `Data di scadenza`, `Socio studente`.
 - Ogni termine usato deve essere dichiarato in un punto del programma (o di un modulo usato).
 - Una parola con iniziale maiuscola a metà frase che non corrisponde a un termine è un errore.
+- Dove la maiuscola non distingue i termini, li distingue il vocabolario: ciò che è dichiarato è un termine, ovunque
+  compaia (vince il nome più lungo). In tedesco, dove ogni sostantivo è maiuscolo, e nelle lingue senza maiuscole
+  una parola non dichiarata non è quindi un errore. Come si scrive una lingua lo dice il suo lessico (`writing`).
 - I plurali regolari sono riconosciuti automaticamente; quelli irregolari si dichiarano:
   `# Concetto: Uovo (plurale: Uova)`.
 - Due nomi che differiscono solo per la desinenza, senza essere l'uno il plurale dell'altro,

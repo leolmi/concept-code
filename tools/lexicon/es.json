@@ -1,5 +1,6 @@
 {
  "language": "español",
+ "writing": {"capitals": "terms", "spaces": true},
  "declarations": {
   "Program": "Programa",
   "Module": "Módulo",
