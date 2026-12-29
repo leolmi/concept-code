@@ -75,6 +75,10 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
 - **Percorsi**: un clic su un elemento, un dato o un filo accende ciò che lo riguarda. Il pannello dice da dove
   viene e dove va e che cosa vogliono dire le condizioni con un nome. Un clic su `file:riga` mostra il brano con
   la riga evidenziata.
+- **Tutto, Percorso, Vicini**: per i programmi grandi. Con «Tutto» il resto si attenua; con «Percorso» resta solo ciò
+  che riguarda la scelta, con «Vicini» solo ciò che le è collegato direttamente. Lo schema si ricompone da vicino, e un
+  numero dice quanto manca («+3 dati, +7 collegati»). Se i componenti sono più di 16 si raccolgono nelle loro
+  funzionalità, che un clic apre. Il modo resta scelto passando da un elemento all'altro ed è nell'indirizzo della pagina.
 - **Dati**: chi scrive ogni attributo e ogni valore calcolato (ƒ), chi lo controlla, lo mostra o lo manda fuori.
   In apertura, i dati che nessuno legge o nessuno scrive.
 - **Esempi**: la strada che un esempio fa, dall'attore ai dati scritti; se è rifiutato, il controllo che lo

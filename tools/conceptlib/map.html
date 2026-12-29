@@ -28,7 +28,7 @@ h1{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 auto 0 0;font
 .zoom button:hover:enabled{background:#ffffff1a;color:#fff}.zoom button:active:enabled{background:#ffffff2e}
 :focus-visible{outline:1px solid #007fd4;outline-offset:1px}
 .card:focus-visible,.box:focus-visible,.row:focus-visible{outline:calc(2px/var(--k)) solid #007fd4}
-#stage{position:relative;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(var(--grid) 1.5px,transparent 1.6px) 0 0/24px 24px}
+#stage{position:relative;overflow:hidden;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(var(--grid) 1.5px,transparent 1.6px) 0 0/24px 24px}
 #stage.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world svg{position:absolute;left:0;top:0;overflow:visible}
@@ -75,7 +75,13 @@ aside .sub{margin:2px 0 0 12px}aside .sub li{padding:2px 0}aside .sub button.go{
 .calc path:first-child,.nav path:first-child,.direct path:first-child,.cause path:first-child{stroke-dasharray:10 7}
 .L0 #fine,#world:not(.L0) #coarse{display:none}
 .sel .card:not(.lit),.sel .box:not(.lit){opacity:.3}.sel .w:not(.lit){opacity:.1}.sel .w:not(.lit) .hit{pointer-events:none}
-.sel .w.lit path:first-child{opacity:1;stroke-width:4.5;stroke-dasharray:14 8;animation:run .9s linear infinite}.sel .w.lit polygon{opacity:1}
+.sel:not(.solo) .w.lit path:first-child{opacity:1;stroke-width:4.5;stroke-dasharray:14 8;animation:run .9s linear infinite}.sel .w.lit polygon{opacity:1}
+/* vista isolata: c'è solo ciò che riguarda la scelta; di ciò che manca resta il numero */
+.solo .w path:first-child{opacity:.85;stroke-width:3}.solo .w.bad path:first-child{stroke-width:4.5}
+[data-more]::before{content:attr(data-more);position:absolute;right:10px;bottom:-13px;z-index:2;padding:0 8px;border-radius:10px;background:var(--zone);border:1px solid var(--line);color:var(--soft);font-size:14px;line-height:20px;white-space:nowrap}
+.box[data-more]::before{top:14px;bottom:auto}
+.modes{gap:0}.modes button{width:auto;padding:0 9px;font:inherit;border-radius:0}.modes button[aria-pressed=true]{background:#094771;color:#fff}
+#count{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:4px;background:#2d2d2d;color:#e7e7e7;font-size:12px;pointer-events:none}#count:empty{display:none}
 #gaps{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0;border-radius:4px;background:none;color:#ccc;font:inherit;cursor:pointer}#gaps:hover{background:#ffffff1a;color:#fff}#gaps.some .i{color:#ffc94d}#gaps.err .i{color:#ff7b70}
 .gap::after{content:"!";position:absolute;right:-11px;top:-13px;z-index:2;width:26px;height:26px;border-radius:50%;background:#ffc94d;color:#1f1f1f;font:700 18px/26px "Segoe UI",system-ui,sans-serif;text-align:center}
 .gap.err::after{background:#c42b1c;color:#fff}
@@ -96,7 +102,7 @@ aside li.off{color:var(--soft)}aside li button.go.at{color:var(--ink)}aside tabl
 .card.halt.on{box-shadow:0 0 0 calc(3.5px/var(--k)) var(--no)}
 .card:hover,.box:hover{box-shadow:0 0 0 calc(2.5px/var(--k)) color-mix(in srgb,var(--cmd) 45%,transparent)}
 @keyframes run{to{stroke-dashoffset:-22}}
-@media(prefers-reduced-motion:reduce){.sel .w.lit path:first-child{animation:none;stroke-dasharray:none}}
+@media(prefers-reduced-motion:reduce){.sel:not(.solo) .w.lit path:first-child{animation:none;stroke-dasharray:none}}
 @media(max-width:820px){body{grid-template:auto minmax(0,1fr) 38%/minmax(0,1fr)}h1{flex-basis:100%}.field{width:auto;flex:1 1 120px}}
 </style>
 </head>
@@ -106,11 +112,12 @@ aside li.off{color:var(--soft)}aside li button.go.at{color:var(--ink)}aside tabl
 <header><nav class="zoom nav" aria-label="Navigazione"><button id="home" title="Inizio: tutto il programma" aria-label="Inizio"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></button><button id="back" title="Indietro (Alt+←)" aria-label="Indietro"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="ahead" title="Avanti (Alt+→)" aria-label="Avanti"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></nav><h1><svg class="i" aria-hidden="true"><use href="#i-tree"/></svg>%TITLE%</h1>
 <button id="gaps" title="Che cosa è da rivedere nel programma"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><span></span></button>
 <label class="field" title="Vista"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg><select id="view" aria-label="Vista"></select></label>
+<div class="zoom modes" role="group" aria-label="Che cosa si vede"><button data-mode="" title="Tutto lo schema: la scelta si accende, il resto si attenua">Tutto</button><button data-mode="path" title="Solo il percorso di ciò che scegli: il resto sparisce e lo schema si ricompone">Percorso</button><button data-mode="near" title="Solo ciò che è collegato direttamente a ciò che scegli">Vicini</button></div>
 <label class="field" title="Cerca un elemento"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="find" list="all" placeholder="Cerca un elemento" aria-label="Cerca un elemento"></label><datalist id="all"></datalist>
 <div class="zoom"><button id="out" title="Allontana (−)" aria-label="Allontana"><svg class="i" aria-hidden="true"><use href="#i-remove"/></svg></button><button id="in" title="Avvicina (+)" aria-label="Avvicina"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg></button><button id="fit" title="Mostra tutto (0)" aria-label="Mostra tutto"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button></div>
 <div class="zoom"><button id="theme"></button></div>
 </header>
-<div id="stage"><div id="world"></div></div>
+<div id="stage"><div id="world"></div><div id="count" role="status"></div></div>
 <aside id="panel" aria-live="polite"></aside>
 <script type="application/json" id="data">%DATA%</script>
 <script>
@@ -136,28 +143,57 @@ const stage = $('stage'), world = $('world'), still = matchMedia('(prefers-reduc
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length
 const mid = n => n.y + n.h / 2
 const col = c => D.nodes.filter(n => n.col === c)
-const lanes = (kinds, end) => new Set(W.filter(w => kinds.includes(w.kind)).map(w => w[end])).size
-const STEP = 15
-const G1 = 90 + STEP * (lanes(['start'], 'from') + lanes(['nav'], 'from') + lanes(['notify'], 'to'))
-const G2 = 110 + STEP * (lanes(['cmd'], 'from') + lanes(['show'], 'to') + lanes(['direct'], 'to') + lanes(['cause'], 'from') + lanes(['notify'], 'to'))
-const G3 = 110 + STEP * (lanes(['read', 'direct'], 'from') + lanes(['write', 'out'], 'to') + lanes(['direct'], 'from') + lanes(['notify'], 'to'))
-const X = {}, WD = {actor: 210, entry: 270, part: 640, info: 360, exit: 360}, PAD = 26
-X.actor = 0; X.entry = WD.actor + G1; X.part = X.entry + WD.entry + G2 + PAD
-X.info = X.exit = X.part + WD.part + PAD + G3
+const STEP = 15, WD = {actor: 210, entry: 270, part: 640, info: 360, exit: 360}, PAD = 26
 const DN = new Map(D.data.map(d => [d.id, d])), rowsOf = c => D.data.filter(d => d.concept === c), HEAD = 46, ROW = 30
 const rows = n => { const s = [0, 0]; n.clauses.forEach(c => s[c.side] += 1 + c.items.reduce((a, t) => a + Math.ceil(t.length / (n.col === 'part' ? 58 : 40)), 0)); return Math.max(...s) }
-for (const n of D.nodes) { n.x = X[n.col]; n.w = WD[n.col]; n.h = Math.min(n.col === 'part' ? 136 : 160, Math.max(n.col === 'part' ? 78 : 92, 24 + rows(n) * 12)); if (n.col === 'info') n.h = HEAD + ROW * rowsOf(n.id).length + 6 }
-let y = 0
-for (const f of F) {
-  f.x = X.part - PAD; f.w = WD.part + 2 * PAD; f.y = y; y += 54
-  for (const p of f.parts) { const n = N.get(p); n.y = y; y += n.h + 12 }
-  y += 8; f.h = y - f.y; y += 34
+for (const n of D.nodes) { n.w = WD[n.col]; n.h = Math.min(n.col === 'part' ? 136 : 160, Math.max(n.col === 'part' ? 78 : 92, 24 + rows(n) * 12)) }
+const NC = W.length
+for (const d of D.data) { Object.assign(d, {col: 'datum', kind: d.derived ? 'dato calcolato' : 'dato'}); for (const s of d.deps) W.push({from: s, to: d.id, kind: 'calc', how: [], why: [{text: d.text, file: d.file, line: d.line}]}) }
+W.forEach((w, i) => w.n = i)
+/* `shown`: null per tutto lo schema, oppure i soli elementi e fili della vista isolata, che si dispongono da capo */
+let shown = null, X, H, RIGHT, TOP, calcLanes, directs, told
+const on = i => !shown || shown.n.has(i), onF = f => !shown || shown.n.has(f.id) || f.parts.some(on)
+const wiresOn = () => shown ? W.filter(w => shown.w.has(w.n)) : W, colOn = c => col(c).filter(n => on(n.id))
+/* quando i componenti restano troppi si raccolgono: `fold` sono le funzionalità chiuse, ognuna un riquadro solo */
+const CROWD = 16, folded = i => { const f = N.get(i)?.box; return !!f && !!shown?.fold.has(f.id) }, boxOf = i => folded(i) ? N.get(i).box : N.get(i)
+function layout(S) {
+  shown = S
+  const V = wiresOn(), lanes = (kinds, end) => new Set(V.filter(w => kinds.includes(w.kind)).map(w => w[end])).size
+  const G1 = 90 + STEP * (lanes(['start'], 'from') + lanes(['nav'], 'from') + lanes(['notify'], 'to'))
+  const G2 = 110 + STEP * (lanes(['cmd'], 'from') + lanes(['show'], 'to') + lanes(['direct'], 'to') + lanes(['cause'], 'from') + lanes(['notify'], 'to'))
+  const G3 = 110 + STEP * (lanes(['read', 'direct'], 'from') + lanes(['write', 'out'], 'to') + lanes(['direct'], 'from') + lanes(['notify'], 'to'))
+  X = {actor: 0, entry: WD.actor + G1}; X.part = X.entry + WD.entry + G2 + PAD; X.info = X.exit = X.part + WD.part + PAD + G3
+  for (const n of D.nodes) {
+    n.x = X[n.col]; n.y = null
+    if (n.col === 'info') { const all = rowsOf(n.id), some = all.filter(d => on(d.id)); n.h = HEAD + ROW * some.length + 6 + (some.length < all.length ? 14 : 0) }
+  }
+  let y = 0
+  const parts = []
+  for (const f of F.filter(onF)) {
+    f.x = X.part - PAD; f.w = WD.part + 2 * PAD; f.y = y; y += 54
+    if (S?.fold.has(f.id)) { f.h = 52; y = f.y + f.h + 22; parts.push(f); continue }
+    for (const p of f.parts.filter(on)) { const n = N.get(p); n.y = y; y += n.h + (S ? 24 : 12); parts.push(n) }
+    y += 8; f.h = y - f.y; y += 34; parts.push(f)
+  }
+  H = Math.max(0, y - 34)
+  const sides = [[[...colOn('info'), ...colOn('exit')], 28], [colOn('entry'), 34], [colOn('actor'), 60]]
+  if (S) {
+    /* pochi componenti accanto a colonne più alte: stanno a metà altezza */
+    const tall = Math.max(H, ...sides.map(([l, g]) => l.reduce((s, n) => s + n.h + g, -g))), down = (tall - H) / 2
+    parts.forEach(n => n.y += down); H = tall
+  }
+  for (const [l, g] of sides) settle(l, g, V)
+  for (const c of colOn('info')) rowsOf(c.id).filter(d => on(d.id)).forEach((d, i) => Object.assign(d, {x: c.x, w: c.w, y: c.y + HEAD + i * ROW, h: ROW}))
+  calcLanes = [...new Set(V.filter(w => w.kind === 'calc').map(w => w.to))]
+  RIGHT = X.info + WD.info + (calcLanes.length ? 34 + 13 * calcLanes.length : 0)
+  directs = [...new Set(V.filter(w => w.kind === 'direct').map(w => w.from))]
+  told = [...new Set(V.filter(w => w.kind === 'notify').map(w => w.to))] // gli avvisi passano sopra a tutto
+  TOP = -40 - (directs.length + told.length) * STEP
 }
-const H = y - 34
-function settle(list, gap) {
+function settle(list, gap, V) {
   /* ognuno all'altezza media dei suoi vicini già posati, poi si distanziano */
   for (const n of list) {
-    const near = W.filter(w => w.kind !== 'notify').filter(w => w.from === n.id || w.to === n.id).map(w => N.get(w.from === n.id ? w.to : w.from)).filter(o => o.y != null && !list.includes(o))
+    const near = V.filter(w => w.kind !== 'notify').filter(w => w.from === n.id || w.to === n.id).map(w => boxOf(w.from === n.id ? w.to : w.from)).filter(o => o && o.y != null && !list.includes(o))
     n.want = near.length ? mean(near.map(mid)) : H / 2
   }
   list.sort((a, b) => a.want - b.want || (a.id < b.id ? -1 : 1))
@@ -169,23 +205,15 @@ function settle(list, gap) {
   let low = -1e9
   for (const n of list) { n.y = Math.max(low, Math.max(0, n.y + shift)); low = n.y + n.h + gap }
 }
-settle([...col('info'), ...col('exit')], 28); settle(col('entry'), 34); settle(col('actor'), 60)
-
-for (const c of col('info')) rowsOf(c.id).forEach((d, i) => Object.assign(d, {col: 'datum', kind: d.derived ? 'dato calcolato' : 'dato', x: c.x, w: c.w, y: c.y + HEAD + i * ROW, h: ROW}))
-const NC = W.length, calcLanes = D.data.filter(d => d.deps.length).map(d => d.id)
-for (const d of D.data) for (const s of d.deps) W.push({from: s, to: d.id, kind: 'calc', how: [], why: [{text: d.text, file: d.file, line: d.line}]})
-const RIGHT = X.info + WD.info + (calcLanes.length ? 34 + 13 * calcLanes.length : 0)
+layout(null)
 
 /* ---------- fili: un binario per ogni rete, come in uno schema */
-const directs = [...new Set(W.filter(w => w.kind === 'direct').map(w => w.from))]
-const told = [...new Set(W.filter(w => w.kind === 'notify').map(w => w.to))] // gli avvisi passano sopra a tutto
-const TOP = -40 - (directs.length + told.length) * STEP
 function route(list, boxOf) {
   const ports = new Map(), tracks = {1: new Map(), 2: new Map(), 3: new Map()}
   const port = (b, side, net, to) => { const k = b.id + side; if (!ports.has(k)) ports.set(k, new Map()); const m = ports.get(k); if (!m.has(net)) m.set(net, []); m.get(net).push(to); return () => m.y.get(net) }
   const track = (g, net, at, rank) => { if (!tracks[g].has(net)) tracks[g].set(net, {at, rank}); return () => tracks[g].get(net).x }
   /* un filo che porta un dato arriva alla sua riga; quello del concetto intero, all'intestazione */
-  const fine = list === W, pin = (w, b, dy, other) => () => (w.data ? mid(DN.get(w.data)) : b.y + HEAD / 2) + dy
+  const fine = list !== C, pin = (w, b, dy, other) => () => (w.data ? mid(DN.get(w.data)) : b.y + HEAD / 2) + dy
   const jobs = list.map(w => {
     if (w.kind === 'calc') return [w]
     const a = boxOf(w.from), b = boxOf(w.to), k = w.kind, ya = mid(a), yb = mid(b)
@@ -224,8 +252,18 @@ function bend(p) {
   }
   return d + `L${p.at(-1)}`
 }
+const wiring = () => draw(route(shown?.fold.size ? gathered() : wiresOn(), i => N.has(i) ? boxOf(i) : any.get(i)))
+function gathered() {
+  /* i fili di una funzionalità chiusa diventano uno per tipo, come nella vista da lontano */
+  const out = new Set()
+  for (const w of wiresOn()) {
+    if (w.kind === 'calc' || !folded(w.from) && !folded(w.to)) { out.add(w); continue }
+    const a = boxOf(w.from), b = boxOf(w.to); if (a === b) continue
+    const c = byBox.get([a.id, b.id, w.kind].join('|')); out.add(c ?? w)
+  }
+  return [...out]
+}
 const draw = r => r.map(({w, d, tip: [x, y], dir}) => `<g class="w ${w.kind}" data-w="${w.n}"><path d="${d}"/><path class="hit" d="${d}"/><polygon points="${x},${y} ${x - 13 * dir},${y - 6} ${x - 13 * dir},${y + 6}"/></g>`).join('')
-W.forEach((w, i) => w.n = i)
 const byBox = new Map()
 for (const w of W.slice(0, NC)) {
   const a = N.get(w.from).box ?? N.get(w.from), b = N.get(w.to).box ?? N.get(w.to)
@@ -266,7 +304,7 @@ const card = n => {
 <div class="l3" data-max="7">${esc(n.source?.join('\n').trim() || n.text)}</div></div>`
 }
 world.innerHTML = F.map(f => `<div class="box${flag(f)}" data-id="${f.id}" tabindex="0" role="button" aria-label="funzionalità ${esc(f.name)}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px"><b>${esc(f.name)}</b><div data-max="46"><strong>${esc(f.name)}</strong><span>${esc(f.text)}</span></div></div>`).join('')
-  + `<svg width="1" height="1"><g id="coarse">${draw(route(C, i => any.get(i)))}</g><g id="fine">${draw(route(W, i => N.get(i)))}</g></svg>` + D.nodes.map(card).join('')
+  + `<svg width="1" height="1"><g id="coarse">${draw(route(C, i => any.get(i)))}</g><g id="fine">${wiring()}</g></svg>` + D.nodes.map(card).join('')
 /* il testo riempie il riquadro: la dimensione più grande che ci sta */
 function fit(el) {
   let lo = 1.2, hi = +el.dataset.max
@@ -274,15 +312,43 @@ function fit(el) {
   if (!ok(hi)) { for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; ok(m) ? lo = m : hi = m } ok(lo) }
 }
 world.querySelectorAll('[data-max]').forEach(fit)
+/* porta sulla pagina una disposizione nuova: posti, righe, fili e, per ciò che manca, quanto */
+const beside = new Map(D.nodes.map(n => [n.id, new Set()]))
+for (const w of W.slice(0, NC)) { beside.get(w.from).add(w.to); beside.get(w.to).add(w.from) }
+function missing(b) {
+  if (!shown || b.col === 'datum') return ''
+  const off = a => a.filter(i => !on(i)).length, say = (n, one, many) => n ? [`+${plural(n, one, many)}`] : []
+  if (shown.fold.has(b.id)) return plural(b.parts.filter(on).length, 'componente', 'componenti') + ': apri'
+  if (b.parts) return say(off(b.parts), 'componente', 'componenti').join('')
+  return [...b.col === 'info' ? say(off(rowsOf(b.id).map(d => d.id)), 'dato', 'dati') : [], ...say(off([...beside.get(b.id)]), 'collegato', 'collegati')].join(', ')
+}
+function arrange(S, hold) {
+  /* `hold`: l'elemento scelto resta dov'è sullo schermo, mentre il resto gli si ridispone attorno */
+  if (!S && !shown) return
+  const b = any.get(hold), was = b && (b.parts ? onF(b) : on(b.id)) && b.y != null ? [b.x, b.y] : null
+  layout(S)
+  for (const e of world.querySelectorAll('[data-id]')) {
+    const n = any.get(e.dataset.id), yes = n.parts ? onF(n) : on(n.id) && !folded(n.id), more = yes && missing(n)
+    e.hidden = !yes; if (more) e.dataset.more = more; else delete e.dataset.more
+    if (!yes) continue
+    if (n.col === 'datum') e.style.top = n.y - any.get(n.concept).y - 2.5 + 'px'
+    else Object.assign(e.style, {left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px'})
+  }
+  $('fine').innerHTML = wiring()
+  ALL = S ? bounds(S) : whole(); fitK = frame(ALL, S ? .95 : 9)[0]
+  if (was) { tx += (was[0] - b.x) * k; ty += (was[1] - b.y) * k } else [k, tx, ty] = frame(ALL, S ? .95 : 9)
+}
 
 /* ---------- zoom */
 let k = 1, tx = 0, ty = 0, fitK = 1, sel = null
-const LAST = RIGHT, ALL = {x: 0, y: Math.min(TOP, 0), w: LAST, h: Math.max(H, ...D.nodes.map(n => n.y + n.h)) - Math.min(TOP, 0)}
+const whole = () => ({x: 0, y: Math.min(TOP, 0), w: RIGHT, h: Math.max(H, ...D.nodes.map(n => n.y + n.h)) - Math.min(TOP, 0)})
+let ALL = whole()
+const flyAll = () => fly(ALL, shown ? .95 : 9)
 function paint() {
   world.style.transform = `translate(${tx}px,${ty}px) scale(${k})`
   world.style.setProperty('--k', k)
   const L = k < Math.min(.8, fitK * 1.3) && !sel ? 0 : k < 1 ? 1 : k < 2.8 ? 2 : 3
-  world.className = `L${L}${sel ? ' sel' : ''}`
+  world.className = `L${L}${sel ? ' sel' : ''}${shown && sel === shown.of ? ' solo' : ''}`
 }
 function frame(b, max = 9) {
   const w = stage.clientWidth, h = stage.clientHeight, m = 28, z = Math.min((w - 2 * m) / b.w, (h - 2 * m) / b.h, max)
@@ -319,18 +385,25 @@ addEventListener('pointermove', e => {
   else { tx += dx; ty += dy; paint() }
 })
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { fingers.delete(e.pointerId); if (!fingers.size) stage.classList.remove('drag') })
+function pick(id) {
+  /* una funzionalità chiusa si apre sul posto; tutto il resto si sceglie */
+  if (!shown?.fold.has(id)) { select(id); return false }
+  const L = shown.of; (L.open ??= new Set()).add(id); apply(L, lastOn, false, id); fly(any.get(id), .95); return true
+}
 stage.addEventListener('click', e => {
   if (moved >= 5) return
   const c = e.target.closest('[data-id]'), w = e.target.closest('[data-w]')
-  c ? select(c.dataset.id) : w ? selectWire(w.dataset.w) : clear()
+  if (shown && e.detail > 1) return // al primo clic lo schema si è già ricomposto
+  if (c) pick(c.dataset.id); else if (w) selectWire(w.dataset.w)
+  else if (!shown) clear(); else if (sel !== shown.of) open(shown.key) // nella vista isolata un clic a vuoto non la chiude
 })
-stage.addEventListener('dblclick', e => { const c = e.target.closest('[data-id]'); if (c) fly(any.get(c.dataset.id)) })
-stage.addEventListener('keydown', e => { const c = e.target.closest('[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(c.dataset.id); if (e.key === 'Enter') fly(any.get(c.dataset.id), 1.2) } })
+stage.addEventListener('dblclick', e => { const c = e.target.closest('[data-id]'), i = shown ? current?.id : c?.dataset.id; if (i) fly(any.get(i)) })
+stage.addEventListener('keydown', e => { const c = e.target.closest('[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (pick(c.dataset.id)) return; if (e.key === 'Enter') fly(any.get(c.dataset.id), 1.2) } })
 addEventListener('keydown', e => {
   if (/INPUT|SELECT/.test(e.target.tagName)) return
-  if (e.key === 'Escape') clear(); else if (e.key === '+') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4); else if (e.key === '0') fly(ALL)
+  if (e.key === 'Escape') clear(); else if (e.key === '+') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4); else if (e.key === '0') flyAll()
 })
-$('in').onclick = () => zoom(1.5); $('out').onclick = () => zoom(1 / 1.5); $('fit').onclick = () => fly(ALL)
+$('in').onclick = () => zoom(1.5); $('out').onclick = () => zoom(1 / 1.5); $('fit').onclick = flyAll
 
 /* ---------- percorsi */
 const outs = (i, ...ks) => W.filter(w => w.from === i && ks.includes(w.kind)), ins = (i, ...ks) => W.filter(w => w.to === i && ks.includes(w.kind))
@@ -397,6 +470,14 @@ function up(L, d, seen = new Set()) {
   for (const w of ins(d, 'calc')) { L.add(w); up(L, w.from, seen) }
   for (const w of carry(d)) if (w.kind === 'write') { L.add(w, ...ins(w.from, 'read').filter(x => w.src.includes(x.data))); before(L, w.from, N.get(w.from).who.length ? N.get(w.from).who : undefined) }
 }
+function near(id) {
+  /* solo ciò che tocca l'elemento: un filo di distanza */
+  const L = lit(), b = any.get(id); L.n.add(id)
+  if (b.col === 'datum') { L.n.add(b.concept); L.add(...ins(id, 'calc'), ...outs(id, 'calc'), ...carry(id)); return L }
+  for (const i of b.parts ?? [id]) { L.n.add(i); L.add(...W.slice(0, NC).filter(w => w.from === i || w.to === i), ...sends(i)) }
+  if (b.col === 'info') rowsOf(id).forEach(d => { L.n.add(d.id); L.add(...ins(d.id, 'calc')) })
+  return L
+}
 function pathOf(id) {
   const L = lit(), b = any.get(id); L.n.add(id)
   if (b.col === 'datum') { up(L, id); down(L, id); return L }
@@ -447,13 +528,33 @@ function road(x, r) {
   }
   return L
 }
-function apply(L, on) {
-  sel = L
+/* che cosa si vede quando si sceglie: '' tutto, 'path' solo il percorso, 'near' solo i vicini */
+let mode = '', lastOn = null
+const MODES = {path: 'solo:', near: 'vicini:'}
+function setMode(m) { mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); count() }
+function count() {
+  const n = shown && D.nodes.filter(n => shown.n.has(n.id)).length
+  $('count').textContent = shown ? `${n} di ${plural(D.nodes.length, 'elemento', 'elementi')}${shown.fold.size ? ', raccolti per funzionalità' : ''}: il resto è nascosto` : mode ? 'Scegli un elemento, un compito o un esempio: resta solo quello che lo riguarda' : ''
+}
+function only(L, on) {
+  /* gli elementi di una scelta, completi: un dato porta il suo concetto, un filo i suoi capi */
+  const n = new Set(L.n), w = new Set(L.w)
+  for (const i of w) { n.add(W[i].from).add(W[i].to); if (W[i].data) n.add(W[i].data) }
+  for (const i of [...n]) if (DN.has(i)) n.add(DN.get(i).concept)
+  if (![...n].some(i => any.has(i))) return null
+  const some = F.map(f => [f, f.parts.filter(p => n.has(p)).length]).filter(([, c]) => c), crowd = some.length > 1 && some.reduce((t, [, c]) => t + c, 0) > CROWD
+  const fold = new Set(crowd ? some.filter(([f, c]) => c > 1 && f.id !== on && !f.parts.includes(on) && !L.open?.has(f.id)).map(([f]) => f.id) : [])
+  return {n, w, fold, of: L, key: gazeKey}
+}
+function apply(L, on, inside, hold = on) {
+  /* `inside`: si accende qualcosa dentro la vista isolata, che resta com'è */
+  if (!inside) arrange(mode ? only(L, on) : null, hold)
+  sel = L; lastOn = on; count()
   for (const e of world.querySelectorAll('[data-id]')) {
     const b = any.get(e.dataset.id), yes = b.parts ? b.parts.some(p => L.n.has(p)) || L.n.has(b.id) : L.n.has(b.id)
     e.classList.toggle('lit', yes); e.classList.toggle('on', b.id === on)
   }
-  for (const e of world.querySelectorAll('[data-w]')) { e.classList.toggle('lit', L.w.has(+e.dataset.w)); e.classList.toggle('bad', !!L.bad?.has(+e.dataset.w)) }
+  for (const e of world.querySelectorAll('[data-w]')) { const n = e.dataset.w; e.classList.toggle('lit', n[0] === 'c' ? C[n.slice(1)].of.some(i => L.w.has(i)) : L.w.has(+n)); e.classList.toggle('bad', !!L.bad?.has(+e.dataset.w)) }
   halt(L.halt)
   for (const i of L.bad ?? []) if (W[i].data) elOf(W[i].data).classList.add('bad')
   paint()
@@ -470,16 +571,18 @@ function halt(h) {
   if (h.message) e.querySelectorAll('.l2 p').forEach(p => p.classList.toggle('bad', p.textContent.includes(h.message)))
 }
 function bounds(L) {
-  const b = [...L.n].map(i => any.get(i)).filter(Boolean), x = Math.min(...b.map(n => n.x)), y = Math.min(...b.map(n => n.y), ...([...L.w].some(i => ['direct', 'notify'].includes(W[i].kind)) ? [TOP] : []))
-  return {x, y, w: Math.max(...b.map(n => n.x + n.w)) - x, h: Math.max(...b.map(n => n.y + n.h)) - y}
+  const b = [...L.n].map(i => N.has(i) ? boxOf(i) : any.get(i)).filter(Boolean), x = Math.min(...b.map(n => n.x)), y = Math.min(...b.map(n => n.y), ...([...L.w].some(i => ['direct', 'notify'].includes(W[i].kind)) ? [TOP] : []))
+  return {x, y, w: Math.max(...b.map(n => n.x + n.w), ...([...L.w].some(i => W[i].kind === 'calc') ? [RIGHT] : [])) - x, h: Math.max(...b.map(n => n.y + n.h)) - y}
 }
 
 /* ---------- indietro e avanti: la cronologia del browser, con l'inquadratura di ogni passo */
 let step = history.state?.i ?? 0, last = step, here = null, quiet = false
 const cams = [], tops = [], leave = () => { cams[step] = aim ?? [k, tx, ty]; tops[step] = $('panel').scrollTop } // vista e punto del pannello
+let gazeKey = '' // ciò che si guarda, senza il modo in cui lo si guarda
 function mark(key) {
   /* da chiamare prima di spostare la vista: qui si ricorda quella che si lascia */
-  tell(key)
+  tell(key); gazeKey = key
+  if (key && mode) key = MODES[mode] + key
   if (quiet || key === here) return
   leave(); last = ++step; cams.length = step; here = key
   history.pushState({i: step}, '', '#' + encodeURIComponent(key)); arrows()
@@ -521,17 +624,31 @@ function open(key) {
   if (key.startsWith('testo:') && text(key)) return
   if (any.has(key)) return select(key, true)
   if (E[key]) return E[key].to === key ? offmap(key) : open(E[key].to)
-  clear(); fly(ALL)
+  clear(); flyAll()
 }
+function reopen(h) {
+  /* un indirizzo: il modo di guardare, poi che cosa; l'inizio non cambia modo */
+  const m = Object.keys(MODES).find(m => h.startsWith(MODES[m]))
+  if (h) setMode(m ?? '')
+  open(m ? h.slice(MODES[m].length) : h)
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  if (b.dataset.mode === mode) return
+  const wide = mode === 'near' || b.dataset.mode === 'near' // cambia anche che cosa si accende
+  setMode(b.dataset.mode)
+  if (!sel) return
+  if (wide || shown && sel !== shown.of) return open(gazeKey)
+  mark(gazeKey); apply(sel, lastOn); fly(bounds(sel), .95)
+})
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
 addEventListener('popstate', e => {
   leave()
   if (e.state) step = e.state.i; else { last = ++step; cams.length = step; history.replaceState({i: step}, '') } // indirizzo scritto a mano
-  last = Math.max(last, step); here = hash(); quiet = true; open(here); quiet = false
+  last = Math.max(last, step); here = hash(); quiet = true; reopen(here); quiet = false
   if (cams[step]) { glide(cams[step]); $('panel').scrollTop = tops[step] }
   arrows()
 })
-$('home').onclick = () => { clear(); fly(ALL) }; $('back').onclick = () => history.back(); $('ahead').onclick = () => history.forward()
+$('home').onclick = () => { clear(); flyAll() }; $('back').onclick = () => history.back(); $('ahead').onclick = () => history.forward()
 
 /* ---------- pannello */
 /* file e riga: mostra il brano; se la mappa è accesa (concept atlas --open) apre anche il file, col programma predefinito */
@@ -671,8 +788,8 @@ function review() {
 $('gaps').lastElementChild.textContent = `Da rivedere (${D.gaps.length})`; $('gaps').classList.toggle('some', D.gaps.length > 0); $('gaps').classList.toggle('err', D.gaps.some(isErr)); $('gaps').onclick = review
 function select(id, move) {
   mark(id)
-  const b = any.get(id), L = pathOf(id); current = {id, b}
-  apply(L, id); if (move) fly(bounds(L), .95)
+  const b = any.get(id), L = mode === 'near' ? near(id) : pathOf(id); current = {id, b}
+  apply(L, id); if (move || shown) fly(bounds(L), .95)
   const mine = b.parts ? [] : W, inn = mine.filter(w => w.to === id), out = mine.filter(w => w.from === id)
   let routes = []
   if (b.col === 'part') for (const s of new Set([...ins(id, 'cmd').map(w => w.from), ...outs(id, 'show').map(w => w.to)])) routes.push(...waysTo(s, b.who).map(p => [p[0].from, ...p.map(x => x.to)]))
@@ -699,13 +816,14 @@ function select(id, move) {
 function selectWire(n) {
   mark('filo:' + n); $('view').value = ''
   const nm = w => w.kind === 'calc' ? [DN.get(w.from).name, DN.get(w.to).name] : w.data ? w.kind === 'write' ? [N.get(w.from).name, `${DN.get(w.data).name} (${N.get(w.to).name})`] : [`${DN.get(w.data).name} (${N.get(w.from).name})`, N.get(w.to).name] : [N.get(w.from).name, N.get(w.to).name]
-  const ws = n[0] === 'c' ? C[+n.slice(1)].of.map(i => W[i]) : [W[+n]], L = lit(); L.add(...ws); current = null; apply(L)
+  const ws = n[0] === 'c' ? C[+n.slice(1)].of.filter((i, _, a) => !shown || shown.w.has(i) || !a.some(j => shown.w.has(j))).map(i => W[i]) : [W[+n]], L = lit(); L.add(...ws); current = null
+  const inside = shown && ws.every(w => shown.w.has(w.n)); apply(L, null, inside); if (shown && !inside) fly(bounds(L), .95)
   $('panel').innerHTML = `<div class="kind">filo</div>` + ws.map(w => `<h2>${nm(w).map(esc).join(' → ')}</h2><p>${esc(w.how.join(', ') || {start: 'apre', nav: 'porta a', cmd: 'avvia', cause: 'fa scattare', read: 'è letta da', show: 'mostra il risultato in', direct: 'è mostrata in', calc: 'serve a calcolare'}[w.kind])}</p><ul>${w.why.map(y => `<li>${esc(y.text)}<br>${at(y)}</li>`).join('')}</ul>`).join('')
     + `<div class="acts">${[...new Set(ws.flatMap(w => [w.from, w.data, w.to].filter(Boolean)))].map(i => `<button data-go="${esc(i)}">${esc(nameOf(i))}</button>`).join('')}</div>`
 }
 function clearLights() {
   halt(); world.querySelectorAll('.w.bad').forEach(e => e.classList.remove('bad'))
-  sel = current = null; world.querySelectorAll('.lit,.on').forEach(e => e.classList.remove('lit', 'on')); $('view').value = ''
+  arrange(null); sel = current = null; count(); world.querySelectorAll('.lit,.on').forEach(e => e.classList.remove('lit', 'on')); $('view').value = ''
   paint()
 }
 function clear() {
@@ -714,7 +832,7 @@ function clear() {
   $('panel').innerHTML = `<div class="kind">programma</div><h2>${esc(D.name)} ${esc(D.version)}</h2><p>${esc(D.brief)}</p>
 ${fold('Perché esiste', D.intent.split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join(''))}${fold('Che cosa non fa', ul(D.outOfScope))}${fold('Contesti d’uso previsti', ul(D.profiles.map(x => x.replace(/^\S+:\s*/, ''))))}
 ${D.declared ? '' : '<p class="warn">Il programma non dichiara funzionalità: al loro posto ci sono i moduli.</p>'}
-<h3>Come si usa</h3><p>Rotella per avvicinarti: prima le funzionalità, poi i componenti, poi le clausole, infine il testo. Trascina per spostarti. Un clic accende il percorso, anche di un singolo dato; il doppio clic ci porta dentro.</p>
+<h3>Come si usa</h3><p>Rotella per avvicinarti: prima le funzionalità, poi i componenti, poi le clausole, infine il testo. Trascina per spostarti. Un clic accende il percorso, anche di un singolo dato; il doppio clic ci porta dentro.</p><p>Se lo schema è troppo grande, in alto scegli <b>Percorso</b> o <b>Vicini</b>: resta solo ciò che riguarda la scelta, ricomposto da vicino.</p>
 ${[['Dati che nessuno legge', unread], ['Dati che nessuno scrive', unwritten]].map(([t, a]) => sect(t, a.map(d => `<li>${go(d.id)}<small>${esc(any.get(d.concept).name)}</small></li>`))).join('')}
 ${EX.length ? '<h3>Esempi</h3><p>Scegline uno: si accende la strada che fa e, se è rifiutato, dove si ferma.</p>' + col('part').filter(p => EX.some(x => x.part === p.id)).map(p => { const mine = EX.filter(x => x.part === p.id); return `<details><summary>${esc(p.name)} (${mine.length})</summary><ul>${mine.map(exli).join('')}</ul></details>` }).join('') : ''}
 <h3>I fili</h3><ul class="key"><li><i style="--c:var(--cmd)"></i>comando: avvia o fa scattare</li><li><i style="--c:var(--read)"></i>informazione letta o mostrata</li><li><i style="--c:var(--write)"></i>informazione creata, cambiata, eliminata</li><li><i style="--c:var(--out)"></i>esce dal sistema, verso altri sistemi o una persona</li><li><i style="--c:var(--nav);border-top-style:dashed"></i>da una schermata all'altra</li><li><i style="--c:var(--read);border-top-style:dashed"></i>dato da cui se ne calcola un altro (ƒ)</li></ul>`
@@ -735,7 +853,7 @@ $('panel').addEventListener('click', e => {
   /* dopo il clic qui sopra, che può avere cambiato pannello: la segnalazione scelta vale più dell'elemento */
   const li = e.target.closest('li.issue'); if (!li || !D.live || e.target.matches('.pick')) return
   $('panel').querySelectorAll('.picked').forEach(x => x.classList.remove('picked')); li.classList.add('picked')
-  tell(here ?? '', D.gaps[li.dataset.gap])
+  tell(gazeKey, D.gaps[li.dataset.gap])
 })
 $('panel').addEventListener('change', e => {
   const t = e.target, a = t.matches('.pick') ? [t.closest('li').dataset.gap] : t.matches('.all') ? t.dataset.of.split(',') : []
@@ -747,7 +865,7 @@ new MutationObserver(picks).observe($('panel'), {childList: true}) // il pannell
 $('view').innerHTML = `<option value="">Vista: tutto</option><optgroup label="Attori">${col('actor').map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</optgroup><optgroup label="Compiti">${D.tasks.map((t, i) => `<option value="task${i}">${esc(t.name)} (${esc(t.actor)})</option>`).join('')}</optgroup>`
 $('view').onchange = e => {
   const v = e.target.value
-  if (!v) { clear(); return fly(ALL) }
+  if (!v) { clear(); return flyAll() }
   if (v.startsWith('task')) task(+v.slice(4)); else { select(v, true); $('view').value = v }
 }
 function task(i) {
@@ -761,8 +879,8 @@ const FOUND = [...[...any.values()].map(b => [b.name, `${b.kind}${b.concept ? ' 
   ...Object.entries(E).filter(([i, e]) => e.to === i && !any.has(i)).map(([i, e]) => [e.name, e.kind, i]), ...EX.map(x => [x.name, `esempio di ${N.get(x.part).name}`, EN(x, 0)])].map(([n, k, key]) => ({n: n.toLowerCase(), label: `${n} (${k})`, key}))
 $('all').innerHTML = FOUND.map(f => `<option value="${esc(f.label)}">`).join('')
 $('find').onchange = e => { const v = e.target.value.trim().toLowerCase(), f = v && (FOUND.find(f => f.label.toLowerCase() === v) ?? FOUND.find(f => f.n.includes(v))); if (f) { open(f.key); e.target.value = '' } }
-function size() { const whole = Math.abs(k - fitK) < 1e-6; fitK = frame(ALL)[0]; if (whole || k === 1) [k, tx, ty] = frame(ALL); paint() }
-quiet = true; clear(); size(); here = hash(); if (here) open(here); quiet = false
+function size() { const full = Math.abs(k - fitK) < 1e-6; const f = frame(ALL, shown ? .95 : 9); fitK = f[0]; if (full || k === 1) [k, tx, ty] = f; paint() }
+quiet = true; setMode(''); clear(); size(); here = hash(); if (here) reopen(here); quiet = false
 history.replaceState({i: step}, ''); arrows(); new ResizeObserver(size).observe(stage)
 </script>
 </body>
