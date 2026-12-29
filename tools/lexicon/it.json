@@ -284,7 +284,8 @@
    "andAlso": ["e inoltre:"],
    "executes": ["esegue"],
    "rejected": ["rifiutata", "rifiutato"],
-   "returned": ["restituisce"]
+   "returned": ["restituisce"],
+   "nothingSent": ["non si invia nulla", "non si invia niente"]
   },
   "Grammar": {
    "indefiniteArticle": ["un", "uno", "una", "un'"],
@@ -298,6 +299,12 @@
    "new": ["nuovo", "nuova"],
    "as": ["come"],
    "yes": ["sì"],
+   "has": ["ha", "hanno", "avere"],
+   "in": ["in", "per", "su", "nel", "nello", "nella", "nell'", "nei", "negli", "nelle", "sul", "sullo", "sulla", "sull'", "sui", "sugli", "sulle"],
+   "same": ["stesso", "stessa", "stessi", "stesse"],
+   "given": ["indicato", "indicata", "indicati", "indicate"],
+   "join": ["e", "ed", "o", "al", "alla"],
+   "aside": ["non", "ancora", "già"],
    "period": ["il periodo dal <A> al <B>"],
    "overlaps": ["si sovrappone a", "si sovrappongono"],
    "contains": ["contiene"],
@@ -307,7 +314,8 @@
    "pluralEnding": ["o>i", "io>i", "a>e", "a>i", "e>i", "ca>che", "ga>ghe", "co>chi", "go>ghi", "cia>ce", "gia>ge"]
   },
   "Input": {
-   "alias": ["detto", "detta", "detti", "dette"]
+   "alias": ["detto", "detta", "detti", "dette"],
+   "data": ["i dati"]
   },
   "Precondition": {
    "otherwise": ["altrimenti"]
@@ -348,7 +356,12 @@
    "expectation": ["si attende che"]
   },
   "Screen": {
-   "navigate": ["andare a", "andare alla", "tornare a", "tornare alla"]
+   "navigate": ["andare a", "andare alla", "tornare a", "tornare alla"],
+   "result": ["risultato di", "risultato dell'interrogazione", "risultato dell'azione"],
+   "scope": ["per ciascun", "per ciascuno", "per ciascuna", "per ciascun'", "del risultato"]
+  },
+  "State": {
+   "attribute": ["Stato"]
   },
   "ValueType": {
    "text": ["testo"],

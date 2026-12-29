@@ -71,12 +71,11 @@ A librarian reads it and says *"yes, that's how it works"*. An AI reads it and h
 guess: every capitalized term is defined, every rejection has its message, every example becomes
 a test.
 
-> This is an English rendering of an excerpt from [examples/library](examples/library/loans.concept.md),
-> which is written in Italian. A program can be written in any language that has a
+> This is an excerpt from [examples/library-en](examples/library-en/loans.concept.md). A program can be written in any language that has a
 > [lexicon](tools/lexicon): one file with its keywords, sentence forms and word endings, tied to the
-> language-neutral [ontology](docs/07-ontology.md). Today there are Italian and English: the same small
-> program is in [examples/hello](examples/hello/concept.md) and
-> [examples/hello-en](examples/hello-en/concept.md). Messages and Atlas are still in Italian.
+> language-neutral [ontology](docs/07-ontology.md). Today there are Italian and English: the same
+> Library is in [examples/library](examples/library/concept.md) in Italian, and the tools read the same
+> structure from both. Messages and the texts of Atlas are still in Italian.
 
 ## Atlas: see the program
 
@@ -167,7 +166,7 @@ Concept Code is **being defined** (language 0.1). Today there are:
   [Atlas](#atlas-see-the-program) and an MCP server (standard Python only);
 - a plugin for Claude Code with skills to create, maintain, realize, evolve and extract a Concept Code
   project;
-- a complete example, the [Library](examples/library/concept.md), with two opposite profiles.
+- a complete example, the [Library](examples/library-en/concept.md), with two opposite profiles.
 
 Next steps: the frozen interpretation (`concept.lock`), the example runner and the first complete
 experiment, that is, the same program on two different stacks passing the same examples.

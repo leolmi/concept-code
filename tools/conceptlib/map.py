@@ -8,7 +8,7 @@ import re
 from . import check, index
 from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text
-from .model import F, READING, classify_rule, parse_attribute, rejection
+from .model import BL, F, READING, alt, classify_rule, effect_parts, loose, parse_attribute, rejection, use_lexicon, without_names, words
 from .why import UNREACHABLE, WHY
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
@@ -38,19 +38,15 @@ def _works(ex):
     return not ex.get('rejected')
 
 
-def _loose(term):
-    """Le parole di un termine, qualunque sia la vocale finale: `aperta`, `aperte`; `Figlio`, `Figli`."""
-    return re.compile(r'\b' + r'\s+'.join(re.escape(re.sub(r'[aeio]$', '', w)) + '[aeio]?' for w in term.split()) + r'\b')
-
-
-def _screens(prog, queries):
+def _screens(prog, queries, lex):
     out = {}
+    said_of = BL + alt(words('Screen', 'result') + [lex['names']['Query']])
     for e in prog:
         if e['class'] != 'Screen':
             continue
         # Solo `il risultato dell'interrogazione X`: X da solo può essere una condizione con lo stesso nome.
         said = ' '.join(it['text'] for it in _items(e, 'shows'))
-        shown = {q for q in queries if re.search(r"\b(interrogazione|risultato di)\s+%s\b" % re.escape(q), said)}
+        shown = {q for q in queries if re.search(r"%s\s+%s\b" % (said_of, re.escape(q)), said)}
         out[e['name']] = {
             'id': e['id'], 'initial': bool(e.get('initial')),
             'who': [w['actor'] for w in e.get('who', []) if w.get('actor')],
@@ -90,15 +86,17 @@ def _ways(screens, actor, name, query=False):
 
 
 def build(m, root, lex):
+    use_lexicon(lex)
     root = os.path.abspath(root)
     ix = index.build(m, root, lex)
     prog = [e for e in m['elements'] if e['area'] == 'program']
+    unnamed = without_names(m['elements'])
     by_id = {e['id']: e for e in m['elements']}
     of = lambda cls: [e for e in prog if e['class'] == cls]  # noqa: E731
     actions = {e['name']: e for e in of('Action')}
     queries = {e['name']: e for e in of('Query')}
     actors = [e['name'] for e in of('Actor')]
-    screens = _screens(prog, set(queries))
+    screens = _screens(prog, set(queries), lex)
     gaps = []
 
     def gap(kind, text, why, file, line, element=None):
@@ -156,21 +154,20 @@ def build(m, root, lex):
             if x.get('kind') == 'NamedCondition':
                 # `senza passaggio in una Corsa`: il nome della condizione è `senza passaggio`.
                 term = re.split(r'\s+\w+\s+%s' % F['indef'], x['term'])[0]
-                words = (x['subject'], term)
                 conditions.append({'term': term, 'text': x['text'], 'file': e['file'], 'line': x['line'],
-                                   'element': e['id'], 'words': [_loose(w) for w in words]})
+                                   'element': e['id'], 'words': [loose(w) for w in (x['subject'], term)]})
     for t in m['terms']:
         for d in t['definedBy']:
             src = next((it for it in _items(by_id.get(d['owner'], {}), 'rules') if it['line'] == d['line']), None)
             if d.get('derived') and src:
                 conditions.append({'term': t['text'], 'text': src['text'], 'file': d['file'], 'line': d['line'],
-                                   'element': d['owner'], 'words': [_loose(t['text'])]})
+                                   'element': d['owner'], 'words': [loose(t['text'])]})
 
     def meanings(texts):
         """Le definizioni che servono a capire quei testi, comprese quelle citate dalle definizioni."""
         out, todo = [], list(texts)
         while todo:
-            text = todo.pop(0)
+            text = unnamed(todo.pop(0))
             for c in conditions:
                 if c not in out and all(w.search(text) for w in c['words']):
                     out.append(c)
@@ -213,16 +210,17 @@ def build(m, root, lex):
             'who': [w['actor'] for w in e.get('who', []) if w.get('actor')]}
 
     # Il grafo: che cosa entra in ogni azione e interrogazione (le informazioni che servono) e che cosa ne esce.
-    nouns = [(_loose(e['name']), [e['id']]) for e in of('Concept')]
+    nouns = [(loose(e['name']), [e['id']]) for e in of('Concept')]
     for e in of('Value'):
         # Un valore non si conserva da sé: chi usa una Corsa usa l'Allenamento di cui è fatta.
         made = [u['element'] for u in ix['elements'][e['id']]['uses']
                 if 'attributes' in u['in'] and u['element'].startswith('Concept:')]
-        nouns.append((_loose(e['name']), made))
-    outside = [(_loose(e['name']), [e['id']]) for e in of('ExternalSystem')]
+        nouns.append((loose(e['name']), made))
+    outside = [(loose(e['name']), [e['id']]) for e in of('ExternalSystem')]
 
     def mentions(text, among=nouns):
-        text = re.sub(r'"[^"]*"', '""', text)
+        # I sistemi esterni si cercano proprio per nome.
+        text = re.sub(r'"[^"]*"', '""', unnamed(text) if among is nouns else text)
         hits = [(h.start(), i) for rx, ids in among for h in [rx.search(text)] if h for i in ids]
         return list(dict.fromkeys(i for _, i in sorted(hits)))
 
@@ -272,8 +270,8 @@ def build(m, root, lex):
             out += [{'id': i, 'how': 'usa', 'auto': auto, 'line': x['line'], 'element': e['id']}
                     for i in mentions(x['text'], outside)]
             if x.get('kind') == 'Send':
-                # `si invia al Socio del Prestito`: il destinatario è il primo concetto, se è un attore.
-                to = mentions(x['text'])[:1]
+                # `si invia al Socio del Prestito`: il destinatario è il primo concetto dopo il verbo, se è un attore.
+                to = (mentions(effect_parts(x['text'])[1]) or mentions(x['text']))[:1]
                 out += [{'id': 'Actor:' + a, 'how': 'avvisa', 'auto': auto, 'line': x['line'], 'element': e['id']}
                         for a, same in identity.items() if same & set(to)]
         return out
@@ -401,12 +399,12 @@ def build(m, root, lex):
         for r in a['inherited']:
             leans.setdefault(r['element'], {}).setdefault((r['line'], '«%s»' % r['message']), []).append(a['id'])
 
-    words = {v['class']: k for k, v in lex.get('declarations', {}).items()}
+    kinds = {v['class']: k for k, v in lex.get('declarations', {}).items()}
     texts = {f: read_text(os.path.join(root, f)).split('\n') for f in sorted({e['file'] for e in ix['elements'].values()})}
     elements = {}
     for i, e in ix['elements'].items():
         elements[i] = {
-            'kind': words.get(e['class'], e['class']), 'class': e['class'], 'name': e['name'], 'file': e['file'],
+            'kind': kinds.get(e['class'], e['class']), 'class': e['class'], 'name': e['name'], 'file': e['file'],
             'line': e['line'], 'module': e['module'], 'summary': ' '.join((by_id[i].get('description') or '').split()),
             'source': texts[e['file']][e['line'] - 1:e['endLine']],
             'uses': [u['element'] for u in e['uses'] if u['in'] != ['example']],

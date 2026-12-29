@@ -118,8 +118,6 @@ def main(argv):
         out = out or os.path.join(args[0], 'concept-atlas.html')
         data = mappage.build(m, args[0], lexicon.load(m['language']))
         write_text(out, mappage.as_html(data))
-        if m['lexicon'] != 'it':
-            print('Attenzione: Atlas riconosce i dati solo nelle frasi italiane: qui fili e dati possono mancare.')
         print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere'
               % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps'])))
         return 0

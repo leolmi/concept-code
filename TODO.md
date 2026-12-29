@@ -15,8 +15,9 @@
 - [ ] Le navigazioni scritte per esteso (`andare a Scheda socio del Socio di ciascun Prestito`) non danno un
       cammino in `conceptlib/map.py`, che può segnalare irraggiungibile un'azione che non lo è; lo schema le riconosce già.
 - [x] Un file per lingua (`tools/lexicon/`), ontologia senza parole di nessuna lingua, lessico inglese, `examples/hello-en/`.
-- [ ] Forme delle frasi di `conceptlib/dataflow.py` nel lessico: oggi sono solo italiane.
-- [ ] Biblioteca in inglese, con la stessa struttura dell'italiana; poi Atlas e segnalazioni in inglese.
+- [x] Forme delle frasi di `conceptlib/dataflow.py`, `map.py` e `mappage.py` nel lessico: Atlas riconosce i dati anche in inglese.
+- [x] Biblioteca in inglese (`examples/library-en/`), con la stessa struttura dell'italiana: stesso modello, stessi dati e fili in Atlas.
+- [ ] Atlas e segnalazioni in inglese; poi l'immagine vera nel README.
 - [ ] Altre lingue: spagnolo; poi il riconoscimento dei termini senza contare su maiuscole e spazi
       (`conceptlib/model.py`), che serve a tedesco, cinese semplificato e giapponese. Testi riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.

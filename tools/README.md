@@ -52,7 +52,8 @@ Il controllo confronta identificatori (`timeZone`, `amount`) e prende dal lessic
 che cerca nel testo (pronomi, parole vaghe, intervalli): nessuna parola di una lingua è
 scritta nel codice. Lo stesso vale per il parser: articoli, cardinalità, qualificatori, forme
 di regole ed effetti, parole degli esempi e desinenze vengono dal file della lingua (`words`), con gli
-identificatori delle tabelle Valore dell'ontologia. Fa eccezione `dataflow.py` (vedi Atlas). Restano in italiano solo i messaggi.
+identificatori delle tabelle Valore dell'ontologia. Lo stesso vale per Atlas (`dataflow.py`, `map.py`, `mappage.py`). Restano in italiano
+solo i messaggi e le scritte di Atlas.
 `tests/fixtures/defects` ha un difetto per ogni codice.
 
 ## Indice
@@ -104,8 +105,9 @@ Il sistema apre il file, non la riga: il numero resta nel pannello. Il server ri
 indirizzo che cambia a ogni avvio, e apre solo i file del programma. Va lanciato sul computer dove sta il
 browser: in un container o via SSH si usa la pagina normale.
 
-Limiti: i dati si riconoscono dalle forme delle frasi, scritte in `dataflow.py` per l'italiano e non prese dal
-lessico; una citazione non riconosciuta resta un filo verso il concetto intero. I passaggi sottintesi non hanno
+Limiti: i dati si riconoscono dalle forme delle frasi, con le parole del lessico (`words`: soprattutto `Grammar`,
+`Screen`, `Input`); una citazione non riconosciuta resta un filo verso il concetto intero. Un nome preceduto dal suo tipo (`the message Due
+date notice`) è un nome, non una citazione di `Due date`; senza il tipo non si distingue. I passaggi sottintesi non hanno
 un filo (`il Titolo del Libro` detto di un Prestito passa dalla Copia). I procedimenti non sono sullo
 schema; i dati che leggono contano per chi li usa. Su uno schermo stretto si legge meglio `concept index --md`.
 

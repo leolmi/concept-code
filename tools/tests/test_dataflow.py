@@ -11,6 +11,7 @@ from conceptlib import map as conceptmap  # noqa: E402
 from conceptlib.lexicon import read_text  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
+ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 
 
 class Flow:
@@ -175,6 +176,38 @@ class DataflowTest(unittest.TestCase):
         self.assertEqual(self.carpool.by('Screen:Gruppo', 'mostra'), {'Famiglia#Nome', 'Genitore#Nome', 'Figlio#Nome'})
         # Il risultato di un'interrogazione è dell'interrogazione, non della schermata.
         self.assertFalse([u for u in f.uses if u['part'] == 'Screen:Prestiti scaduti'])
+
+
+class EnglishFlowTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.f = Flow(ENGLISH)
+
+    def test_derived_data(self):
+        self.assertEqual(self.f.deps['Loan#Due date'], {'Loan#Start date'})
+        self.assertEqual(self.f.deps['Loan#overdue'], {'Loan#Due date', 'Loan#active'})
+
+    def test_citations(self):
+        c = self.f.cited
+        self.assertEqual(c('the Title and the Note of the Tool of the Loan'), ['Tool#Title', 'Tool#Note', 'Loan#Tool'])
+        self.assertEqual(c('the overdue Loans of the Neighbor'), ['Loan#overdue', 'Loan#Neighbor'])
+        self.assertEqual(c('the Loan is not overdue'), ['Loan#overdue'])
+        self.assertEqual(c('a Tool that is available'), ['Tool#Status'])
+        self.assertEqual(c('the given Note', 'Tool'), [])  # lo dà l'attore
+
+    def test_writes(self):
+        f = self.f
+        self.assertEqual(f.by('a:Borrow', 'crea'), {'Loan#Neighbor', 'Loan#Tool', 'Loan#Start date'})
+        # `with the given data`: quelli chiesti.
+        self.assertEqual(f.by('a:Join', 'crea'), {'Neighbor#Name', 'Neighbor#Email'})
+        self.assertEqual(f.by('a:Give back', 'cambia'), {'Loan#Return date', 'Tool#Status'})
+
+    def test_reads(self):
+        f = self.f
+        self.assertEqual(f.by('a:Borrow', 'controlla'), {'Tool#Status', 'Loan#Neighbor', 'Loan#active'})
+        self.assertEqual(f.by('r:Daily reminder', 'sceglie'), {'Loan#overdue'})
+        self.assertEqual(f.by('r:Daily reminder', 'manda'), {'Tool#Title', 'Loan#Start date'})
+        self.assertEqual(f.by('Screen:Return desk', 'mostra'), {'Loan#Due date'})
 
 
 if __name__ == '__main__':

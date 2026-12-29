@@ -284,7 +284,8 @@
    "andAlso": ["and also:"],
    "executes": ["performs"],
    "rejected": ["rejected"],
-   "returned": ["returns"]
+   "returned": ["returns"],
+   "nothingSent": ["nothing is sent", "no message is sent"]
   },
   "Grammar": {
    "indefiniteArticle": ["a", "an"],
@@ -298,6 +299,12 @@
    "new": ["new"],
    "as": ["as"],
    "yes": ["yes"],
+   "has": ["has", "have", "having"],
+   "in": ["in", "for", "on"],
+   "same": ["same"],
+   "given": ["given"],
+   "join": ["and", "or", "to"],
+   "aside": ["not", "still", "already", "that", "which", "who"],
    "period": ["the period from <A> to <B>"],
    "overlaps": ["overlaps", "overlap"],
    "contains": ["contains"],
@@ -307,7 +314,8 @@
    "pluralEnding": [">s", ">es", "y>ies"]
   },
   "Input": {
-   "alias": ["called"]
+   "alias": ["called"],
+   "data": ["the data", "the given data"]
   },
   "Precondition": {
    "otherwise": ["otherwise"]
@@ -348,7 +356,12 @@
    "expectation": ["the expectation is that"]
   },
   "Screen": {
-   "navigate": ["go to", "go to the", "go back to", "go back to the"]
+   "navigate": ["go to", "go to the", "go back to", "go back to the"],
+   "result": ["result of", "result of the query", "result of the action"],
+   "scope": ["for each", "of the result"]
+  },
+  "State": {
+   "attribute": ["Status", "State"]
   },
   "ValueType": {
    "text": ["text"],

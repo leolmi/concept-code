@@ -11,7 +11,7 @@ import re
 
 from . import dataflow, map as conceptmap
 from .lexicon import read_text
-from .model import rejected_message
+from .model import BL, alt, loose, rejected_message, words
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
@@ -39,6 +39,7 @@ def _examples(m, d, nodes):
     """
     out = []
     actors = [a['name'] for a in d['actors']]
+    executes, silent = r'\s%s\s' % alt(words('Example', 'executes')), alt(words('Example', 'nothingSent'))
     for e in m['elements']:
         for ex in e.get('examples', []) if e['area'] == 'program' else []:
             part = next((p + ex['executes'] for p in ('a:', 'q:') if ex.get('executes') and p + ex['executes'] in nodes),
@@ -47,7 +48,7 @@ def _examples(m, d, nodes):
                 continue
             when, given = ex.get('when', ''), [g['text'] for g in ex.get('given', [])]
             if ex.get('givenFrom'):
-                given.insert(0, 'come in %s' % ex['givenFrom'])
+                given.insert(0, '%s %s' % (words('Example', 'sameAs')[0], ex['givenFrom']))
             runs = [{'label': '', 'given': given, 'when': when, 'then': [t['text'] for t in ex.get('then', [])]}]
             if ex.get('tableKind') == 'cases':
                 head, runs = ex['table']['header'], []
@@ -64,8 +65,8 @@ def _examples(m, d, nodes):
                 r['rejected'] = said
                 # -1: rifiutata, ma il programma non dice con quale controllo (un ingresso non valido senza messaggio).
                 r['stop'] = None if said is None else next((k for k, s in enumerate(stops) if s['message'] == said), -1)
-                r['silent'] = bool(r['then']) and all(re.match(r'non si invia (?:nulla|niente)\b', t) for t in r['then'])
-            who = when.split(' esegue ')[0] if ' esegue ' in when else ''
+                r['silent'] = bool(r['then']) and all(re.match(silent, t) for t in r['then'])
+            who = re.split(executes, when, maxsplit=1)[0] if re.search(executes, when) else ''
             out.append({'name': ex['name'], 'part': part, 'file': e['file'], 'line': ex['line'], 'runs': runs,
                         'actor': next(('Actor:' + a for a in actors if re.search(r'\b%s\b' % re.escape(a), who)), None)})
     return out
@@ -141,6 +142,7 @@ def build(m, root, lex):
         node('other:', 'entry', 'altri sistemi', 'Altri sistemi', text=s['for'])
 
     names = sorted(d['screens'], key=len, reverse=True)
+    scope, result = BL + alt(words('Screen', 'scope')), BL + alt(words('Screen', 'result')) + r'\s+(.+)'
     for n, s in d['screens'].items():
         e = by_id[s['id']]
         if s['initial']:
@@ -154,14 +156,14 @@ def build(m, root, lex):
                 wire(s['id'], d['screens'][to]['id'], 'nav', a['text'], s['id'], a['line'])
             if not goal:
                 # Fanno partire qualcosa solo i nomi prima di `per ciascun…`, `del risultato di…`.
-                said = re.split(r'\bper ciascun|\bdel risultato\b', a['text'])[0]
+                said = re.split(scope, a['text'])[0]
                 for t in a.get('targets', []):
                     for p in ('a:', 'q:'):
                         if p + t in nodes and t in said:
                             wire(s['id'], p + t, 'cmd', a['text'], s['id'], a['line'])
-        loose = [(conceptmap._loose(els[i]['name']), i) for i in d['concepts']]
+        named = [(loose(els[i]['name']), i) for i in d['concepts']]
         for it in conceptmap._items(e, 'shows'):
-            res = re.search(r"\brisultato (?:di|dell'interrogazione|dell'azione)\s+(.+)", it['text'])
+            res = re.search(result, it['text'])
             if res:
                 for p in ('a:', 'q:'):
                     hit = max((x for x in nodes if x.startswith(p) and res.group(1).startswith(x[2:])), key=len, default=None)
@@ -170,7 +172,7 @@ def build(m, root, lex):
                         break
                 continue
             text = re.sub(r'"[^"]*"', '""', it['text'])
-            for rx, i in loose:
+            for rx, i in named:
                 if rx.search(text):
                     wire(i, s['id'], 'direct', it['text'], s['id'], it['line'])
 

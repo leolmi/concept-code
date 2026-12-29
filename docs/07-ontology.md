@@ -307,6 +307,10 @@ pdf`).
 Un valore di scelta del ciclo di vita, scritto in minuscolo. Le transizioni non si
 dichiarano: sono gli effetti `diventa` delle azioni.
 
+| Valore | Note |
+|---|---|
+| `attribute` | l'attributo che tiene lo stato, quando nessun attributo elenca gli stati |
+
 ### History — storico
 
 | Proprietà | Nel testo | Card. | Tipo | Note |
@@ -372,6 +376,7 @@ nessuna azione.
 | Valore | Note |
 |---|---|
 | `alias` | seguito dal nome dell'ingresso |
+| `data` | tutti gli attributi non assegnati; anche in un effetto `Create`: `con i dati indicati` |
 
 ### Precondition — precondizione
 
@@ -481,6 +486,8 @@ cambia, una condizione diventa vera}`.
 | Valore | Note |
 |---|---|
 | `navigate` | `Navigation`, seguito dalla schermata |
+| `result` | in `shows`, seguito dall'azione o dall'interrogazione |
+| `scope` | in `allows`, apre la parte che dice su che cosa: ciò che segue non è un comando |
 
 `Navigation`: `andare a <Schermata>`. Vincoli: ogni attore ha una schermata iniziale e ogni
 schermata è raggiungibile (WRN08), contando anche la convenzione Comandi sempre disponibili.
@@ -579,6 +586,7 @@ Il sistema concreto che offre le capacità lo dice il profilo (`Collegamenti:`).
 | `executes` | in `Quando:` |
 | `rejected` | in `Allora:`, seguito da `with` e dal messaggio |
 | `returned` | in `Allora:`, seguito da ciò che l'azione restituisce (ERR19 se non restituisce niente) |
+| `nothingSent` | in `Allora:`: nessun messaggio parte |
 
 Le etichette tra virgolette (`un Socio "Mario Rossi"`) si confrontano con
 `Concept.identifiedBy`.
@@ -740,6 +748,12 @@ da qui: nessuna è scritta nel codice degli strumenti.
 | `new` | |
 | `as` | `Per ognuno: come <Interrogazione>` |
 | `yes` | valore sì/no |
+| `has` | possesso: `un Socio ha un Prestito` |
+| `in` | lega due concetti: `una Fermata in un Viaggio`; con l'articolo, se la lingua li fonde |
+| `same` | `la stessa Corsa` |
+| `given` | il valore dato dall'attore, non quello conservato: `il Luogo indicato`, `the given Place` |
+| `join` | fra dati dello stesso proprietario: `il Nome e il Cognome del Socio`, `dall'Inizio alla Fine` |
+| `aside` | parole che possono stare fra un concetto e la sua condizione: `il Prestito non è ancora scaduto` |
 | `period` | periodo fra due momenti o date, fine esclusa (03 §2.4) |
 | `overlaps` | confronto fra periodi |
 | `contains` | confronto fra periodi |

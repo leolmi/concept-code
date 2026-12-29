@@ -91,6 +91,7 @@ def use_lexicon(lex):
     # `ies>y`: una desinenza da sostituire (vale la più lunga); le altre sono lettere da togliere.
     F['swaps'] = sorted((tuple(x.split('>', 1)) for x in ends if '>' in x), key=lambda p: -len(p[0]))
     F['endings'] = ''.join(x for x in ends if '>' not in x)
+    F['loose'] = {}  # termine -> regex, per `loose`
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
     F['card'] = {w.lower(): ident for ident in CARDS for w in words('Attribute', ident)}
@@ -186,6 +187,21 @@ def strip_literals(text):
     text = QUOTED.sub(lambda m: ' ' * len(m.group(0)), text)
     text = re.sub(r'`[^`]*`', lambda m: ' ' * len(m.group(0)), text)
     return re.sub(r'<[^>]*>', lambda m: ' ' * len(m.group(0)), text)
+
+
+def without_names(elements):
+    """Funzione che copre con spazi i nomi propri preceduti dal loro tipo: in `the message Due date notice` non si
+    parla di `Due date`. Senza il tipo non si sa (`Prestiti scaduti` è un'interrogazione, ma anche una condizione)."""
+    kinds, names = {}, {}
+    for ws, cls in _CTX['kinds'].items():
+        kinds.setdefault(cls, []).append(r'\s+'.join(map(re.escape, ws)))
+    for e in elements:
+        if e['class'] in PROPER_NAMES and e['name'] and e['class'] in kinds:
+            names.setdefault(e['class'], set()).add(e['name'])
+    found = [r'(?i:%s)\s+(?:%s)' % ('|'.join(kinds[c]), '|'.join(map(re.escape, sorted(ns, key=lambda n: (-len(n), n)))))
+             for c, ns in sorted(names.items())]
+    rx = re.compile('%s(?:%s)%s' % (BL, '|'.join(found) or '(?!)', NL))
+    return lambda text: rx.sub(lambda m: ' ' * len(m.group()), text)
 
 
 class Terms:
@@ -462,6 +478,24 @@ def classify_rule(text):
     return r
 
 
+def loose(term):
+    """Regex di un termine in ogni sua flessione, con le desinenze del lessico: `aperta`, `aperte`; `Figlio`, `Figli`."""
+    if term not in F['loose']:
+        F['loose'][term] = re.compile(r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b')
+    return F['loose'][term]
+
+
+def _inflected(w):
+    ends = F['endings']
+    stem = w[:-1] if ends and w[-1] in ends else w
+    forms = {w[:len(w) - len(s)] + p for s, p in F['plurals'] if w.endswith(s)}
+    # Dal plurale al singolare solo se è davvero lo stesso termine: `Status` non è il plurale di `Statu`.
+    forms |= {x for s, p in F['plurals'] if w.endswith(p) for x in [w[:len(w) - len(p)] + s] if word_key(x) == word_key(w)}
+    whole = re.escape(stem) + ('[%s]?' % re.escape(ends) if ends else '')
+    more = sorted((x for x in forms if not re.fullmatch(whole, x)), key=lambda x: (-len(x), x))
+    return '(?:%s)' % '|'.join([re.escape(x) for x in more] + [whole])
+
+
 def _effect_marker(text):
     """La sottoclasse dell'effetto: prima le parole che aprono la frase, poi quelle al suo interno."""
     for anchored in (True, False):
@@ -472,6 +506,30 @@ def _effect_marker(text):
     return None, None
 
 
+def _created(text, m):
+    """Che cosa c'è prima di un effetto `Create`, e il concetto creato con ciò che lo segue (None se non si riconosce)."""
+    before, rest = text[:m.start()], text[m.end():]
+    cm = re.match(r'\s*%s\s*(.+)$' % F['indef'], rest)
+    if cm:
+        return before, cm.group(1).strip().rstrip('.')
+    # `a Loan is created with …`: il concetto sta prima della parola che dice l'effetto.
+    cm = re.search(r'(?:^|[,:;]\s*)%s\s*([^,:;]+?)\s*$' % F['indef'], before)
+    if cm:
+        return text[:cm.start()], (cm.group(1) + rest).strip().rstrip('.')
+    return before, None
+
+
+def effect_parts(text):
+    """Il testo di un effetto prima e dopo la parola che dice quale è; per `Create`, dopo c'è il concetto creato."""
+    kind, m = _effect_marker(text)
+    if not kind:
+        return text, ''
+    if kind == 'Create':
+        before, subject = _created(text, m)
+        return before, subject or text[m.end():]
+    return text[:m.start()], text[m.end():]
+
+
 def classify_effect(text, terms):
     e = {'text': text, 'kind': None}
     kind, m = _effect_marker(text)
@@ -480,14 +538,9 @@ def classify_effect(text, terms):
             e['kind'] = kind
             rest = text[m.end():]
             if kind == 'Create':
-                cm = re.match(r'\s*%s\s*(.+)$' % F['indef'], rest)
-                if cm:
-                    e['subject'] = cm.group(1).strip().rstrip('.')
-                else:
-                    # `a Loan is created with …`: il concetto sta prima della parola che dice l'effetto.
-                    cm = re.search(r'(?:^|[,:;]\s*)%s\s*([^,:;]+?)\s*$' % F['indef'], text[:m.start()])
-                    if cm:
-                        e['subject'] = (cm.group(1) + rest).strip().rstrip('.')
+                subject = _created(text, m)[1]
+                if subject:
+                    e['subject'] = subject
             elif kind == 'Set':
                 e['value'] = rest.strip().rstrip('.')
             elif kind == 'Request':

@@ -15,6 +15,7 @@ from conceptlib import lexicon, mappage, model  # noqa: E402
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 LIBRARY = os.path.join(EXAMPLES, 'library')
 CARPOOL = os.path.join(EXAMPLES, 'carpool')
+ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 
 
 def build(path):
@@ -128,6 +129,57 @@ class MapPageTest(unittest.TestCase):
         self.assertEqual((data['live'], len(data['examples'])), (False, len(self.library['examples'])))
         self.assertNotIn(os.path.dirname(TOOLS), html)  # si può passare a qualcuno: niente percorsi di questo computer
         self.assertEqual(html, mappage.as_html(build(LIBRARY)))
+
+
+class EnglishPageTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.d = build(ENGLISH)
+
+    def test_results_and_actors(self):
+        shows = {(w['from'], w['to']) for w in self.d['wires'] if w['kind'] == 'show'}
+        self.assertEqual(shows, {('q:My loans', 'Screen:Home'), ('q:Shelf', 'Screen:Home')})
+        self.assertEqual({x['actor'] for x in self.d['examples']}, {'Actor:Member'})
+        reused = next(x for x in self.d['examples'] if x['name'] == 'Tool on loan')
+        self.assertEqual(reused['runs'][0]['given'][0], 'as in Tool available')
+
+
+def places(d):
+    """La pagina con, al posto di ogni nome, dove è dichiarato: ciò che lo stesso programma in due lingue ha in comune."""
+    at = lambda x: '%s:%s' % (x['file'], x['line'])  # noqa: E731
+    ids = {i: '%s %s' % (i.split(':')[0], at(e)) for i, e in d['elements'].items()}
+    ids.update({n['id']: '%s %s' % (n['col'], at(n)) for n in d['nodes'] if n['file']})
+    of = lambda i: ids.get(i, i)  # noqa: E731
+    data = {x['id']: '%s %s' % (of(x['concept']), at(x)) for x in d['data']}
+    return {
+        'nodes': {of(n['id']): (n['col'], n.get('feature'), n.get('initial'), sorted(map(of, ['Actor:' + w for w in n['who']])),
+                                [(at(s), s['phase'], sorted(map(at, s['means']))) for s in n.get('stops', [])]) for n in d['nodes']},
+        'data': {data[x['id']]: (x['derived'], sorted(data[k] for k in x['deps'])) for x in d['data']},
+        'wires': {(of(w['from']), of(w['to']), w['kind'], data.get(w.get('data'))): (
+            sorted(w['how']), sorted(data[k] for k in w.get('src', [])), sorted(map(of, w.get('via', []))),
+            sorted((str(y['file']), y['line'] or 0, y.get('role', '')) for y in w['why'])) for w in d['wires']},
+        'examples': {at(x): (of(x['part']), of(x['actor']), [(r['rejected'] is None, r['stop'], r['silent'], len(r['given']))
+                                                             for r in x['runs']]) for x in d['examples']},
+        'groups': [(of(g['element']), of('Actor:' + g.get('actor', '')), [of(p) for p in g['parts']])
+                   for g in d['features'] + d['tasks']],
+        'gaps': sorted((g['kind'], g['file'], g['line']) for g in d['gaps']),
+        'means': {of(i): sorted(map(at, e['means'])) for i, e in d['elements'].items()},
+        'rules': {of(i): sorted((r['line'], sorted(map(of, r['users']))) for r in e['rules']) for i, e in d['elements'].items()},
+        'usedBy': {of(i): set(map(of, e['usedBy'])) for i, e in d['elements'].items()}}
+
+
+class TwoLanguagesTest(unittest.TestCase):
+    def test_same_page(self):
+        for name in ('hello', 'library'):
+            it, en = (places(build(os.path.join(EXAMPLES, n))) for n in (name, name + '-en'))
+            used = it.pop('usedBy'), en.pop('usedBy')
+            for part in it:
+                with self.subTest(program=name, part=part):
+                    self.assertEqual(it[part], en[part])
+            # In italiano `Prestiti scaduti` è sia l'interrogazione sia i Prestiti che sono scaduti; in inglese
+            # `Overdue loans` e `overdue Loans` si distinguono.
+            differ = {i for i in used[0] if used[0][i] != used[1][i]}
+            self.assertEqual(differ, set() if name == 'hello' else {'info loans.concept.md:11', 'Query loans.concept.md:242'})
 
 
 class ScriptTest(unittest.TestCase):

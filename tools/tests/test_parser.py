@@ -108,9 +108,13 @@ class EnglishTest(unittest.TestCase):
         cls.e = {e['id']: e for e in cls.m['elements']}
 
     def test_same_program_in_two_languages(self):
-        it, en = (model.parse_project(os.path.join(REPO, 'examples', n)) for n in ('hello', 'hello-en'))
-        self.assertEqual((it['lexicon'], en['lexicon']), ('it', 'en'))
-        self.assertEqual(shape(it), shape(en))
+        for name in ('hello', 'library'):
+            with self.subTest(program=name):
+                it, en = (model.parse_project(os.path.join(REPO, 'examples', n)) for n in (name, name + '-en'))
+                self.assertEqual((it['lexicon'], en['lexicon']), ('it', 'en'))
+                self.assertEqual(shape(it), shape(en))
+                found = [[(f['code'], f['file'], f['line']) for f in check.check(m, lexicon.load(m['language']))] for m in (it, en)]
+                self.assertEqual(*found)
 
     def test_no_findings(self):
         for path in (os.path.join(TOOLS, 'tests', 'fixtures', 'english'), os.path.join(REPO, 'examples', 'hello-en')):
@@ -132,6 +136,19 @@ class EnglishTest(unittest.TestCase):
     def test_rules(self):
         self.assertEqual([r['kind'] for r in self.e['Concept:Loan']['rules']],
                          ['NamedCondition', 'NamedCondition', 'Derivation', 'Constraint', 'Constraint'])
+
+    def test_inflected_terms(self):
+        for language, term, yes, no in (
+                ('english', 'Loan', ('Loan', 'Loans'), ('Loaned',)), ('english', 'Category', ('Categories',), ('Categor',)),
+                ('english', 'Status', ('Status', 'Statuses'), ('Statu',)), ('english', 'Title', ('Titles',), ('Titli',)),
+                ('italiano', 'Figlio', ('Figlio', 'Figli'), ('Figliolo',)), ('italiano', 'aperta', ('aperto', 'aperte'), ('apert\u00f9ra',)),
+                ('italiano', 'Banca', ('Banca', 'Banche'), ('Banco di prova',))):
+            model.use_lexicon(lexicon.load(language))
+            rx = model.loose(term)
+            with self.subTest(term=term):
+                self.assertTrue(all(rx.fullmatch(x) for x in yes))
+                self.assertFalse(any(rx.fullmatch(x) for x in no))
+        model.use_lexicon(lexicon.load('english'))
 
     def test_plurals(self):
         model.use_lexicon(lexicon.load('english'))
