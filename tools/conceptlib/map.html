@@ -79,6 +79,7 @@ aside .sub{margin:2px 0 0 12px}aside .sub li{padding:2px 0}aside .sub button.go{
 /* vista isolata: c'è solo ciò che riguarda la scelta; di ciò che manca resta il numero */
 .solo .w path:first-child{opacity:.85;stroke-width:3}.solo .w.bad path:first-child{stroke-width:4.5}
 .more{position:absolute;z-index:2;transform:translateX(-100%);margin:0;padding:0 8px;border-radius:10px;background:var(--zone);border:1px solid var(--line);color:var(--soft);font:14px/20px "Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.home .more{font-size:18px;line-height:24px}.home .card.info>.rows>b{font-size:30px}.home .box.shut>b{font-size:30px;height:69px;line-height:69px;text-overflow:ellipsis}
 .more:hover{border-color:var(--link);color:var(--link)}.more:focus-visible{outline:calc(2px/var(--k)) solid #007fd4}
 .modes{gap:0}.modes button{width:auto;padding:0 9px;font:inherit;border-radius:0}.modes button[aria-pressed=true]{background:#094771;color:#fff}
 #count{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:4px;background:#2d2d2d;color:#e7e7e7;font-size:12px;pointer-events:none}#count:empty{display:none}
@@ -178,7 +179,7 @@ function layout(S) {
   const parts = []
   for (const f of F.filter(onF)) {
     f.x = X.part - PAD; f.w = WD.part + 2 * PAD; f.y = y; y += 54
-    if (S?.fold.has(f.id)) { f.h = 52; y = f.y + f.h + 22; parts.push(f); continue }
+    if (S?.fold.has(f.id)) { f.h = S.home ? 74 : 52; y = f.y + f.h + 22; parts.push(f); continue }
     for (const p of f.parts.filter(on)) { const n = N.get(p); n.y = y; y += n.h + (S ? 24 : 12); parts.push(n) }
     y += 8; f.h = y - f.y; y += 34; parts.push(f)
   }
@@ -213,6 +214,17 @@ function settle(list, gap, V) {
   for (const n of list) { n.y = Math.max(low, Math.max(0, n.y + shift)); low = n.y + n.h + gap }
 }
 layout(null)
+/* uno schema troppo alto per leggerlo intero parte raccolto: funzionalità chiuse e informazioni senza i loro dati.
+   `opened`: ciò che la persona ha aperto a mano; una scelta apre da sola le funzionalità che attraversa, se sono poche */
+const TALL = H > 4500 && F.length > 1, opened = new Set()
+function gatherAll(L, on) {
+  if (!TALL) return null
+  const open = new Set(opened), hit = L ? F.filter(f => f.parts.some(p => L.n.has(p))) : []
+  const few = hit.reduce((t, f) => t + f.parts.length, 0) <= 1.5 * CROWD
+  for (const f of hit) if (few || f.id === on || f.parts.includes(on)) open.add(f.id)
+  const n = new Set(D.nodes.map(n => n.id)); for (const d of D.data) if (L?.n.has(d.id) || opened.has(d.concept)) n.add(d.id)
+  return {n, w: new Set(W.filter(w => w.kind !== 'calc' || n.has(w.from) && n.has(w.to)).map(w => w.n)), fold: new Set(F.filter(f => !open.has(f.id)).map(f => f.id)), of: L ?? {}, on, key: '', home: true}
+}
 
 /* ---------- fili: un binario per ogni rete, come in uno schema */
 function route(list, boxOf) {
@@ -259,12 +271,12 @@ function bend(p) {
   }
   return d + `L${p.at(-1)}`
 }
-const wiring = () => draw(route(shown?.fold.size ? gathered() : wiresOn(), i => N.has(i) ? boxOf(i) : any.get(i)))
+const wiring = () => draw(route(shown?.fold.size || shown?.home ? gathered() : wiresOn(), i => N.has(i) ? boxOf(i) : any.get(i)))
 function gathered() {
-  /* i fili di una funzionalità chiusa diventano uno per tipo, come nella vista da lontano */
+  /* i fili di una funzionalità chiusa diventano uno per tipo, come nella vista da lontano; così quelli dei dati che non si vedono */
   const out = new Set()
   for (const w of wiresOn()) {
-    if (w.kind === 'calc' || !folded(w.from) && !folded(w.to)) { out.add(w); continue }
+    if (w.kind === 'calc' || !folded(w.from) && !folded(w.to)) { out.add(w.data && !on(w.data) ? pairs.get([w.from, w.to, w.kind].join('|')) : w); continue }
     const a = boxOf(w.from), b = boxOf(w.to); if (a === b) continue
     const c = byBox.get([a.id, b.id, w.kind].join('|')); out.add(c ?? w)
   }
@@ -279,7 +291,15 @@ for (const w of W.slice(0, NC)) {
   if (!byBox.has(k)) byBox.set(k, {from: a.id, to: b.id, kind: w.kind, n: 'c' + byBox.size, of: []})
   byBox.get(k).of.push(w.n)
 }
-const C = [...byBox.values()], any = new Map([...D.nodes, ...F, ...D.data].map(b => [b.id, b]))
+const C = [...byBox.values()], pairs = new Map()
+for (const w of W.slice(0, NC)) {
+  if (!w.data) continue
+  const k = [w.from, w.to, w.kind].join('|')
+  if (!pairs.has(k)) pairs.set(k, {from: w.from, to: w.to, kind: w.kind, n: 'c' + (C.length + pairs.size), of: []})
+  pairs.get(k).of.push(w.n)
+}
+const BUNDLES = [...C, ...pairs.values()] // i fili che ne raccolgono altri, al posto che dice il loro numero
+const any = new Map([...D.nodes, ...F, ...D.data].map(b => [b.id, b]))
 
 const home = new Map(Object.entries(E).map(([i, e]) => [e.to, i])) // dal posto nella pagina all'elemento del programma
 const place = i => E[i]?.to ?? i, nameOf = i => any.get(i)?.name ?? D.tasks[i.startsWith('compito:') ? i.slice(8) : -1]?.name ?? E[i]?.name ?? D.name
@@ -340,7 +360,7 @@ function arrange(S, hold) {
   const extra = []
   for (const e of world.querySelectorAll('[data-id]')) {
     const n = any.get(e.dataset.id), yes = n.parts ? onF(n) : on(n.id) && !folded(n.id), more = yes && missing(n)
-    e.hidden = !yes
+    e.hidden = !yes; if (n.parts) e.classList.toggle('shut', !!S?.fold.has(n.id))
     if (more) extra.push(`<button class="more" data-more="${esc(n.id)}" title="${T.moreTip}" aria-label="${esc(n.name)}: ${more}" style="left:${n.x + n.w - 10}px;top:${n.parts ? n.y + 16 : n.y + n.h - 10}px">${more}</button>`)
     if (!yes) continue
     if (n.col === 'datum') e.style.top = n.y - any.get(n.concept).y - 2.5 + 'px'
@@ -359,8 +379,8 @@ const flyAll = () => fly(ALL, shown ? .95 : 9)
 function paint() {
   world.style.transform = `translate(${tx}px,${ty}px) scale(${k})`
   world.style.setProperty('--k', k)
-  const L = k < Math.min(.8, fitK * 1.3) && !sel ? 0 : k < 1 ? 1 : k < 2.8 ? 2 : 3
-  world.className = `L${L}${sel ? ' sel' : ''}${shown && sel === shown.of ? ' solo' : ''}`
+  const L = k < Math.min(.8, fitK * 1.3) && !sel && !shown ? 0 : k < 1 ? 1 : k < 2.8 ? 2 : 3
+  world.className = `L${L}${sel ? ' sel' : ''}${shown?.home ? ' home' : shown && sel === shown.of ? ' solo' : ''}`
 }
 function frame(b, max = 9) {
   const w = stage.clientWidth, h = stage.clientHeight, m = 28, z = Math.min((w - 2 * m) / b.w, (h - 2 * m) / b.h, max)
@@ -400,7 +420,14 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { finge
 function pick(id, just) {
   /* una funzionalità chiusa si apre sul posto; tutto il resto si sceglie, se non si chiede solo (`just`) di aprire */
   if (!shown?.fold.has(id)) { if (!just) select(id); return false }
+  if (shown.home) { reveal(id); fly(any.get(id), .95); return true }
   const L = shown.of; (L.open ??= new Set()).add(id); apply(L, lastOn, false, id); fly(any.get(id), .95); return true
+}
+function reveal(id) {
+  /* nella vista raccolta: apre una funzionalità, o mostra i dati di un'informazione */
+  opened.add(id)
+  if (sel) return apply(sel, lastOn, false, id)
+  arrange(gatherAll(), id); paint()
 }
 stage.addEventListener('click', e => {
   if (moved >= 5) return
@@ -408,7 +435,7 @@ stage.addEventListener('click', e => {
   if (shown && e.detail > 1) return // al primo clic lo schema si è già ricomposto
   if (m) { const i = m.dataset.more; if (!pick(i, true)) widen(i); if (!e.detail) elOf(i)?.focus({preventScroll: true}); return }
   if (c) pick(c.dataset.id); else if (w) selectWire(w.dataset.w)
-  else if (!shown) clear(); else if (sel !== shown.of) open(shown.key) // nella vista isolata un clic a vuoto non la chiude
+  else if (!shown || shown.home) clear(); else if (sel !== shown.of) open(shown.key) // nella vista isolata un clic a vuoto non la chiude
 })
 stage.addEventListener('dblclick', e => { const c = e.target.closest('[data-id]'), i = shown ? current?.id : c?.dataset.id; if (i) fly(any.get(i)) })
 stage.addEventListener('keydown', e => { const c = e.target.closest('[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (pick(c.dataset.id)) return; if (e.key === 'Enter') fly(any.get(c.dataset.id), 1.2) } })
@@ -588,8 +615,8 @@ let mode = '', lastOn = null
 const MODES = {path: 'solo:', up: 'monte:', down: 'valle:', near: 'vicini:'}
 function setMode(m) { mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); count() }
 function count() {
-  const n = shown && D.nodes.filter(n => shown.n.has(n.id)).length
-  $('count').textContent = shown ? TR('shownOf', {n, all: plural(D.nodes.length, 'element'), fold: shown.fold.size ? T.byFeature : ''}) : mode ? T.pickOne : ''
+  const part = shown && !shown.home, n = part && D.nodes.filter(n => shown.n.has(n.id)).length
+  $('count').textContent = part ? TR('shownOf', {n, all: plural(D.nodes.length, 'element'), fold: shown.fold.size ? T.byFeature : ''}) : mode ? T.pickOne : ''
 }
 function only(L, on) {
   /* gli elementi di una scelta, completi: un dato porta il suo concetto, un filo i suoi capi */
@@ -603,6 +630,7 @@ function only(L, on) {
 }
 function widen(id) {
   /* «+N»: aggiunge ciò che manca di un elemento, un passo alla volta. I passi stanno nell'indirizzo, dopo `|` */
+  if (shown?.home) { reveal(id); return settleOn(boxOf(id), ALL) }
   if (shown && sel !== shown.of) open(shown.key)
   const b = any.get(id); if (!shown || !b || !missing(b)) return
   const L = shown.of, at = shown.on, seen = shown.n, ps = b.parts
@@ -624,13 +652,13 @@ function settleOn(b, all) {
 }
 function apply(L, on, inside, hold = on) {
   /* `inside`: si accende qualcosa dentro la vista isolata, che resta com'è */
-  if (!inside) arrange(mode ? only(L, on) : null, hold)
+  if (!inside) arrange(mode && only(L, on) || gatherAll(L, on), hold)
   sel = L; lastOn = on; count()
   for (const e of world.querySelectorAll('[data-id]')) {
     const b = any.get(e.dataset.id), yes = b.parts ? b.parts.some(p => L.n.has(p)) || L.n.has(b.id) : L.n.has(b.id)
     e.classList.toggle('lit', yes); e.classList.toggle('on', b.id === on)
   }
-  for (const e of world.querySelectorAll('[data-w]')) { const n = e.dataset.w; e.classList.toggle('lit', n[0] === 'c' ? C[n.slice(1)].of.some(i => L.w.has(i)) : L.w.has(+n)); e.classList.toggle('bad', !!L.bad?.has(+e.dataset.w)) }
+  for (const e of world.querySelectorAll('[data-w]')) { const n = e.dataset.w; e.classList.toggle('lit', n[0] === 'c' ? BUNDLES[n.slice(1)].of.some(i => L.w.has(i)) : L.w.has(+n)); e.classList.toggle('bad', !!L.bad?.has(+e.dataset.w)) }
   halt(L.halt)
   for (const i of L.bad ?? []) if (W[i].data) elOf(W[i].data).classList.add('bad')
   paint()
@@ -708,7 +736,7 @@ function open(key) {
     return
   }
   if (key.startsWith('ex:') && example(key, true)) return
-  if (key.startsWith('filo:') && world.querySelector(`[data-w="${CSS.escape(key.slice(5))}"]`)) return selectWire(key.slice(5))
+  if (key.startsWith('filo:') && (key[5] === 'c' ? BUNDLES[key.slice(6)] : W[key.slice(5)])) return selectWire(key.slice(5))
   if (key.startsWith('compito:') && D.tasks[key.slice(8)]) return task(+key.slice(8))
   if (key.startsWith('cambia:') && E[key.slice(7).split('@')[0]]) return change(...key.slice(7).split('@'))
   if (key === 'rivedi') return review()
@@ -729,7 +757,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
   const wide = [mode, b.dataset.mode].some(m => LOOK[m]) // cambia anche che cosa si accende
   setMode(b.dataset.mode)
   if (!sel) return
-  if (wide || shown && sel !== shown.of) return open(bare(gazeKey))
+  if (wide || shown && !shown.home && sel !== shown.of) return open(bare(gazeKey))
   mark(gazeKey); apply(sel, lastOn); fly(bounds(sel), .95)
 })
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
@@ -740,7 +768,7 @@ addEventListener('popstate', e => {
   if (cams[step]) { glide(cams[step]); $('panel').scrollTop = tops[step] }
   arrows()
 })
-$('home').onclick = () => { clear(); flyAll() }; $('back').onclick = () => history.back(); $('ahead').onclick = () => history.forward()
+$('home').onclick = () => { opened.clear(); clear(); flyAll() }; $('back').onclick = () => history.back(); $('ahead').onclick = () => history.forward()
 
 /* ---------- pannello */
 /* file e riga: mostra il brano; se la mappa è accesa (concept atlas --open) apre anche il file, col programma predefinito */
@@ -935,14 +963,14 @@ function select(id, move) {
 function selectWire(n) {
   mark('filo:' + n); $('view').value = ''
   const nm = w => w.kind === 'calc' ? [DN.get(w.from).name, DN.get(w.to).name] : w.data ? w.kind === 'write' ? [N.get(w.from).name, `${DN.get(w.data).name} (${N.get(w.to).name})`] : [`${DN.get(w.data).name} (${N.get(w.from).name})`, N.get(w.to).name] : [N.get(w.from).name, N.get(w.to).name]
-  const ws = n[0] === 'c' ? C[+n.slice(1)].of.filter((i, _, a) => !shown || shown.w.has(i) || !a.some(j => shown.w.has(j))).map(i => W[i]) : [W[+n]], L = lit(); L.add(...ws); current = null
-  const inside = shown && ws.every(w => shown.w.has(w.n)); apply(L, null, inside); if (shown && !inside) fly(bounds(L), .95)
+  const ws = n[0] === 'c' ? BUNDLES[+n.slice(1)].of.filter((i, _, a) => !shown || shown.w.has(i) || !a.some(j => shown.w.has(j))).map(i => W[i]) : [W[+n]], L = lit(); L.add(...ws); current = null
+  const inside = shown && !shown.home && ws.every(w => shown.w.has(w.n)); apply(L, null, inside); if (shown && !inside) fly(bounds(L), .95)
   $('panel').innerHTML = `<div class="kind">${T.wire}</div>` + ws.map(w => `<h2>${nm(w).map(esc).join(' → ')}</h2><p>${esc(HOW(w.how) || T.wires[w.kind])}</p><ul>${w.why.map(y => `<li>${esc(y.text)}<br>${at(y)}</li>`).join('')}</ul>`).join('')
     + `<div class="acts">${[...new Set(ws.flatMap(w => [w.from, w.data, w.to].filter(Boolean)))].map(i => `<button data-go="${esc(i)}">${esc(nameOf(i))}</button>`).join('')}</div>`
 }
 function clearLights() {
   halt(); world.querySelectorAll('.w.bad').forEach(e => e.classList.remove('bad'))
-  arrange(null); sel = current = null; count(); world.querySelectorAll('.lit,.on').forEach(e => e.classList.remove('lit', 'on')); $('view').value = ''
+  arrange(gatherAll()); sel = current = null; count(); world.querySelectorAll('.lit,.on').forEach(e => e.classList.remove('lit', 'on')); $('view').value = ''
   paint()
 }
 function clear() {

@@ -75,6 +75,9 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
 (linguaggio §11.4); se non ne dichiara, al posto delle funzionalità ci sono i moduli.
 
 - **Zoom**: funzionalità, poi componenti, poi clausole, infine il testo del programma.
+- **Inizio raccolto**: uno schema troppo alto per leggerlo intero parte con le funzionalità chiuse e le informazioni
+  senza i loro dati. Un clic su una funzionalità la apre, uno su «+N dati» li mostra; la casa richiude tutto. Una scelta
+  apre da sola le funzionalità che attraversa, se sono poche.
 - **Percorsi**: un clic su un elemento, un dato o un filo accende ciò che lo riguarda. Il pannello dice da dove
   viene e dove va e che cosa vogliono dire le condizioni con un nome. Un clic su `file:riga` mostra il brano con
   la riga evidenziata.
