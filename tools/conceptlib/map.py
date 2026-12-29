@@ -426,6 +426,10 @@ def build(m, root, lex):
 
 
 def as_html(data, root, out):
+    return page(TEMPLATE, data, data['program'].get('name'), root, out)
+
+
+def page(template, data, title, root, out):
     """`root`: dove sta il progetto rispetto alla pagina, per i collegamenti all'editor."""
     try:
         rel = os.path.relpath(os.path.abspath(root), os.path.dirname(os.path.abspath(out))).replace(os.sep, '/')
@@ -433,6 +437,6 @@ def as_html(data, root, out):
         rel = None
     blob = json.dumps(dict(data, root=rel), ensure_ascii=False, separators=(',', ':'))
     blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    title = str(data['program'].get('name') or 'Programma Concept Code')
+    title = str(title or 'Programma Concept Code')
     title = title.replace('&', '&amp;').replace('<', '&lt;')
-    return read_text(TEMPLATE).replace('%TITLE%', title).replace('%DATA%', blob)
+    return read_text(template).replace('%TITLE%', title).replace('%DATA%', blob)

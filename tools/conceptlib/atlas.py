@@ -1,24 +1,17 @@
-"""PROTOTIPO: cartina di un programma Concept Code, da esplorare con lo zoom come uno schema elettrico.
+"""Cartina di un programma Concept Code: una pagina HTML da esplorare con lo zoom, come uno schema elettrico.
 
-Uso: python -I tools/prototypes/atlas.py <progetto> [--out <file>]      (predefinito: tmp/atlas-<cartella>.html)
-
-Riusa i dati di `concept map` (conceptlib/map.py) e li mette su un piano solo: attori, ingressi
-(schermate, tempo, altri sistemi), componenti (azioni, interrogazioni, reazioni, servizi) raccolti per
-funzionalità, informazioni con i loro dati (dataflow.py) e uscite. Disposizione e percorsi li calcola la pagina (atlas.html).
+Mette su un piano solo i dati di `concept map` (map.py): attori, ingressi (schermate, tempo, altri sistemi),
+componenti (azioni, interrogazioni, reazioni, servizi) raccolti per funzionalità, informazioni con i loro dati
+(dataflow.py) e uscite. Disposizione e percorsi li calcola la pagina (atlas.html). La pagina è un derivato:
+stesso programma, stessa pagina.
 """
-import json
 import os
 import re
-import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), HERE]
+from . import dataflow, map as conceptmap
+from .model import rejected_message
 
-from conceptlib import lexicon, map as conceptmap, model  # noqa: E402
-from conceptlib.lexicon import read_text, write_text  # noqa: E402
-from conceptlib.model import rejected_message  # noqa: E402
-import dataflow  # noqa: E402
-
+TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'atlas.html')
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
 # Le clausole che dicono che cosa entra; le altre stanno a destra, con ciò che esce.
 LEFT = {'requires', 'preconditions', 'receives', 'trigger', 'attributes', 'shows', 'is', 'values'}
@@ -76,9 +69,8 @@ def _examples(m, d, nodes):
     return out
 
 
-def build(root):
-    m = model.parse_project(root)
-    d = conceptmap.build(m, root, lexicon.load(m['language']))
+def build(m, root, lex):
+    d = conceptmap.build(m, root, lex)
     by_id = {e['id']: e for e in m['elements']}
     els = d['elements']
     nodes, wires = {}, {}
@@ -230,30 +222,5 @@ def build(root):
             'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes)}
 
 
-def main(argv):
-    out = None
-    if '--out' in argv:
-        k = argv.index('--out')
-        out = argv[k + 1]
-        del argv[k:k + 2]
-    if len(argv) != 1:
-        print(__doc__)
-        return 2
-    root = os.path.abspath(argv[0])
-    out = os.path.abspath(out or os.path.join('tmp', 'atlas-%s.html' % os.path.basename(root)))
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    data = build(root)
-    try:
-        data['root'] = os.path.relpath(root, os.path.dirname(out)).replace(os.sep, '/')
-    except ValueError:
-        data['root'] = None
-    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    title = str(data['name']).replace('&', '&amp;').replace('<', '&lt;')
-    write_text(out, read_text(os.path.join(HERE, 'atlas.html')).replace('%TITLE%', title).replace('%DATA%', blob))
-    print('scritto %s: %d nodi, %d dati, %d fili, %d esempi' % (
-        out, len(data['nodes']), len(data['data']), len(data['wires']), len(data['examples'])))
-    return 0
-
-
-if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+def as_html(data, root, out):
+    return conceptmap.page(TEMPLATE, data, data['name'], root, out)

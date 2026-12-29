@@ -9,6 +9,10 @@
 - [x] Funzionalità e Compiti nel linguaggio (03 §11.4, B22 e B21) al posto di `draft/map.md`: strumenti,
       mappa (`concept map`), skill, `features.concept.md` in `examples/carpool/` e `examples/library/`.
 - [x] Rigenerazione automatica della mappa: la fa l'hook, se `concept-map.html` esiste.
+- [x] Cartina (`concept atlas`): tutto il programma come uno schema, con i dati e la strada degli esempi.
+- [ ] Mappa: le navigazioni scritte per esteso (`andare a Scheda socio del Socio di ciascun Prestito`) non danno
+      un cammino (`conceptlib/map.py`); la cartina le riconosce già.
+- [ ] Forme delle frasi di `conceptlib/dataflow.py` nel lessico: oggi sono solo italiane.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
       (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:

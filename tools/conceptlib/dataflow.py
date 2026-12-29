@@ -1,4 +1,4 @@
-"""PROTOTIPO: chi scrive, legge, mostra e manda fuori ogni singolo dato di un programma Concept Code.
+"""Chi scrive, legge, mostra e manda fuori ogni singolo dato di un programma Concept Code.
 
 Un dato è un attributo di un concetto, oppure un valore calcolato da una regola (`Data di scadenza`,
 `scaduto`). Le citazioni si riconoscono dalle forme del linguaggio (`Titolo del Libro della Copia`,
@@ -6,8 +6,8 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 """
 import re
 
-from conceptlib.map import _items, _loose
-from conceptlib.model import rejection
+from .map import _items, _loose
+from .model import rejection
 
 PREP = r"(?:d(?:i|el|ello|ella|ei|egli|elle)\s+(?:un[oa]?\s+|un')?|dell'\s*)"
 ART = r"(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|l'\s*|un'\s*)?"
@@ -15,6 +15,8 @@ OF = re.compile(r"(?:\s+[a-zà-ù]+){0,3}?\s+" + PREP)
 JOIN = re.compile(r"(?:\s*,\s*|\s+(?=(?:e|ed|o|alla|al)\s))(?:(?:e|ed|o|alla|al)\s+)?" + ART)
 WITH = re.compile(r"\s+con\s+" + ART)
 HAS = re.compile(r"\s.*\b(?:ha|hanno|avere|con)\b[^,;:]*")
+# `una Fermata in un Viaggio`, `due Esoneri per la stessa Corsa`: vale solo fra due concetti che un attributo tiene insieme.
+IN = re.compile(r"\s+(?:(?:in|per|su)\s+" + ART + r"|(?:nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle)\s+|(?:nell|sull)'\s*)(?:stess[oaie]\s+)?")
 SAME = re.compile(r"\s+(?:ha|hanno|avere)\s+.*\bstess[oaie]\s+")
 
 
@@ -99,7 +101,7 @@ class Data:
             after = hits[i + 1][2] if i + 1 < len(hits) else None
             before = text[hits[i - 1][1]:start] if i else ''
             if n in self.owners:
-                if after in self.owners and (OF.fullmatch(gap) or HAS.fullmatch(gap)):
+                if after in self.owners and (OF.fullmatch(gap) or IN.fullmatch(gap) or HAS.fullmatch(gap)):
                     out.append((start, self._relation(n, after)))
                 elif after and (after, n) in self.data and OF.fullmatch(gap):
                     out.append((start, (after, n)))

@@ -38,6 +38,7 @@ stesso ingresso, stessa uscita.
 | `<concept> index <progetto>` | Lo stesso in JSON, per cercare chi usa un elemento (`usedBy`) o dove si usa un termine (`usedAt`) |
 | `<concept> check <progetto>` | Dopo ogni insieme di modifiche: errori (ERR), avvisi (WRN, INT), formato (FMT) |
 | `<concept> map <progetto>` | Per far esplorare il programma a una persona: scrive `concept-map.html`, da aprire nel browser. Se c'è già, il plugin la rigenera dopo ogni scrittura; va rilanciato solo dopo modifiche a mano o da terminale |
+| `<concept> atlas <progetto>` | Per far vedere a una persona tutto il programma insieme, come uno schema: chi scrive e legge ogni dato, e la strada di ogni esempio fino a dove si ferma. Scrive `concept-atlas.html`; si rigenera come la mappa |
 | `<concept> diff <progetto> --from <revisione>` | Che cosa è cambiato rispetto a una revisione git, per elemento e per clausola |
 | `<concept> diff <vecchio> <nuovo>` | Lo stesso fra due cartelle |
 | `<concept> parse <progetto>` | Il modello completo in JSON, quando serve un dettaglio che l'indice non dà |

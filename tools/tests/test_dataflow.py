@@ -4,12 +4,11 @@ import sys
 import unittest
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [TOOLS, os.path.join(TOOLS, 'prototypes')]
+sys.path.insert(0, TOOLS)
 
-from conceptlib import lexicon, model  # noqa: E402
+from conceptlib import dataflow, lexicon, model  # noqa: E402
 from conceptlib import map as conceptmap  # noqa: E402
 from conceptlib.lexicon import read_text  # noqa: E402
-import dataflow  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 
@@ -84,6 +83,14 @@ class DataflowTest(unittest.TestCase):
     def test_other_side_of_a_relation(self):
         # `Viaggi` e `Fermate` non sono dati in più: è la Fermata che dice qual è il suo Viaggio.
         self.assertEqual(self.carpool.deps['Viaggio#Disponibilità'], {'Fermata#Viaggio', 'Viaggio#Numero di posti'})
+
+    def test_relation_with_in_and_per(self):
+        # `una Fermata in un Viaggio della Corsa`, `un Esonero per la Corsa`.
+        f = self.carpool
+        self.assertEqual(f.deps['Figlio#senza passaggio'], {'Fermata#Figlio', 'Fermata#Viaggio', 'Figlio#da portare', 'Viaggio#Corsa'})
+        self.assertIn('Esonero#Corsa', f.deps['Figlio#da portare'])
+        self.assertEqual(f.cited('due Esoneri per la stessa Corsa'), ['Esonero#Corsa'])
+        self.assertEqual(f.cited('un Figlio in una Corsa'), [])  # nessun attributo li tiene insieme
 
     # ---- le citazioni
 

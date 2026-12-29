@@ -5,6 +5,7 @@ Uso:
   python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato (ERR, WRN, INT, FMT)
   python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
   python -I tools/concept.py map <progetto> [--out <file>]      mappa da esplorare nel browser (concept-map.html)
+  python -I tools/concept.py atlas <progetto> [--out <file>]    cartina: lo schema di tutto il programma (concept-atlas.html)
   python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
                                                            (o modelli salvati con `parse --out`)
   python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
@@ -18,7 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from conceptlib import check, diff, index, lexicon, map as conceptmap, model  # noqa: E402
+from conceptlib import atlas, check, diff, index, lexicon, map as conceptmap, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 
@@ -106,6 +107,17 @@ def main(argv):
         write_text(out, conceptmap.as_html(data, args[0], out))
         print('scritto %s: %d compiti, %d azioni, %d punti da rivedere'
               % (out, sum(1 for t in data['tasks'] if not t.get('loose')), len(data['actions']), len(data['gaps'])))
+        return 0
+    if cmd == 'atlas':
+        if len(args) != 1:
+            print('uso: concept.py atlas <progetto> [--out <file>]')
+            return 2
+        m = model.parse_project(args[0])
+        out = out or os.path.join(args[0], 'concept-atlas.html')
+        data = atlas.build(m, args[0], lexicon.load(m['language']))
+        write_text(out, atlas.as_html(data, args[0], out))
+        print('scritto %s: %d elementi, %d dati, %d fili, %d esempi'
+              % (out, len(data['nodes']), len(data['data']), len(data['wires']), len(data['examples'])))
         return 0
     if cmd == 'diff':
         md = '--md' in args
