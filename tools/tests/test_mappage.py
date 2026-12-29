@@ -17,6 +17,7 @@ LIBRARY = os.path.join(EXAMPLES, 'library')
 CARPOOL = os.path.join(EXAMPLES, 'carpool')
 ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
+GERMAN = os.path.join(TOOLS, 'tests', 'fixtures', 'german')
 
 
 def build(path):
@@ -189,6 +190,13 @@ class TwoLanguagesTest(unittest.TestCase):
                 with self.subTest(program=b, part=part):
                     self.assertEqual(one[part], es[part])
 
+    def test_same_page_in_german(self):
+        for a, b in ((os.path.join(EXAMPLES, 'hello'), os.path.join(EXAMPLES, 'hello-de')), (ENGLISH, GERMAN)):
+            one, de = places(build(a)), places(build(b))
+            for part in one:
+                with self.subTest(program=b, part=part):
+                    self.assertEqual(one[part], de[part])
+
 
 class EnglishWordsTest(unittest.TestCase):
     def test_the_page_speaks_the_language_of_the_program(self):
@@ -207,6 +215,11 @@ class EnglishWordsTest(unittest.TestCase):
         html = mappage.as_html(build(SPANISH))
         self.assertIn('<html lang="es">', html)
         self.assertIn('<title>Atlas de Cobertizo de herramientas</title>', html)
+
+    def test_the_page_speaks_german(self):
+        html = mappage.as_html(build(GERMAN))
+        self.assertIn('<html lang="de">', html)
+        self.assertIn('<title>Atlas von Werkzeugschuppen</title>', html)
 
     def test_a_name_that_looks_like_a_placeholder(self):
         html = mappage.as_html(dict(build(ENGLISH), name='%DATA% "<b>'))

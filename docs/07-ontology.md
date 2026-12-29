@@ -739,6 +739,8 @@ Il lessico dice anche come la lingua si scrive (`writing`): `capitals`, che cosa
 termine; `nouns`: è un sostantivo, forse un termine; `none`: non ci sono maiuscole), e `spaces`, se gli spazi separano
 le parole. Senza spazi vale anche la punteggiatura a larghezza intera.
 
+I puntini in una parola dicono dove sta ciò che regge: `wird … erstellt` lo racchiude, `… ausführt` lo segue.
+
 | Valore | Note |
 |---|---|
 | `indefiniteArticle` | cardinalità 1 negli attributi |
@@ -765,6 +767,7 @@ le parole. Senza spazi vale anche la punteggiatura a larghezza intera.
 | `inflectionEnding` | lettere, oppure sostituzioni (`ies>y`: vale la più lunga); si tolgono dalla fine di una parola per confrontarla: `Socio` e `Soci`, `Copia` e `Copie` hanno la stessa chiave |
 | `stemDrop` | dopo, se la parola finisce così, si toglie l'ultima lettera: `Banca` e `Banche` |
 | `pluralEnding` | plurali regolari (singolare>plurale): due nomi con la stessa chiave sono lo stesso termine solo se ogni parola è uguale, è il plurale regolare dell'altra o è un plurale dichiarato; altrimenti è ERR18 (`Saluta` e `Saluto`) |
+| `adjectiveEnding` | dove i sostantivi sono maiuscoli, la declinazione delle parole minuscole (base>forma): `aktiv` e `aktiven`; altrove è vuoto |
 
 ## 13. Da definire
 

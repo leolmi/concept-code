@@ -7,7 +7,7 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 import re
 
 from .map import _items
-from .model import BL, F, NL, _re, alt, condition_name, effect_parts, loose, named, rejection, adapt, without_names, words
+from .model import BL, F, NL, _re, after, alt, condition_name, effect_parts, loose, named, rejection, adapt, without_names, words
 
 
 class Forms:
@@ -17,10 +17,14 @@ class Forms:
         g = lambda *ids: alt([w for i in ids for w in words('Grammar', i)])  # noqa: E731
         art, same = r'(?:(?:%s|%s)\s*)?' % (F['def'], F['indef']), g('same')
         self.prep = r'%s\s*(?:%s\s*)?' % (F['ofArt'], F['indef'])
-        self.of = _re(r'(?:\s+[a-zà-ÿ]+){0,3}?\s+' + self.prep)
+        # `der Titel und der Name`: l'articolo dopo una congiunzione non è un genitivo.
+        self.of = _re(r'(?:\s+(?!%s)[a-zà-ÿ]+){0,3}?\s+%s' % (g('join'), self.prep))
         self.join = _re(r'(?:\s*,\s*|\s+(?=%s\s))(?:%s\s*)?%s' % (g('join'), g('join'), art))
         self.with_ = _re(r'\s+%s\s*%s' % (F['with'], art))
         self.has = _re(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
+        # `wenn ein Nachbar 3 Ausleihen hat`, `ein Nachbar, der 3 Ausleihen hat`: il verbo sta dopo tutti e due.
+        self.has_last = _re(r'[^,;:]*?%s%s' % (BL, after(words('Grammar', 'has'))))
+        self.near = _re(r'(?:,\s+%s\s)?(?:(?!%s%s)[^,;:])*' % (g('aside'), BL, g('join')))
         self.has_one = _re(r'%s%s\s+%s\s*$' % (BL, g('has'), F['indef']))
         # `una Fermata in un Viaggio`, `due Esoneri per la stessa Corsa`: vale solo fra due concetti che un attributo tiene insieme.
         self.in_ = _re(r'\s+%s\s*%s(?:%s\s+)?' % (g('in'), art, same))
@@ -30,7 +34,7 @@ class Forms:
         self.new = adapt(r'(?:%s\s+)?' % F['new'])
         copula = alt(words('Rule', 'copula'))
         self.is_ = adapt(r'\s%s(?:\s|,)' % copula)
-        self.between = adapt(r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula))
+        self.between = adapt(r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:,?\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula))
         # `con Nome …, Cognome … e Data …`: i valori di ciò che si crea.
         self.values = adapt(r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and'])
         self.data = adapt(BL + alt(words('Input', 'data')))
@@ -132,7 +136,8 @@ class Data:
             after = hits[i + 1][2] if i + 1 < len(hits) else None
             before = text[hits[i - 1][1]:start] if i else ''
             if n in self.owners:
-                if after in self.owners and (f.of.fullmatch(gap) or f.in_.fullmatch(gap) or f.has.fullmatch(gap)):
+                if after in self.owners and (f.of.fullmatch(gap) or f.in_.fullmatch(gap) or f.has.fullmatch(gap)
+                                             or f.near.fullmatch(gap) and f.has_last.match(text, hits[i + 1][1])):
                     out.append((start, self._relation(n, after)))
                 elif after and (after, n) in self.data and f.of.fullmatch(gap):
                     out.append((start, (after, n)))

@@ -67,6 +67,9 @@ def _examples(m, d, nodes):
                 r['stop'] = None if said is None else next((k for k, s in enumerate(stops) if s['message'] == said), -1)
                 r['silent'] = bool(r['then']) and all(re.match(silent, t) for t in r['then'])
             who = re.split(executes, when, maxsplit=1)[0] if re.search(executes, when) else ''
+            if not who and ex.get('executes'):
+                # `ein Mitglied Werkzeug ausleihen … ausführt`: chi esegue sta prima del nome dell'azione.
+                who = when[:max(when.find(ex['executes']), 0)]
             out.append({'name': ex['name'], 'part': part, 'file': e['file'], 'line': ex['line'], 'runs': runs,
                         'actor': next(('Actor:' + a for a in actors if re.search(named(a), who)), None)})
     return out

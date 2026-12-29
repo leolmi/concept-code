@@ -73,8 +73,9 @@ a test.
 
 > This is an excerpt from [examples/library-en](examples/library-en/loans.concept.md). A program can be written in any language that has a
 > [lexicon](tools/lexicon): one file with its keywords, sentence forms and word endings, tied to the
-> language-neutral [ontology](docs/07-ontology.md). Today there are Italian, English and
-> Spanish (so far with the smallest example, [hello-es](examples/hello-es/concept.md)): the same
+> language-neutral [ontology](docs/07-ontology.md). Today there are Italian, English,
+> Spanish and German (the last two so far with the smallest example, [hello-es](examples/hello-es/concept.md) and
+> [hello-de](examples/hello-de/concept.md)): the same
 > Library is in [examples/library](examples/library/concept.md) in Italian, and the tools read the same
 > structure from both. Atlas and the messages of the check speak the language of the program.
 

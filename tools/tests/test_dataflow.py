@@ -13,6 +13,7 @@ from conceptlib.lexicon import read_text  # noqa: E402
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
+GERMAN = os.path.join(TOOLS, 'tests', 'fixtures', 'german')
 
 
 class Flow:
@@ -221,6 +222,19 @@ class SpanishFlowTest(unittest.TestCase):
         self.assertEqual(c('una Herramienta que está disponible'), ['Herramienta#Estado'])
         self.assertEqual(c('la Nota indicada', 'Herramienta'), [])  # la da el actor
         self.assertEqual(c('el Título común de la Herramienta'), ['Herramienta#Título'])
+
+
+class GermanFlowTest(unittest.TestCase):
+    def test_citations(self):
+        c = Flow(GERMAN).cited
+        self.assertEqual(c('der Titel und die Notiz des Werkzeugs der Ausleihe'),
+                         ['Werkzeug#Titel', 'Werkzeug#Notiz', 'Ausleihe#Werkzeug'])
+        self.assertEqual(c('die überfälligen Ausleihen des Nachbarn'), ['Ausleihe#überfällig', 'Ausleihe#Nachbar'])
+        self.assertEqual(c('die Ausleihe ist noch nicht überfällig'), ['Ausleihe#überfällig'])
+        self.assertEqual(c('ein Werkzeug, das verfügbar ist'), ['Werkzeug#Status'])
+        self.assertEqual(c('ein Nachbar, der 3 Ausleihen hat'), ['Ausleihe#Nachbar'])  # il verbo in fondo
+        self.assertEqual(c('die Ausleihe und der Nachbar'), [])  # `der` qui non è un genitivo
+        self.assertEqual(c('die angegebene Notiz', 'Werkzeug'), [])  # la dà l'attore
 
 
 if __name__ == '__main__':

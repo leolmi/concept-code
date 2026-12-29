@@ -312,7 +312,8 @@
    "within": ["è nel periodo"],
    "inflectionEnding": ["a", "e", "i", "o", "u", "à", "è", "é", "ì", "í", "ò", "ó", "ù", "ú"],
    "stemDrop": ["ch", "gh"],
-   "pluralEnding": ["o>i", "io>i", "a>e", "a>i", "e>i", "ca>che", "ga>ghe", "co>chi", "go>ghi", "cia>ce", "gia>ge"]
+   "pluralEnding": ["o>i", "io>i", "a>e", "a>i", "e>i", "ca>che", "ga>ghe", "co>chi", "go>ghi", "cia>ce", "gia>ge"],
+   "adjectiveEnding": []
   },
   "Input": {
    "alias": ["detto", "detta", "detti", "dette"],

@@ -9,7 +9,8 @@ Ogni lingua è un file solo, `tools/lexicon/<codice>.json`, scritto a mano:
 - `labels`: le etichette delle clausole (`Chi:`), delle sezioni (`## Esempi`) e quelle con una parte
   variabile (`Per ogni …:`);
 - `words`: le parole degli insiemi chiusi, le forme delle frasi (`Effect`, `Rule`…), le parole di
-  raccordo e le flessioni (`Grammar`), quelle della diagnostica (`Diagnostic`);
+  raccordo e le flessioni (`Grammar`), quelle della diagnostica (`Diagnostic`). I puntini dicono dove sta ciò che
+  una parola regge, se non dopo: in mezzo (`wird … erstellt`) o prima (`… ausführt`);
 - `messages`: ciò che gli strumenti dicono a chi scrive in quella lingua (`why`: il motivo di ogni segnalazione, al
   massimo `SHORT` caratteri, e che cosa fare; `check`; `map`, `page` e `live` per Atlas), con i segnaposto `{nome}`;
 - `forms`: come si scrivono le frasi, per chi legge: gli strumenti non le usano.

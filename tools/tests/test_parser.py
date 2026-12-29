@@ -34,7 +34,7 @@ def dump(m):
 
 class LexiconTest(unittest.TestCase):
     def test_every_language_covers_the_ontology(self):
-        self.assertLessEqual({'italiano', 'english', 'español'}, set(lexicon.LANGUAGES))
+        self.assertLessEqual({'italiano', 'english', 'español', 'deutsch'}, set(lexicon.LANGUAGES))
         for code in lexicon.LANGUAGES.values():
             with self.subTest(language=code):
                 self.assertEqual(lexicon.problems(code), [])
@@ -151,10 +151,27 @@ class EnglishTest(unittest.TestCase):
                 self.assertEqual(es['lexicon'], 'es')
                 self.assertEqual(shape(one), shape(es))
 
+    def test_same_program_in_german(self):
+        examples, fixtures = os.path.join(REPO, 'examples'), os.path.join(TOOLS, 'tests', 'fixtures')
+
+        def unnamed_kinds(m):
+            # `die Nachricht Quittung`: il tipo ha la maiuscola, quindi il riferimento dice anche la classe.
+            for e in m['elements']:
+                for r in e['refs']:
+                    r.pop('class', None)
+            return shape(m)
+        for a, b in ((os.path.join(examples, 'hello'), os.path.join(examples, 'hello-de')),
+                     (os.path.join(fixtures, 'english'), os.path.join(fixtures, 'german'))):
+            with self.subTest(program=b):
+                one, de = model.parse_project(a), model.parse_project(b)
+                self.assertEqual(de['lexicon'], 'de')
+                self.assertEqual(unnamed_kinds(one), unnamed_kinds(de))
+
     def test_no_findings(self):
         fixtures, examples = os.path.join(TOOLS, 'tests', 'fixtures'), os.path.join(REPO, 'examples')
         for path in (os.path.join(fixtures, 'english'), os.path.join(examples, 'hello-en'),
-                     os.path.join(fixtures, 'spanish'), os.path.join(examples, 'hello-es')):
+                     os.path.join(fixtures, 'spanish'), os.path.join(examples, 'hello-es'),
+                     os.path.join(fixtures, 'german'), os.path.join(examples, 'hello-de')):
             m = model.parse_project(path)
             self.assertEqual(check.check(m, lexicon.load(m['language'])), [])
 
@@ -215,6 +232,67 @@ class EnglishTest(unittest.TestCase):
                 self.assertNotEqual(model.term_key(a), model.term_key(b), a)
         finally:
             model.use_lexicon(lexicon.load('italiano'))
+
+    def test_plurals_in_german(self):
+        model.use_lexicon(lexicon.load('deutsch'))
+        try:
+            for one, others in (('Werkzeug', 'Werkzeuge Werkzeugen Werkzeugs'), ('Nachbar', 'Nachbarn'), ('Kategorie', 'Kategorien'),
+                                ('Vertrag', 'Verträge Verträgen Vertrages'), ('Handbuch', 'Handbücher Handbüchern Handbuchs'),
+                                ('Kundin', 'Kundinnen'), ('Mitglied', 'Mitglieder Mitgliedern'), ('Ergebnis', 'Ergebnisse Ergebnisses'),
+                                ('Startdatum', 'Startdaten'), ('Konto', 'Konten'), ('Gerät', 'Geräte Geräten'), ('Gelände', 'Geländes'),
+                                ('Name', 'Namen Namens'), ('Länge', 'Längen')):
+                for other in others.split():
+                    self.assertEqual(model.term_key(one), model.term_key(other), other)
+                    self.assertTrue(model.same_name(one, other), other)
+                    self.assertTrue(model.loose(one).fullmatch(other), other)
+            for a, b in (('Kauf', 'Käufer'), ('Spiel', 'Spieler'), ('Lehre', 'Lehrer'), ('Bild', 'Bildung'), ('Kunde', 'Kundin')):
+                self.assertNotEqual(model.term_key(a), model.term_key(b), a)
+                self.assertFalse(model.loose(a).fullmatch(b), a)
+            # Solo le parole minuscole si declinano come aggettivi.
+            self.assertTrue(all(model.loose('aktiv').fullmatch(x) for x in ('aktive', 'aktiven', 'aktiver', 'aktives', 'aktivem')))
+        finally:
+            model.use_lexicon(lexicon.load('italiano'))
+
+
+class GermanVerbTest(unittest.TestCase):
+    """In tedesco il verbo si divide, o sta in fondo alla frase."""
+
+    def setUp(self):
+        model.use_lexicon(lexicon.load('deutsch'))
+        self.addCleanup(model.use_lexicon, lexicon.load('italiano'))
+
+    def test_effects(self):
+        for text, kind, parts in (
+                ('eine Ausleihe wird mit Startdatum heute erstellt', 'Create', ('', 'Ausleihe mit Startdatum heute')),
+                ('eine Ausleihe erstellt wird', 'Create', ('', 'Ausleihe')),
+                ('der Status wird auf aktiv gesetzt', 'Set', ('der Status ', ' aktiv')),
+                ('die Ausleihe wird gelöscht', 'Delete', ('die Ausleihe ', '')),
+                # Vale il verbo della frase principale, e mai uno tra virgolette.
+                ('der Status wird auf aktiv gesetzt, wenn eine Ausleihe erstellt wird', 'Set',
+                 ('der Status ', ' aktiv, wenn eine Ausleihe erstellt wird')),
+                ('die Notiz wird auf "wird erstellt" gesetzt', 'Set', ('die Notiz ', ' "wird erstellt"'))):
+            with self.subTest(text=text):
+                self.assertEqual(model.classify_effect(text, model.Terms())['kind'], kind)
+                self.assertEqual(model.effect_parts(text), parts)
+
+    def test_navigation(self):
+        for text in ('zum Bildschirm Regal', 'zum Bildschirm Regal gehen', 'zurück zu Regal', 'zu Regal wechseln, wenn offen'):
+            self.assertEqual(model.parse_allows({'line': 1, 'text': text}, model.Terms()).get('target'), 'Regal', text)
+
+    def test_executed_action(self):
+        terms = model.Terms()
+        for name, cls in (('Mitglied', 'Actor'), ('Werkzeug', 'Concept'), ('Werkzeug ausleihen', 'Action')):
+            terms.define(name, cls, name, 'f', 1)
+        for text in ('ein Mitglied Werkzeug ausleihen mit Werkzeug "Bohrer" ausführt.',
+                     'ein Mitglied führt Werkzeug ausleihen mit Werkzeug "Bohrer" aus.'):
+            self.assertEqual(model._executed(text, terms), 'Werkzeug ausleihen')
+        self.assertIsNone(model._executed('ein Mitglied "ausführt" schreibt', terms))
+
+    def test_a_hyphen_makes_another_noun(self):
+        terms = model.Terms()
+        terms.define('E-Mail', 'Attribute', 'x', 'f', 1)
+        self.assertEqual([t for t, _ in terms.find('die E-Mail und die E-Mail-Adresse')[0]], ['E-Mail'])
+        self.assertFalse(model.loose('E-Mail').search('die E-Mail-Adresse'))
 
 
 class ExpectedTest(unittest.TestCase):

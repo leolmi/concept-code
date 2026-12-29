@@ -312,7 +312,8 @@
    "within": ["está en el período"],
    "inflectionEnding": ["a", "e", "o", "é", "s>", "eses>", "íses>í", "uses>ú", "z>c", "án>an", "én>en", "ín>in", "ón>on", "ún>un", "ágenes>agen", "ámenes>amen", "árgenes>argen", "ígenes>igen", "ímenes>imen", "órdenes>orden", "óvenes>oven", "úmenes>umen", "caracteres>carácter"],
    "stemDrop": [],
-   "pluralEnding": ["a>as", "e>es", "o>os", "o>as", "a>os", "á>ás", "é>és", "í>ís", "ó>ós", "ú>ús", "d>des", "j>jes", "l>les", "n>nes", "r>res", "s>ses", "y>yes", "z>ces", "án>anes", "én>enes", "ín>ines", "ón>ones", "ún>unes", "és>eses", "ís>íses", "ús>uses", "agen>ágenes", "amen>ámenes", "argen>árgenes", "igen>ígenes", "imen>ímenes", "orden>órdenes", "Orden>Órdenes", "oven>óvenes", "umen>úmenes", "arácter>aracteres"]
+   "pluralEnding": ["a>as", "e>es", "o>os", "o>as", "a>os", "á>ás", "é>és", "í>ís", "ó>ós", "ú>ús", "d>des", "j>jes", "l>les", "n>nes", "r>res", "s>ses", "y>yes", "z>ces", "án>anes", "én>enes", "ín>ines", "ón>ones", "ún>unes", "és>eses", "ís>íses", "ús>uses", "agen>ágenes", "amen>ámenes", "argen>árgenes", "igen>ígenes", "imen>ímenes", "orden>órdenes", "Orden>Órdenes", "oven>óvenes", "umen>úmenes", "arácter>aracteres"],
+   "adjectiveEnding": []
   },
   "Input": {
    "alias": ["llamado", "llamada", "llamados", "llamadas"],

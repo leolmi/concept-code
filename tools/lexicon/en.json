@@ -312,7 +312,8 @@
    "within": ["is within the period"],
    "inflectionEnding": ["ies>y", "sses>ss", "ss>ss", "us>us", "xes>x", "ches>ch", "shes>sh", "s>"],
    "stemDrop": [],
-   "pluralEnding": [">s", ">es", "y>ies"]
+   "pluralEnding": [">s", ">es", "y>ies"],
+   "adjectiveEnding": []
   },
   "Input": {
    "alias": ["called"],

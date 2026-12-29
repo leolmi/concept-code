@@ -49,6 +49,10 @@ BL = r"(?<![\wÀ-ÿ])"  # inizio di parola
 EDGE = ''.join('(?:(?<![%s])|(?![%s]))' % (x, x) for x in ('0-9A-Za-zÀ-ÖØ-öø-ÿ', 'ァ-ヺー'))
 UPPER, LOWER, LETTER = '[A-ZÀ-Ý]', '[a-zà-ÿ]', r'[^\W\d_]'
 STR = r'"(?:[^"\\]|\\.)*"'
+# Ciò che sta fra le due parti di una forma spezzata (`wird … erstellt`): mai dentro un testo tra virgolette.
+GAP = r'(?:"(?:[^"\\]|\\.)*"|[^";])*?'
+# In tedesco `E-Mail-Adresse` è un nome solo, e non parla del termine `E-Mail`.
+APART = (r'(?<!\w-)', r'(?!-\w)')
 PLACEHOLDER = re.compile(r'\{([^{}]+)\}')
 CARDS = {'atMostOne': '0..1', 'oneOrMore': '1..*', 'zeroOrMore': '0..*', 'twoOrMore': '2..*'}
 QUALIFIERS = ['optional', 'unique', 'assignedBySystem', 'format', 'partOf', 'aliases', 'plural']
@@ -87,9 +91,28 @@ def words(cls, ident):
 
 
 def alt(ws):
-    """Alternativa fra parole, senza distinguere maiuscole; dopo un apostrofo non serve lo spazio."""
-    parts = [re.escape(w) + ('' if w.endswith("'") else NL) for w in sorted(set(ws), key=len, reverse=True)]
+    """Alternativa fra parole, senza distinguere maiuscole; dopo un apostrofo non serve lo spazio.
+
+    Una forma può essere spezzata (`darf … nicht`). Quelle che seguono ciò che reggono (`… ausführt`) non stanno
+    qui: le dà `after`."""
+    parts = [(GAP + BL).join(re.escape(x) + ('' if x.endswith("'") else NL) for x in re.split(r'\s*…\s*', w))
+             for w in sorted(set(ws), key=len, reverse=True) if not w.startswith('…')]
     return adapt('(?i:%s)' % '|'.join(parts)) if parts else '(?!)'
+
+
+def after(ws):
+    """Alternativa fra le parole che seguono ciò che reggono: `… ausführt`, il verbo in fondo alla frase."""
+    return alt([w.lstrip('… ') for w in ws if w.startswith('…')])
+
+
+def _split_forms(ws):
+    """Le forme di una lista, una regex l'una: in quelle spezzate il gruppo 1 è ciò che sta in mezzo."""
+    out = []
+    for w in ws:
+        a, gap, b = (x.strip() for x in w.partition('…'))
+        if a and gap and b:
+            out.append(_re('%s(%s)%s' % (alt([a]), GAP, BL + alt([b]))))
+    return out
 
 
 def _pattern(w):
@@ -131,6 +154,7 @@ def use_lexicon(lex):
     F['loose'] = {}  # termine -> regex, per `loose`
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
+    F['adjectives'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'adjectiveEnding')]
     F['card'] = {w.lower(): ident for ident in CARDS for w in words('Attribute', ident)}
     F['range'] = [_pattern(w) for w in words('Attribute', 'range')]
     F['article'] = _re(r'^(?:(?P<card>%s)\s*|(?P<range>%s)\s*|(?P<one>%s)\s*)' % (
@@ -144,11 +168,12 @@ def use_lexicon(lex):
     F['expectation'] = _re('^' + r('expectation'))
     F['constraint'] = _re(BL + r('constraint'))
     F['change'] = _re(BL + r('change'))
-    F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s+%s\s+(?P<term>.+?)\s+%s\s+(?P<cond>.+)$' % (
+    F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s+%s\s+(?P<term>.+?),?\s+%s\s+(?P<cond>.+)$' % (
         F['indef'], F['copula'], r('when')), re.S)
     F['derived'] = _re(r'^%s\s*(.+?)\s+%s\s*(?:(?:%s|%s|%s)\s*)*[A-ZÀ-Ý]\S*\s+%s' % (
         F['def'], F['ofArt'], F['indef'], F['every'], F['new'], F['copula']))
-    F['effects'] = [(ident[0].upper() + ident[1:], alt(ws)) for ident, ws in _CTX['values'].get('Effect', {}).items()]
+    F['effects'] = [(ident[0].upper() + ident[1:], alt([w for w in ws if '…' not in w]), _split_forms(ws))
+                    for ident, ws in _CTX['values'].get('Effect', {}).items()]
     F['outcomes'] = re.escape(_label(lex, 'Capability', 'outcomes') or 'outcomes:')
     F['anyone'] = _re('^' + alt(words('Action', 'anyone')))
     F['let'] = _re(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ÿ]+ [A-ZÀ-Ý]\S*)*)' % (
@@ -157,7 +182,8 @@ def use_lexicon(lex):
         # Il nome finisce dove comincia ciò che se ne dice.
         F['let'] = _re(r'^%s\s*(?:%s\s*)?(\S+?)(?=\s*(?:%s|[,.]|$))' % (alt(words('Procedure', 'let')), F['def'], F['copula']))
     F['schedule'] = _re(r'^%s\s+(?:%s|\d+)' % (F['every'], alt(words('Reaction', 'scheduleUnit'))))
-    F['navigate'] = _re(r'^%s\s+(.+?)(?:[,;.]|$)' % alt(words('Screen', 'navigate')))
+    F['navigate'] = _re(r'^%s\s+(.+?)(?:[,;.]|$)' % alt([w for w in words('Screen', 'navigate') if '…' not in w]))
+    F['navigateSplit'] = [re.compile('^' + rx.pattern) for rx in _split_forms(words('Screen', 'navigate'))]
     c = lambda i: alt(words('Confirmation', i))  # noqa: E731
     F['confirm'] = _re(r'%s\s*(%s)(?:,?\s*%s\s+([^;]+))?' % (c('withConfirmation'), STR, c('if')))
     F['warnings'] = _re(c('withWarnings'))
@@ -166,6 +192,7 @@ def use_lexicon(lex):
     e = lambda i: alt(words('Example', i))  # noqa: E731
     F['givenFrom'] = _re(r'^%s\s*"((?:[^"\\]|\\.)*)"(,\s*%s)?\.?$' % (e('sameAs'), e('andAlso')))
     F['executes'] = _re(r'%s%s\s+(.+?)(?:\s+%s|\.$|$)' % (BL, e('executes'), F['with']))
+    F['executed'] = _re(BL + after(words('Example', 'executes')))
     F['rejected'] = _re(r'^%s(?:\s+%s\s*(%s))?\.?$' % (e('rejected'), F['with'], STR))
     F['returned'] = _re(r'^%s\s+(.+?)\.?$' % e('returned'))
 
@@ -334,7 +361,12 @@ class Terms:
 
     @staticmethod
     def _joined(text, toks):
-        """Senza spazi le parole sono caratteri: quelli di un termine sono di seguito, senza segni in mezzo."""
+        """Senza spazi le parole sono caratteri: quelli di un termine sono di seguito, senza segni in mezzo.
+        Dove i sostantivi si compongono con il trattino, un termine non è parte di un altro nome (`APART`)."""
+        if F['capitals'] == 'nouns' and not re.match(APART[1], text[toks[-1][1] + len(toks[-1][0]):]):
+            return False
+        if F['capitals'] == 'nouns' and re.search(r'\w-$', text[:toks[0][1]]):
+            return False
         return F['spaces'] or not any(text[a + len(w):b].strip() for (w, a), (_, b) in zip(toks, toks[1:]))
 
     def find(self, text, scope=None, written=False):
@@ -532,64 +564,73 @@ def condition_name(term):
 def loose(term):
     """Regex di un termine in ogni sua flessione, con le desinenze del lessico: `aperta`, `aperte`; `Figlio`, `Figli`."""
     if term not in F['loose']:
-        F['loose'][term] = _re(r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b')
+        before, end = APART if F['capitals'] == 'nouns' else ('', '')
+        F['loose'][term] = _re(before + r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b' + end)
     return F['loose'][term]
 
 
 def _inflected(w):
     ends = F['endings']
+    # Dove i sostantivi sono maiuscoli, una parola minuscola si declina come un aggettivo: `aktiv`, `aktiven`.
+    adjective = {w[:len(w) - len(s)] + p for s, p in F['adjectives'] if w.endswith(s)} if w.islower() else ()
     stem = w[:-1] if ends and w[-1] in ends else w
     forms = {w[:len(w) - len(s)] + p for s, p in F['plurals'] if w.endswith(s)}
     # Dal plurale al singolare solo se è davvero lo stesso termine: `Status` non è il plurale di `Statu`.
     forms |= {x for s, p in F['plurals'] if w.endswith(p) for x in [w[:len(w) - len(p)] + s] if word_key(x) == word_key(w)}
+    forms.update(adjective)
     whole = re.escape(stem) + ('[%s]?' % re.escape(ends) if ends else '')
     more = sorted((x for x in forms if not re.fullmatch(whole, x)), key=lambda x: (-len(x), x))
     return '(?:%s)' % '|'.join([re.escape(x) for x in more] + [whole])
 
 
 def _effect_marker(text):
-    """La sottoclasse dell'effetto: prima le parole che aprono la frase, poi quelle al suo interno."""
-    for anchored in (True, False):
-        for kind, form in F['effects']:
-            m = re.match(form, text) if anchored else re.search(adapt(BL + form), text)
-            if m:
-                return kind, m
-    return None, None
+    """La sottoclasse dell'effetto, con il testo prima e dopo la parola che la dice: prima le parole che aprono la
+    frase, poi quelle al suo interno. Di una forma spezzata (`wird … erstellt`) ciò che sta in mezzo viene dopo."""
+    found, bare = [], QUOTED.sub(lambda q: ' ' * len(q.group()), text)  # un verbo tra virgolette non è l'effetto
+    for kind, form, split in F['effects']:
+        m = re.match(form, text)
+        if m:
+            return kind, '', text[m.end():]
+        found += [(m, kind, '') for m in [re.search(adapt(BL + form), bare)] if m]
+        found += [(m, kind, text[m.start(1):m.end(1)]) for rx in split for m in [re.search(adapt(BL) + rx.pattern, bare)] if m]
+    if not found:
+        return None, text, ''
+    m, kind, middle = found[0]
+    if any(split for _, _, split in F['effects']):
+        # Conta la forma che si chiude prima: in `wird auf X gesetzt, wenn … erstellt wird` è `gesetzt`.
+        m, kind, middle = min(found, key=lambda x: x[0].end())
+    return kind, text[:m.start()], middle.rstrip() + text[m.end():]
 
 
-def _created(text, m):
+def _created(before, rest):
     """Che cosa c'è prima di un effetto `Create`, e il concetto creato con ciò che lo segue (None se non si riconosce)."""
-    before, rest = text[:m.start()], text[m.end():]
     cm = re.match(r'\s*%s\s*(.+)$' % F['indef'], rest)
     if cm:
         return before, cm.group(1).strip().rstrip('.')
     # `a Loan is created with …`: il concetto sta prima della parola che dice l'effetto.
     cm = re.search(r'(?:^|[,:;]\s*)%s\s*([^,:;]+?)\s*$' % F['indef'], before)
     if cm:
-        return text[:cm.start()], (cm.group(1) + rest).strip().rstrip('.')
+        return before[:cm.start()], (cm.group(1) + rest).strip().rstrip('.')
     return before, None
 
 
 def effect_parts(text):
     """Il testo di un effetto prima e dopo la parola che dice quale è; per `Create`, dopo c'è il concetto creato."""
-    kind, m = _effect_marker(text)
-    if not kind:
-        return text, ''
+    kind, before, rest = _effect_marker(text)
     if kind == 'Create':
-        before, subject = _created(text, m)
-        return before, subject or text[m.end():]
-    return text[:m.start()], text[m.end():]
+        before, subject = _created(before, rest)
+        return before, subject or rest
+    return before, rest
 
 
 def classify_effect(text, terms):
     e = {'text': text, 'kind': None}
-    kind, m = _effect_marker(text)
+    kind, before, rest = _effect_marker(text)
     if kind:
         if True:
             e['kind'] = kind
-            rest = text[m.end():]
             if kind == 'Create':
-                subject = _created(text, m)[1]
+                subject = _created(before, rest)[1]
                 if subject:
                     e['subject'] = subject
             elif kind == 'Set':
@@ -599,7 +640,7 @@ def classify_effect(text, terms):
                 refs, _ = terms.find(rest)
                 if re.match(adapt(r'\s*%s\s+[A-ZÀ-Ý]' % F['of']), rest):
                     # `the Mail is asked to Send …`: dopo c'è già la capacità, il sistema sta prima.
-                    refs = terms.find(text[:m.start()])[0][-1:] or refs
+                    refs = terms.find(before)[0][-1:] or refs
                 if refs:
                     e['system'] = refs[0][0]
                 cm = re.search(adapt(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with'])), rest)
@@ -643,7 +684,7 @@ def parse_capabilities(item):
 def parse_allows(item, terms):
     text = item['text']
     a = {'line': item['line'], 'text': text}
-    nm = F['navigate'].match(text)
+    nm = next((m for rx in F['navigateSplit'] for m in [rx.match(text)] if m), None) or F['navigate'].match(text)
     if nm:
         a['kind'] = 'Navigation'
         a['target'] = nm.group(1).strip()
@@ -685,6 +726,19 @@ def rejected_message(text):
     return rm.group(1)[1:-1].replace('\\"', '"') if rm.group(1) else True
 
 
+def _executed(text, terms):
+    """L'azione che un esempio esegue: dopo la parola che lo dice, o prima se il verbo sta in fondo."""
+    em = F['executes'].search(text)
+    if em:
+        return next((r[0] for r in terms.find(em.group(1))[0]), None)
+    em = F['executed'].search(strip_literals(text))
+    for term, _, written, cls in terms.find(text[:em.start()], written=True)[0] if em else ():
+        names = [n for n, d in terms.defs.get(term_key(term), {}).get('names', []) if d['class'] in ('Action', 'Query')]
+        if any(cls in (None, 'Action', 'Query') and (not written or n.lower() == written.lower()) for n in names):
+            return term
+    return None
+
+
 def parse_example(sub, terms):
     ex = {'name': sub['title'], 'line': sub['line']}
     for b in sub['blocks']:
@@ -700,11 +754,9 @@ def parse_example(sub, terms):
                 ex['given'] = entries(v)
             elif prop == 'when':
                 ex['when'] = v.get('text', '')
-                em = F['executes'].search(ex['when'])
-                if em:
-                    refs, _ = terms.find(em.group(1))
-                    if refs:
-                        ex['executes'] = refs[0][0]
+                done = _executed(ex['when'], terms)
+                if done:
+                    ex['executes'] = done
             elif prop == 'then':
                 ex['then'] = entries(v)
                 for t in ex['then']:
