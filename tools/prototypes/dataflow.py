@@ -1,0 +1,294 @@
+"""PROTOTIPO: chi scrive, legge, mostra e manda fuori ogni singolo dato di un programma Concept Code.
+
+Un dato è un attributo di un concetto, oppure un valore calcolato da una regola (`Data di scadenza`,
+`scaduto`). Le citazioni si riconoscono dalle forme del linguaggio (`Titolo del Libro della Copia`,
+`il Prestito è scaduto`); ciò che non si riconosce resta un collegamento al concetto intero.
+"""
+import re
+
+from conceptlib.map import _items, _loose
+from conceptlib.model import rejection
+
+PREP = r"(?:d(?:i|el|ello|ella|ei|egli|elle)\s+(?:un[oa]?\s+|un')?|dell'\s*)"
+ART = r"(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|l'\s*|un'\s*)?"
+OF = re.compile(r"(?:\s+[a-zà-ù]+){0,3}?\s+" + PREP)
+JOIN = re.compile(r"(?:\s*,\s*|\s+(?=(?:e|ed|o|alla|al)\s))(?:(?:e|ed|o|alla|al)\s+)?" + ART)
+WITH = re.compile(r"\s+con\s+" + ART)
+HAS = re.compile(r"\s.*\b(?:ha|hanno|avere|con)\b[^,;:]*")
+SAME = re.compile(r"\s+(?:ha|hanno|avere)\s+.*\bstess[oaie]\s+")
+
+
+class Data:
+    def __init__(self, m):
+        self.prog = [e for e in m['elements'] if e['area'] == 'program']
+        self.by_id = {e['id']: e for e in m['elements']}
+        self.owners = {e['name']: e for e in self.prog if e['class'] in ('Concept', 'Value')}
+        self.data, self.alias, self.hidden = {}, {}, {}
+        self.conditions = []  # (soggetto, termine, dato)
+        for n, e in self.owners.items():
+            for a in e.get('attributes', []):
+                back = self._concept(a['name'])
+                if a.get('cardinality', '').endswith('*') and back and any(
+                        self._concept(b['name']) == n for b in self.owners[back].get('attributes', [])):
+                    self.alias[(n, back)] = (back, n)  # `Copie` del Libro è l'altro verso di `Libro` della Copia
+                    continue
+                text = next((i['text'] for i in _items(e, 'attributes') if i['line'] == a['line']), '')
+                self._add(n, a['name'], text, e, a['line'], system=bool(a.get('assignedBySystem')), type=a.get('type', ''))
+            if e.get('states'):
+                for s in e['states']:
+                    self.conditions.append((n, s, (n, 'Stato')))
+        todo = []
+        for t in m['terms']:
+            for d in t['definedBy']:
+                e = self.by_id.get(d['owner'], {})
+                src = next((i['text'] for i in _items(e, 'rules') if i['line'] == d['line']), None)
+                if not d.get('derived') or not src:
+                    continue
+                head = re.match(r".*?%s\s+%s(?:nuov[oa]\s+)?([^\s,.]+)" % (_loose(t['text']).pattern, PREP), src)
+                subject = self._concept(head.group(1)) if head else e['name'] if e['name'] in self.owners else None
+                body = re.split(r'\s(?:è|sono)\s', src, maxsplit=1)
+                if subject and len(body) > 1 and (subject, t['text']) not in self.data:
+                    self._add(subject, t['text'], src, e, d['line'], derived=True)
+                    todo.append(((subject, t['text']), body[1]))
+        for e in self.prog:
+            for r in e.get('rules', []):
+                if r.get('kind') == 'NamedCondition':
+                    term = re.split(r"\s+\w+\s+un(?:[oa]?\s|')", r['term'])[0]
+                    subject = self._concept(r['subject'])
+                    if subject:
+                        self._add(subject, term, r['text'], e, r['line'], derived=True)
+                        self.conditions.append((subject, term, (subject, term)))
+                        todo.append(((subject, term), subject + ' ' + r['condition']))
+        names = {a for n, a in self.data if not any(c[2] == (n, a) and c[1] == a for c in self.conditions)}
+        self.names = sorted(names | set(self.owners), key=lambda x: (-len(x), x))
+        for key, body in todo:
+            self.data[key]['deps'] = sorted(set(self.cited(body, key[0])) - {key})
+
+    def _concept(self, word):
+        return next((n for n in self.owners if _loose(n).fullmatch(word)), None)
+
+    def _add(self, owner, name, text, e, line, derived=False, **more):
+        self.data.setdefault((owner, name), dict({'text': text, 'file': e['file'], 'line': line, 'derived': derived,
+                                                  'deps': [], 'stored': self.owners[owner]['class'] == 'Concept'}, **more))
+
+    def _relation(self, x, y):
+        """`Copia del Prestito`, `Prestiti del Socio`: l'attributo che tiene insieme i due."""
+        for a, b in ((y, x), (x, y)):
+            if (a, b) in self.alias:
+                return self.alias[(a, b)]
+            if (a, b) in self.data:
+                return a, b
+        return None
+
+    def cited(self, text, ctx=None, inputs=()):
+        """I dati citati, nell'ordine. `ctx`: il concetto di cui si parla; `inputs`: i nomi chiesti all'attore."""
+        text = re.sub(r'"[^"]*"', lambda q: '"' + ' ' * (len(q.group()) - 2) + '"', rejection(text)[0] or text)
+        hits, taken = [], []
+        for n in self.names:
+            for h in _loose(n).finditer(text):
+                if not any(a < h.end() and h.start() < b for a, b in taken):
+                    taken.append(h.span())
+                    hits.append((h.start(), h.end(), n))
+        hits.sort()
+        out = []
+
+        def has(owner, a):
+            return owner and (owner, a) in self.data
+        for i, (start, end, n) in enumerate(hits):
+            gap = text[end:hits[i + 1][0]] if i + 1 < len(hits) else ''
+            after = hits[i + 1][2] if i + 1 < len(hits) else None
+            before = text[hits[i - 1][1]:start] if i else ''
+            if n in self.owners:
+                if after in self.owners and (OF.fullmatch(gap) or HAS.fullmatch(gap)):
+                    out.append((start, self._relation(n, after)))
+                elif after and (after, n) in self.data and OF.fullmatch(gap):
+                    out.append((start, (after, n)))
+                if ctx and re.search(r"\bha\s+un\w*[\s']\s*$", before):
+                    out.append((start, self._relation(n, ctx)))
+                continue
+            # `il Nome e il Cognome del Socio`: il proprietario è quello in fondo all'elenco.
+            j = i
+            while j + 1 < len(hits) and hits[j + 1][2] not in self.owners and JOIN.fullmatch(text[hits[j][1]:hits[j + 1][0]]):
+                j += 1
+            owner = hits[j + 1][2] if j + 1 < len(hits) and OF.fullmatch(text[hits[j][1]:hits[j + 1][0]]) else None
+            if re.match(r'\s+indicat[oaie]\b', text[end:]):
+                continue  # il valore dato dall'attore
+            if owner and not has(owner, n):
+                # `Nome dell'Autista`: l'Autista è un Genitore.
+                owner = next((self._concept(v.get('type') or '-') for (o, a), v in self.data.items() if a == owner), None)
+            if not has(owner, n):
+                if n in inputs and not SAME.fullmatch(before):
+                    continue
+                chain = []
+                if i and WITH.fullmatch(before):
+                    # `un Annullamento dell'Allenamento della Corsa con Data`: conta il primo della catena che ce l'ha.
+                    p = i - 1
+                    while p and OF.fullmatch(text[hits[p - 1][1]:hits[p][0]]):
+                        p -= 1
+                    chain = [h[2] for h in hits[p:i]]
+                near = chain + [h[2] for h in hits[:i][::-1]] + [ctx] + [h[2] for h in hits[i + 1:]]
+                owner = next((o for o in near if has(o, n)), None)
+                if not owner:
+                    every = [o for o, a in self.data if a == n]
+                    owner = every[0] if len(every) == 1 else None
+            if owner:
+                out.append((start, (owner, n)))
+                for p in range(1, i):
+                    # `i Genitori e i Figli, ordinati per Nome`: il Nome di tutti e due.
+                    if hits[p][2] == owner and has(hits[p - 1][2], n) and JOIN.fullmatch(text[hits[p - 1][1]:hits[p][0]]):
+                        out.append((start, (hits[p - 1][2], n)))
+        for subject, term, key in self.conditions:
+            rx = re.compile(_loose(subject).pattern + r"(?:\s+" + PREP + r"[A-Z]\w+)*(?:\s+(?:non|è|sono|ancora|già))*\s+("
+                            + _loose(term).pattern + ')')
+            found = rx.search(text)
+            if not found and len({c[2] for c in self.conditions if c[1] == term}) == 1 and _loose(subject).search(text):
+                found = _loose(term).search(text)
+            if found:
+                at = found.start(1) if found.lastindex else found.start()
+                if not any(a <= at < b for a, b in taken):
+                    out.append((at, key))
+        return list(dict.fromkeys(k for _, k in sorted((x for x in out if x[1]), key=lambda x: x[0])))
+
+    def visible(self, keys):
+        """I dati di un Valore non stanno in nessuna informazione: al loro posto quelli da cui dipendono."""
+        out, todo, seen = [], list(keys), set()
+        while todo:
+            k = todo.pop(0)
+            if k in seen:
+                continue
+            seen.add(k)
+            if self.data[k]['stored']:
+                out.append(k)
+            else:
+                todo = self.data[k]['deps'] + todo
+        return list(dict.fromkeys(out))
+
+
+def key_id(k):
+    return 'Concept:%s#%s' % k
+
+
+def build(m, d):
+    """`d`: i dati di `concept map`. Restituisce i dati e gli usi: chi, quale dato, come, dove è scritto."""
+    D = Data(m)
+    uses = []
+
+    def use(part, keys, role, text, element, line, source=()):
+        for k in D.visible(keys):
+            u = {'part': part, 'data': key_id(k), 'role': role, 'text': text, 'file': D.by_id[element]['file'], 'line': line,
+                 'from': [key_id(x) for x in D.visible(source) if x != k]}
+            if u not in uses:
+                uses.append(u)
+
+    procedures = {e['name']: e for e in D.prog if e['class'] == 'Procedure'}
+    messages = [e for e in D.prog if e['class'] == 'Message']
+    systems = [e for e in D.prog if e['class'] == 'ExternalSystem']
+    first = lambda text: next((n for _, n in sorted((h.start(), n) for n in D.owners for h in [_loose(n).search(text)] if h)), None)  # noqa: E731
+
+    def called(text, seen=()):
+        """I dati che leggono i procedimenti citati."""
+        out = []
+        for n, p in procedures.items():
+            if n in text and n not in seen:
+                ctx = next((first(i['text']) for i in _items(p, 'receives')), None)
+                for it in _items(p, 'steps'):
+                    out += D.cited(it['text'], ctx) + called(it['text'], seen + (n,))
+        return out
+
+    def effects(part, e, ctx, inputs, asked):
+        for x in e.get('effects', []):
+            text, kind = x['text'], x.get('kind')
+            tell = lambda keys, role, src=(): use(part, keys, role, text, e['id'], x['line'], src)  # noqa: E731
+            if kind == 'Set':
+                left, right = re.split(r'\sdiventa\w*\s', text, maxsplit=1)
+                goal, *way = D.cited(left, ctx) or [None]
+                src = D.cited(right, ctx, inputs) + called(right)
+                src = [k for k in src if k != goal or k[1] not in inputs]
+                tell(src, 'calcola')
+                tell(way, 'usa')
+                if goal:
+                    tell([goal], 'cambia', src)
+            elif kind == 'Create':
+                pre, subject = re.split(r'\bsi crea(?:no)?\s+', text, maxsplit=1)
+                made = first(subject)
+                tell(D.cited(pre, ctx, inputs), 'sceglie')
+                if D.owners.get(made, {}).get('class') != 'Concept':
+                    continue
+                rest = re.split(r'\scon\s', subject, maxsplit=1)
+                mine = sorted((a for o, a in D.data if o == made and not D.data[(o, a)]['derived']), key=len, reverse=True)
+                given = {}
+                for part_text in re.split(r',\s*|\se\s(?=[A-Z])', rest[1] if len(rest) > 1 else ''):
+                    name = next((a for a in mine if re.match(re.escape(a) + r'\b', part_text)), None)
+                    if name:
+                        given[name] = D.cited(part_text[len(name):], ctx, inputs) + called(part_text)
+                    elif re.search(r'\bi dati\b', part_text):
+                        whole = any(re.search(r'\bi dati d', t) for t in asked)
+                        for a in mine:
+                            info = D.data[(made, a)]
+                            if (whole and not info['system'] and a != 'Stato') or any(_loose(a).search(t) for t in asked):
+                                given.setdefault(a, [])
+                for a in mine:
+                    if a in given:
+                        tell(given[a], 'calcola')
+                        tell([(made, a)], 'crea', given[a])
+                    elif D.data[(made, a)]['system'] or (a == 'Stato' and D.owners[made].get('states')):
+                        tell([(made, a)], 'crea')
+            elif kind == 'Delete':
+                tell(D.cited(text, ctx, inputs), 'sceglie')
+            elif kind == 'Send':
+                tell(D.cited(text, ctx), 'manda')
+                to = first(text)
+                for s in systems:
+                    if not re.search(r'\b%s\b' % re.escape(s['name']), text):
+                        continue
+                    # `Invia messaggio a un indirizzo email`: serve l'attributo di quel tipo del destinatario.
+                    for block in s.get('clauses', {}).values():
+                        for c in block:
+                            for it in c.get('items', []):
+                                for (o, a), info in D.data.items():
+                                    if o == to and info.get('type') and info['type'] in it['text']:
+                                        use(part, [(o, a)], 'manda', it['text'], s['id'], it['line'])
+                for msg in messages:
+                    if re.search(r'\b%s\b' % re.escape(msg['name']), text):
+                        for p in ('subject', 'text'):
+                            for it in _items(msg, p):
+                                for hole in re.findall(r'\{([^}]*)\}', it['text']):
+                                    use(part, D.cited(hole, ctx), 'manda', '{%s}' % hole, msg['id'], it['line'])
+
+    for e in D.prog:
+        if e['class'] == 'Action':
+            part, a = 'a:' + e['name'], d['actions'][e['name']]
+            asked = [i['text'] for i in a['inputs']]
+            inputs = [n for o, n in D.data if any(_loose(n).search(t) for t in asked)]
+            ctx = first(asked[0]) if asked else None
+            for c in a['checks'] + a['inherited']:
+                own = D.by_id[c['element']]
+                if c in a['inputs'] or any(x['line'] == c['line'] and not x.get('unique') for x in own.get('attributes', [])):
+                    continue  # controlla ciò che l'attore scrive, non un dato conservato
+                use(part, D.cited(c['text'], ctx if own is e else own['name'], inputs if own is e else ()), 'controlla',
+                    c['text'], c['element'], c['line'])
+            effects(part, e, ctx, inputs, asked)
+            for it in _items(e, 'returns'):
+                use(part, D.cited(it['text'], ctx), 'mostra', it['text'], e['id'], it['line'])
+        elif e['class'] in ('Query', 'ExposedService'):
+            part = ('q:' if e['class'] == 'Query' else 's:') + e['name']
+            ctx = next((first(i['text']) for p in ('lists', 'responds') for i in _items(e, p)), None)
+            for p, role in (('receives', 'sceglie'), ('lists', 'sceglie'), ('orderedBy', 'ordina'), ('forEach', 'mostra'),
+                            ('responds', 'mostra')):
+                for it in _items(e, p):
+                    use(part, D.cited(it['text'], ctx), role, it['text'], e['id'], it['line'])
+        elif e['class'] == 'Reaction':
+            part, each = 'r:' + e['name'], e.get('forEachOf') or ''
+            trigger = next((i['text'] for i in _items(e, 'trigger')), '')
+            ctx = first(each) or first(trigger)
+            if each:
+                use(part, D.cited(each, ctx), 'sceglie', each, e['id'], e['clauses']['forEach'][0]['line'])
+            effects(part, e, ctx, (), [])
+        elif e['class'] == 'Screen':
+            for it in _items(e, 'shows'):
+                if not re.search(r"\brisultato d", it['text']):
+                    use(e['id'], D.cited(it['text'], e.get('about')), 'mostra', it['text'], e['id'], it['line'])
+    data = [{'id': key_id(k), 'concept': 'Concept:' + k[0], 'name': k[1], 'text': v['text'], 'file': v['file'], 'line': v['line'],
+             'derived': v['derived'], 'type': v.get('type', ''), 'deps': [key_id(x) for x in D.visible(v['deps']) if x != k]}
+            for k, v in D.data.items() if v['stored']]
+    return data, uses
