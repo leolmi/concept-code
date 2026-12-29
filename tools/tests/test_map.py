@@ -1,5 +1,4 @@
-"""Test della mappa: `python -I tools/tests/run.py`."""
-import json
+"""Test dei dati della mappa: `python -I tools/tests/run.py`."""
 import os
 import re
 import shutil
@@ -105,13 +104,6 @@ class MapTest(unittest.TestCase):
         self.assertIn('WRN12: azione in nessuna funzionalità', texts)
         self.assertEqual([t['actions'] for t in d['features'] if t.get('loose')], [['Ritira auto']])
         self.assertTrue(any(t.get('loose') and t['actions'] == ['Ritira auto'] for t in d['tasks']))
-
-    def test_page(self):
-        html = conceptmap.as_html(self.d, CARPOOL, os.path.join(CARPOOL, 'concept-map.html'))
-        data = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
-        self.assertEqual(data['program']['name'], 'Passaggi')
-        self.assertEqual(data['root'], '.')
-        self.assertEqual(html, conceptmap.as_html(build(CARPOOL), CARPOOL, os.path.join(CARPOOL, 'concept-map.html')))
 
     def test_two_actors(self):
         d = build(LIBRARY)

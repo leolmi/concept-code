@@ -5,7 +5,7 @@ Uso:
   python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato (ERR, WRN, INT, FMT)
   python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
   python -I tools/concept.py map <progetto> [--out <file>]      mappa da esplorare nel browser (concept-map.html)
-  python -I tools/concept.py atlas <progetto> [--out <file>]    cartina: lo schema di tutto il programma (concept-atlas.html)
+  python -I tools/concept.py map <progetto> --open              ... accesa: apre i file con il programma predefinito
   python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
                                                            (o modelli salvati con `parse --out`)
   python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
@@ -16,10 +16,11 @@ Solo libreria standard; risultati deterministici.
 import json
 import os
 import sys
+import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from conceptlib import atlas, check, diff, index, lexicon, map as conceptmap, model  # noqa: E402
+from conceptlib import check, diff, index, lexicon, live, mappage, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 
@@ -98,26 +99,28 @@ def main(argv):
             _emit(json.dumps(ix, ensure_ascii=False, indent=1) + '\n', out)
         return 0
     if cmd == 'map':
+        lit = '--open' in args
+        args = [a for a in args if a != '--open']
         if len(args) != 1:
-            print('uso: concept.py map <progetto> [--out <file>]')
+            print('uso: concept.py map <progetto> [--out <file>] | concept.py map <progetto> --open')
             return 2
+        if lit:
+            server, url = live.server(args[0])
+            print('mappa accesa: %s\nCtrl+C per spegnerla' % url, flush=True)
+            webbrowser.open(url)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                server.server_close()
+            return 0
         m = model.parse_project(args[0])
         out = out or os.path.join(args[0], 'concept-map.html')
-        data = conceptmap.build(m, args[0], lexicon.load(m['language']))
-        write_text(out, conceptmap.as_html(data, args[0], out))
-        print('scritto %s: %d compiti, %d azioni, %d punti da rivedere'
-              % (out, sum(1 for t in data['tasks'] if not t.get('loose')), len(data['actions']), len(data['gaps'])))
-        return 0
-    if cmd == 'atlas':
-        if len(args) != 1:
-            print('uso: concept.py atlas <progetto> [--out <file>]')
-            return 2
-        m = model.parse_project(args[0])
-        out = out or os.path.join(args[0], 'concept-atlas.html')
-        data = atlas.build(m, args[0], lexicon.load(m['language']))
-        write_text(out, atlas.as_html(data, args[0], out))
-        print('scritto %s: %d elementi, %d dati, %d fili, %d esempi'
-              % (out, len(data['nodes']), len(data['data']), len(data['wires']), len(data['examples'])))
+        data = mappage.build(m, args[0], lexicon.load(m['language']))
+        write_text(out, mappage.as_html(data))
+        print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere'
+              % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps'])))
         return 0
     if cmd == 'diff':
         md = '--md' in args

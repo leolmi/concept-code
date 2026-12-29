@@ -1,4 +1,4 @@
-"""Test della cartina: `python -I tools/tests/run.py`."""
+"""Test della pagina della mappa: `python -I tools/tests/run.py`."""
 import json
 import os
 import re
@@ -8,7 +8,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import atlas, lexicon, model  # noqa: E402
+from conceptlib import lexicon, mappage, model  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 LIBRARY = os.path.join(EXAMPLES, 'library')
@@ -17,10 +17,10 @@ CARPOOL = os.path.join(EXAMPLES, 'carpool')
 
 def build(path):
     m = model.parse_project(path)
-    return atlas.build(m, path, lexicon.load(m['language']))
+    return mappage.build(m, path, lexicon.load(m['language']))
 
 
-class AtlasTest(unittest.TestCase):
+class MapPageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library, cls.carpool = build(LIBRARY), build(CARPOOL)
@@ -34,6 +34,11 @@ class AtlasTest(unittest.TestCase):
     def stop(self, d, x, run=0):
         k = x['runs'][run]['stop']
         return None if k is None else next(n for n in d['nodes'] if n['id'] == x['part'])['stops'][k]
+
+    def test_every_element_starts_with_its_name(self):
+        for d in (self.library, self.carpool):
+            for i, e in d['elements'].items():
+                self.assertIn(e['name'], e['source'][0])
 
     def test_wires_join_nodes_and_data(self):
         for d in (self.library, self.carpool):
@@ -78,20 +83,49 @@ class AtlasTest(unittest.TestCase):
         still = self.example(self.library, 'Sistema fermo per tutto il giorno')
         self.assertEqual((still['part'], still['actor'], still['runs'][0]['silent']), ('r:Promemoria di scadenza', None, True))
         self.assertFalse(self.example(self.library, 'Promemoria solo a chi scade fra 3 giorni')['runs'][0]['silent'])
-        self.assertNotIn('Multe', [x['name'] for x in self.library['examples']])  # un procedimento non è sulla cartina
+        self.assertNotIn('Multe', [x['name'] for x in self.library['examples']])  # un procedimento non è sullo schema
+
+    def test_every_element_has_a_place(self):
+        for d in (self.library, self.carpool):
+            places = {n['id'] for n in d['nodes']} | {f['id'] for f in d['features']} | {'compito:%d' % k for k in range(len(d['tasks']))}
+            for i, e in d['elements'].items():
+                self.assertTrue(e['to'] in places or e['to'] == '' or (e['to'] == i and 'text' in e), i)
+                self.assertLessEqual(set(e['usedBy']) | {u for r in e['rules'] for u in r['users']}, set(d['elements']))
+        e = self.library['elements']
+        self.assertEqual((e['Program:Biblioteca']['to'], e['Action:Presta copia']['to']), ('', 'a:Presta copia'))
+        self.assertIn('### Multe', e['Procedure:Calcola multa']['source'])  # non è sullo schema: si apre con il suo testo
+        self.assertEqual(e['Procedure:Calcola multa']['usedBy'], ['Action:Restituisci copia'])
+
+    def test_what_to_review_after_a_change(self):
+        rules = {r['term']: r['users'] for r in self.library['elements']['Concept:Prestito']['rules']}
+        self.assertIn('Screen:Banco', rules['scaduto'])
+        self.assertNotIn('Action:Restituisci copia', rules['scaduto'])
+        self.assertIn('Reaction:Figlio tolto', self.carpool['elements']['Action:Togli figlio']['usedBy'])
+
+    def test_meanings_beside_the_checks(self):
+        stops = next(n for n in self.library['nodes'] if n['id'] == 'a:Presta copia')['stops']
+        said = {s['text']: [c['term'] for c in s['means']] for s in stops}
+        self.assertEqual(said['il Socio non ha Prestiti scaduti'], ['scaduto', 'attivo', 'Data di scadenza'])
+        self.assertEqual(said['la Copia è disponibile'], [])
+
+    def test_program_card_and_gaps(self):
+        d = self.library
+        self.assertTrue(d['intent'] and d['outOfScope'] and d['profiles'] and d['declared'])
+        self.assertTrue(all(g['element'] in d['elements'] for g in d['gaps'] if g['element']))
+        self.assertEqual(self.carpool['gaps'], [])
 
     def test_program_with_defects(self):
         # L'hook la rigenera anche mentre il programma è a metà.
         root = os.path.join(TOOLS, 'tests', 'fixtures', 'defects')
-        self.assertIn('<title>', atlas.as_html(build(root), root, os.path.join(root, 'concept-atlas.html')))
+        self.assertIn('<title>', mappage.as_html(build(root)))
 
     def test_page(self):
-        out = os.path.join(LIBRARY, 'concept-atlas.html')
-        html = atlas.as_html(self.library, LIBRARY, out)
-        self.assertIn('<title>Cartina di Biblioteca</title>', html)
+        html = mappage.as_html(self.library)
+        self.assertIn('<title>Mappa di Biblioteca</title>', html)
         data = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
-        self.assertEqual((data['root'], len(data['examples'])), ('.', len(self.library['examples'])))
-        self.assertEqual(html, atlas.as_html(build(LIBRARY), LIBRARY, out))
+        self.assertEqual((data['live'], len(data['examples'])), (False, len(self.library['examples'])))
+        self.assertNotIn(os.path.dirname(TOOLS), html)  # si può passare a qualcuno: niente percorsi di questo computer
+        self.assertEqual(html, mappage.as_html(build(LIBRARY)))
 
 
 if __name__ == '__main__':

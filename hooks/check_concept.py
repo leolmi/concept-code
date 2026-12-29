@@ -5,10 +5,8 @@ Legge da stdin il JSON dell'evento (`tool_input.file_path`). Non blocca mai la s
 errori tornano come contesto, perché l'AI li corregga nel passo successivo. Gli avvisi si
 contano soltanto; l'elenco completo lo dà `concept.py check`.
 
-Se nel progetto ci sono già la mappa (`concept-map.html`) o la cartina (`concept-atlas.html`), le rigenera; non le
-crea mai.
+Se nel progetto c'è già la mappa (`concept-map.html`), la rigenera; non la crea mai.
 """
-import importlib
 import json
 import os
 import sys
@@ -32,17 +30,16 @@ def project_of(path):
 
 
 def refresh_map(m, root, lex):
-    """Riscrive la mappa e la cartina, se ci sono. Se non ci riesce restano quelle di prima: il controllo conta di più."""
-    for name, part in (('concept-map.html', 'map'), ('concept-atlas.html', 'atlas')):
-        out = os.path.join(root, name)
-        if not os.path.exists(out):
-            continue
-        try:
-            page = importlib.import_module('conceptlib.' + part)
-            from conceptlib.lexicon import write_text
-            write_text(out, page.as_html(page.build(m, root, lex), root, out))
-        except Exception:
-            pass
+    """Riscrive la mappa, se c'è. Se non ci riesce resta quella di prima: il controllo conta di più."""
+    out = os.path.join(root, 'concept-map.html')
+    if not os.path.exists(out):
+        return
+    try:
+        from conceptlib import mappage
+        from conceptlib.lexicon import write_text
+        write_text(out, mappage.as_html(mappage.build(m, root, lex)))
+    except Exception:
+        pass
 
 
 def main():

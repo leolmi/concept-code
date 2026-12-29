@@ -22,7 +22,7 @@ class HookTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = os.path.join(self.tmp.name, 'hello')
-        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('concept-map.html', 'concept-atlas.html'))
+        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('concept-map.html'))
         self.concept = os.path.join(self.root, 'concept.md')
         self.map = os.path.join(self.root, 'concept-map.html')
 
@@ -40,13 +40,6 @@ class HookTest(unittest.TestCase):
         write_text(self.map, 'vecchia')
         self.assertEqual(self.fire(self.concept), '')
         self.assertIn('<title>Mappa di Saluti', read_text(self.map))
-
-    def test_existing_atlas_is_refreshed(self):
-        path = os.path.join(self.root, 'concept-atlas.html')
-        write_text(path, 'vecchia')
-        self.assertEqual(self.fire(self.concept), '')
-        self.assertIn('<title>Cartina di Saluti', read_text(path))
-        self.assertFalse(os.path.exists(self.map))
 
     def test_other_files_leave_the_map_alone(self):
         write_text(self.map, 'vecchia')

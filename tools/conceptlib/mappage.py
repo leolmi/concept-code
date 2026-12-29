@@ -1,17 +1,19 @@
-"""Cartina di un programma Concept Code: una pagina HTML da esplorare con lo zoom, come uno schema elettrico.
+"""Mappa di un programma Concept Code: una pagina HTML da esplorare con lo zoom, come uno schema elettrico.
 
-Mette su un piano solo i dati di `concept map` (map.py): attori, ingressi (schermate, tempo, altri sistemi),
+Mette su un piano solo i dati di map.py: attori, ingressi (schermate, tempo, altri sistemi),
 componenti (azioni, interrogazioni, reazioni, servizi) raccolti per funzionalità, informazioni con i loro dati
-(dataflow.py) e uscite. Disposizione e percorsi li calcola la pagina (atlas.html). La pagina è un derivato:
+(dataflow.py) e uscite. Disposizione e percorsi li calcola la pagina (map.html). La pagina è un derivato:
 stesso programma, stessa pagina.
 """
+import json
 import os
 import re
 
 from . import dataflow, map as conceptmap
+from .lexicon import read_text
 from .model import rejected_message
 
-TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'atlas.html')
+TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
 # Le clausole che dicono che cosa entra; le altre stanno a destra, con ciò che esce.
 LEFT = {'requires', 'preconditions', 'receives', 'trigger', 'attributes', 'shows', 'is', 'values'}
@@ -33,7 +35,7 @@ def _clauses(e):
 def _examples(m, d, nodes):
     """Gli esempi come strade: chi parte, quale componente prova e, caso per caso, il controllo che lo ferma.
 
-    Un procedimento non è sulla cartina: i suoi esempi (`Calcola multa`) non hanno una strada.
+    Un procedimento non è sullo schema: i suoi esempi (`Calcola multa`) non hanno una strada.
     """
     out = []
     actors = [a['name'] for a in d['actors']]
@@ -69,6 +71,26 @@ def _examples(m, d, nodes):
     return out
 
 
+def _elements(d, nodes, features, tasks):
+    """Tutti gli elementi del programma, con il posto della pagina in cui si vedono (`to`): un nodo, una
+    funzionalità, un compito, l'inizio; oppure sé stessi, se sullo schema non ci sono (moduli, procedimenti, messaggi)."""
+    place = {f['element']: f['id'] for f in features if f['parts']}
+    place.update({t['element']: 'compito:%d' % k for k, t in enumerate(tasks)})
+    out = {}
+    for i, e in d['elements'].items():
+        node = PREFIX[e['class']] + e['name'] if e['class'] in PREFIX else i
+        to = '' if e['class'] == 'Program' else node if node in nodes else place.get(i, i)
+        out[i] = {'name': e['name'], 'kind': e['kind'].lower(), 'module': e['module'], 'to': to,
+                  'file': e['file'], 'line': e['line'], 'source': e['source'],
+                  'usedBy': [u['id'] for u in e['usedBy']], 'rules': e['rules'], 'means': e['means']}
+        if e['class'] == 'Action':
+            # Un'azione che cambia può far scattare altro, o non farlo più.
+            out[i]['usedBy'] += [r for r in d['actions'][e['name']]['reactions'] if r not in out[i]['usedBy']]
+        if to == i and i not in nodes:
+            out[i].update(uses=e['uses'], text=e['summary'])
+    return out
+
+
 def build(m, root, lex):
     d = conceptmap.build(m, root, lex)
     by_id = {e['id']: e for e in m['elements']}
@@ -78,7 +100,7 @@ def build(m, root, lex):
     def node(i, col, kind, name, element=None, **more):
         e = els.get(element or '', {})
         nodes[i] = dict({'id': i, 'col': col, 'kind': kind, 'name': name, 'text': e.get('summary', ''),
-                         'file': e.get('file'), 'line': e.get('line'), 'source': e.get('source', []),
+                         'file': e.get('file'), 'line': e.get('line'),
                          'clauses': _clauses(by_id[element]) if element in by_id else [], 'who': []}, **more)
 
     def wire(a, b, kind, text='', element=None, line=None, how=''):
@@ -107,7 +129,7 @@ def build(m, root, lex):
                     element = next(c + ':' + n for c, p in PREFIX.items() if p == prefix)
                     node(prefix + n, 'part', kind, n, element, feature=k, who=d['flows'][prefix + n]['who'])
                     mine.append(prefix + n)
-        features.append({'id': 'f:%d' % k, 'name': f['name'], 'text': f['result'], 'file': f['file'], 'line': f['line'],
+        features.append({'id': 'f:%d' % k, 'element': f['id'], 'name': f['name'], 'text': f['result'], 'file': f['file'], 'line': f['line'],
                          'parts': mine})
     for i in d['concepts']:
         node(i, 'info', 'informazione', els[i]['name'], i)
@@ -188,7 +210,7 @@ def build(m, root, lex):
 
     for n, a in d['actions'].items():
         # `phase`: prima gli ingressi, poi le precondizioni in ordine, infine i vincoli, dopo gli effetti.
-        nodes['a:' + n]['stops'] = [dict({k: c[k] for k in ('text', 'message', 'file', 'line')}, phase=phase)
+        nodes['a:' + n]['stops'] = [dict({k: c[k] for k in ('text', 'message', 'file', 'line', 'means')}, phase=phase)
                                     for phase, key in enumerate(('inputs', 'checks', 'inherited')) for c in a[key] if c['message']]
     data, uses = dataflow.build(m, d)
     whole = {}
@@ -214,13 +236,20 @@ def build(m, root, lex):
             if not wires[k]['how']:
                 del wires[k]
 
-    tasks = [{'name': t['name'], 'actor': t['actor'], 'text': t['result'],
+    tasks = [{'name': t['name'], 'element': t['id'], 'actor': t['actor'], 'text': t['result'],
               'parts': ['a:' + x for x in t['actions']] + ['q:' + x for x in t['queries']] + ['r:' + x for x in t['reactions']]}
              for t in d['tasks']]
     return {'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
+            'intent': d['program']['intent'] or '', 'outOfScope': d['program']['outOfScope'] or [],
+            'profiles': d['program']['knownProfiles'] or [], 'declared': d['declared'], 'gaps': d['gaps'],
+            'elements': _elements(d, nodes, features, tasks),
             'nodes': list(nodes.values()), 'wires': list(wires.values()), 'features': [f for f in features if f['parts']],
             'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes)}
 
 
-def as_html(data, root, out):
-    return conceptmap.page(TEMPLATE, data, data['name'], root, out)
+def as_html(data, live=False):
+    """`live`: la pagina la dà `concept map --open`, che sa aprire i file (live.py)."""
+    blob = json.dumps(dict(data, live=live), ensure_ascii=False, separators=(',', ':'))
+    blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    title = str(data['name'] or 'Programma Concept Code').replace('&', '&amp;').replace('<', '&lt;')
+    return read_text(TEMPLATE).replace('%TITLE%', title).replace('%DATA%', blob)

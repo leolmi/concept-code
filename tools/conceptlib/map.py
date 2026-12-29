@@ -1,10 +1,7 @@
-"""Mappa di un programma Concept Code: una pagina HTML da esplorare.
-
-Tre livelli: la carta d'identità con le Funzionalità del sistema, i Compiti di ogni attore, il percorso
-di ogni funzionalità o compito (schermate, azioni, controlli, effetti, reazioni, esempi). Tutto viene dal
-modello e dall'indice. La pagina è un derivato: stesso programma, stessa pagina.
+"""I dati della mappa di un programma Concept Code: funzionalità, compiti, che cosa entra ed esce da ogni
+componente, chi dipende da chi, che cosa è da rivedere. Tutto viene dal modello e dall'indice. La pagina la fa
+mappage.py.
 """
-import json
 import os
 import re
 
@@ -13,7 +10,6 @@ from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text
 from .model import F, READING, classify_rule, parse_attribute, rejection
 
-TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
 
@@ -204,6 +200,8 @@ def build(m, root, lex):
                     sets = any(x.get('kind') == 'Set' for x in e.get('effects', []))
                     found = [r for r in found if r['change'] == sets] or found
                 inherited += [dict(r, examples=exs) for r in found]
+        for c in inputs + checks + inherited:
+            c['means'] = [x for x in meanings([c['text']]) if (x['file'], x['line']) != (c['file'], c['line'])]
         said = [c['text'] for c in checks + inherited] + [x['text'] for x in e.get('effects', [])]
         acts[name] = {
             'id': e['id'], 'inputs': inputs, 'checks': checks, 'inherited': inherited,
@@ -388,14 +386,14 @@ def build(m, root, lex):
             gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), f['file'], f['line'], f.get('element'))
 
     # Chi dipende da una condizione o da una regola: l'indice segue i termini con la maiuscola, non `aperta`.
-    leans = {}
+    leans, means = {}, {}
     for e in prog:
         if e['class'] in READING:
             continue
         texts = [it['text'] for p in e.get('clauses', {}) for it in _items(e, p)]
-        for c in meanings(texts):
-            if c['element'] != e['id']:
-                leans.setdefault(c['element'], {}).setdefault((c['line'], c['term']), []).append(e['id'])
+        means[e['id']] = [c for c in meanings(texts) if c['element'] != e['id']]
+        for c in means[e['id']]:
+            leans.setdefault(c['element'], {}).setdefault((c['line'], c['term']), []).append(e['id'])
     for a in acts.values():
         for r in a['inherited']:
             leans.setdefault(r['element'], {}).setdefault((r['line'], '«%s»' % r['message']), []).append(a['id'])
@@ -412,6 +410,7 @@ def build(m, root, lex):
             'usedBy': [{'id': u['element'], 'lines': u['lines']} for u in e['usedBy'] if u['in'] != ['example']
                        and ix['elements'][u['element']]['class'] not in READING],
             'rules': [{'line': k[0], 'term': k[1], 'users': v} for k, v in sorted(leans.get(i, {}).items())],
+            'means': means.get(i, []),
             'tried': [u['element'] for u in e['usedBy'] if u['in'] == ['example']]}
     p = m['program'] or {}
     return {
@@ -423,20 +422,3 @@ def build(m, root, lex):
                      for n, e in services.items()],
         'concepts': concepts, 'external': [e['id'] for e in of('ExternalSystem')],
         'elements': elements, 'gaps': gaps}
-
-
-def as_html(data, root, out):
-    return page(TEMPLATE, data, data['program'].get('name'), root, out)
-
-
-def page(template, data, title, root, out):
-    """`root`: dove sta il progetto rispetto alla pagina, per i collegamenti all'editor."""
-    try:
-        rel = os.path.relpath(os.path.abspath(root), os.path.dirname(os.path.abspath(out))).replace(os.sep, '/')
-    except ValueError:  # un altro disco: senza collegamenti
-        rel = None
-    blob = json.dumps(dict(data, root=rel), ensure_ascii=False, separators=(',', ':'))
-    blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    title = str(title or 'Programma Concept Code')
-    title = title.replace('&', '&amp;').replace('<', '&lt;')
-    return read_text(template).replace('%TITLE%', title).replace('%DATA%', blob)
