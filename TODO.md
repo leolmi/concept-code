@@ -17,7 +17,7 @@
 - [x] Un file per lingua (`tools/lexicon/`), ontologia senza parole di nessuna lingua, lessico inglese, `examples/hello-en/`.
 - [x] Forme delle frasi di `conceptlib/dataflow.py`, `map.py` e `mappage.py` nel lessico: Atlas riconosce i dati anche in inglese.
 - [x] Biblioteca in inglese (`examples/library-en/`), con la stessa struttura dell'italiana: stesso modello, stessi dati e fili in Atlas.
-- [ ] Atlas e segnalazioni in inglese; poi l'immagine vera nel README.
+- [x] Atlas e segnalazioni nella lingua del programma (`messages` in `tools/lexicon/`), con l'immagine vera nel README.
 - [ ] Altre lingue: spagnolo; poi il riconoscimento dei termini senza contare su maiuscole e spazi
       (`conceptlib/model.py`), che serve a tedesco, cinese semplificato e giapponese. Testi riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.

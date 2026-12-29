@@ -10,7 +10,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import lexicon, mappage, model  # noqa: E402
+from conceptlib import check, lexicon, mappage, model  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 LIBRARY = os.path.join(EXAMPLES, 'library')
@@ -180,6 +180,24 @@ class TwoLanguagesTest(unittest.TestCase):
             # `Overdue loans` e `overdue Loans` si distinguono.
             differ = {i for i in used[0] if used[0][i] != used[1][i]}
             self.assertEqual(differ, set() if name == 'hello' else {'info loans.concept.md:11', 'Query loans.concept.md:242'})
+
+
+class EnglishWordsTest(unittest.TestCase):
+    def test_the_page_speaks_the_language_of_the_program(self):
+        path = os.path.join(EXAMPLES, 'library-en')
+        html = mappage.as_html(build(path))
+        self.assertIn('<html lang="en">', html)
+        self.assertIn('<title>Atlas of Library</title>', html)
+        self.assertNotRegex(html.split('<script type')[0], r'%[a-z]+%|Cerca|Indietro|Vista')
+        m = model.parse_project(path)
+        text = check.as_text(check.check(m, lexicon.load(m['language'])), lexicon.load(m['language']))
+        self.assertIn('goes before', text)
+        self.assertIn('Why:\nFMT01 A fixed order helps to find things.', text)
+        self.assertIn('0 errors, 0 warnings, 3 format', text)
+
+    def test_a_name_that_looks_like_a_placeholder(self):
+        html = mappage.as_html(dict(build(ENGLISH), name='%DATA% "<b>'))
+        self.assertIn('<title>Atlas of %DATA% &quot;&lt;b></title>', html)
 
 
 class ScriptTest(unittest.TestCase):

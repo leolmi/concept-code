@@ -75,7 +75,7 @@ a test.
 > [lexicon](tools/lexicon): one file with its keywords, sentence forms and word endings, tied to the
 > language-neutral [ontology](docs/07-ontology.md). Today there are Italian and English: the same
 > Library is in [examples/library](examples/library/concept.md) in Italian, and the tools read the same
-> structure from both. Messages and the texts of Atlas are still in Italian.
+> structure from both. Atlas and the messages of the check speak the language of the program.
 
 ## Atlas: see the program
 
@@ -90,9 +90,6 @@ software, from which screens, what each action reads and writes, and what leaves
 This is the *Limit reached* example above: the path from the librarian to the action, the rule that stops it
 and, in red, the data that rule looks at.
 
-> Like the excerpt above, the picture is an English rendering: today Atlas itself is in Italian, and
-> it follows the data only in Italian programs.
-
 It answers the questions you ask before touching anything:
 
 - **How does it work?** Pick an action, a piece of data or a task and see only its path, with the rest hidden.
@@ -103,7 +100,7 @@ It answers the questions you ask before touching anything:
 Atlas is for reading only: the program stays in the text, and the map is always derived from it.
 
 ```
-python -I tools/concept.py atlas examples/library --open
+python -I tools/concept.py atlas examples/library-en --open
 ```
 
 ## One program, many realizations

@@ -10,7 +10,7 @@ import os
 import re
 
 from . import dataflow, map as conceptmap
-from .lexicon import read_text
+from .lexicon import LANGUAGES, read_text, say
 from .model import BL, alt, loose, rejected_message, words
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
@@ -94,6 +94,7 @@ def _elements(d, nodes, features, tasks):
 
 def build(m, root, lex):
     d = conceptmap.build(m, root, lex)
+    tell = lambda key: say(lex, 'map', key)  # noqa: E731
     by_id = {e['id']: e for e in m['elements']}
     els = d['elements']
     nodes, wires = {}, {}
@@ -137,9 +138,9 @@ def build(m, root, lex):
     for i in d['external']:
         node(i, 'exit', 'sistema esterno', els[i]['name'], i)
     if any('t:' in f.get('cause', []) for f in d['flows'].values()):
-        node('t:', 'entry', 'tempo', 'Orologio', text='Fa partire le reazioni a orario.')
+        node('t:', 'entry', 'tempo', tell('clock'), text=tell('clockText'))
     for s in d['services']:
-        node('other:', 'entry', 'altri sistemi', 'Altri sistemi', text=s['for'])
+        node('other:', 'entry', 'altri sistemi', tell('others'), text=s['for'])
 
     names = sorted(d['screens'], key=len, reverse=True)
     scope, result = BL + alt(words('Screen', 'scope')), BL + alt(words('Screen', 'result')) + r'\s+(.+)'
@@ -147,7 +148,7 @@ def build(m, root, lex):
         e = by_id[s['id']]
         if s['initial']:
             for a in s['who'] or [a['name'] for a in d['actors']]:
-                wire('Actor:' + a, s['id'], 'start', 'schermata iniziale', s['id'], s and els[s['id']]['line'])
+                wire('Actor:' + a, s['id'], 'start', tell('initialScreen'), s['id'], s and els[s['id']]['line'])
         for a in e.get('allows', []):
             # `Scheda socio del Socio di ciascun Prestito`: vale il nome di schermata più lungo con cui comincia.
             goal = a.get('target') if a.get('kind') == 'Navigation' else None
@@ -207,8 +208,8 @@ def build(m, root, lex):
                  next((x['text'] for x in conceptmap._items(by_id['Reaction:' + i[2:]], 'trigger')), ''),
                  'Reaction:' + i[2:], els['Reaction:' + i[2:]]['line'])
         if i.startswith('s:'):
-            wire('other:', i, 'cmd', 'richiesta', 'ExposedService:' + i[2:], els['ExposedService:' + i[2:]]['line'])
-            wire(i, 'other:', 'show', 'risposta', 'ExposedService:' + i[2:], els['ExposedService:' + i[2:]]['line'])
+            wire('other:', i, 'cmd', tell('request'), 'ExposedService:' + i[2:], els['ExposedService:' + i[2:]]['line'])
+            wire(i, 'other:', 'show', tell('response'), 'ExposedService:' + i[2:], els['ExposedService:' + i[2:]]['line'])
 
     for n, a in d['actions'].items():
         # `phase`: prima gli ingressi, poi le precondizioni in ordine, infine i vincoli, dopo gli effetti.
@@ -241,7 +242,7 @@ def build(m, root, lex):
     tasks = [{'name': t['name'], 'element': t['id'], 'actor': t['actor'], 'text': t['result'],
               'parts': ['a:' + x for x in t['actions']] + ['q:' + x for x in t['queries']] + ['r:' + x for x in t['reactions']]}
              for t in d['tasks']]
-    return {'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
+    return {'lang': LANGUAGES[lex['language']], 'words': lex['messages']['page'], 'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
             'intent': d['program']['intent'] or '', 'outOfScope': d['program']['outOfScope'] or [],
             'profiles': d['program']['knownProfiles'] or [], 'declared': d['declared'], 'gaps': d['gaps'],
             'elements': _elements(d, nodes, features, tasks),
@@ -253,5 +254,8 @@ def as_html(data, live=False):
     """`live`: la pagina la dà `concept atlas --open`, che sa aprire i file (live.py)."""
     blob = json.dumps(dict(data, live=live), ensure_ascii=False, separators=(',', ':'))
     blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    title = str(data['name'] or 'Programma Concept Code').replace('&', '&amp;').replace('<', '&lt;')
-    return read_text(TEMPLATE).replace('%TITLE%', title).replace('%DATA%', blob)
+    esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')  # noqa: E731
+    words, name = data['words'], str(data['name'] or data['words']['unnamed'])
+    fixed = dict(words, lang=data['lang'], name=name, title=words['title'].format(name=name))
+    # Un passaggio solo: il nome del programma o i suoi dati possono contenere un segnaposto.
+    return re.sub(r'%([A-Za-z]+)%', lambda h: blob if h.group(1) == 'DATA' else esc(fixed[h.group(1)]), read_text(TEMPLATE))

@@ -7,7 +7,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import check, index, lexicon, model, why  # noqa: E402
+from conceptlib import check, index, lexicon, model  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 FIXTURES = os.path.join(TOOLS, 'tests', 'fixtures')
@@ -411,7 +411,7 @@ class DefectsCheckTest(unittest.TestCase):
         self.assertEqual(msgs('WRN02'), ['precondizione senza messaggio di rifiuto', 'vincolo senza messaggio di rifiuto'])
 
     def test_text_output(self):
-        text = check.as_text(self.found)
+        text = check.as_text(self.found, lexicon.load())
         self.assertIn('orders.concept.md:30 ERR07 parola vaga "spesso"', text)
         self.assertEqual(text.count('ERR01 Può riferirsi a più cose.'), 1)
         self.assertTrue(text.rstrip().endswith('di formato'))
@@ -419,11 +419,12 @@ class DefectsCheckTest(unittest.TestCase):
     def test_every_code_has_a_why(self):
         with open(check.__file__, encoding='utf-8') as f:
             used = set(re.findall(r"r\.add\('([A-Z]{3}\d\d)'", f.read()))
-        self.assertEqual(used, set(why.WHY))
-        for code, (short, more) in why.WHY.items():
+        why = {k: v for k, v in lexicon.load()['messages']['why'].items() if k != 'unreachable'}
+        self.assertEqual(used, set(why))
+        for code, (short, more) in why.items():
             self.assertTrue(short and more, code)
-            self.assertLessEqual(len(short), why.SHORT, code)
-        self.assertTrue(all(f['why'] == why.WHY[f['code']][0] for f in self.found))
+            self.assertLessEqual(len(short), lexicon.SHORT, code)
+        self.assertTrue(all(f['why'] == why[f['code']][0] for f in self.found))
 
 
 if __name__ == '__main__':

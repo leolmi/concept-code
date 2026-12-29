@@ -10,7 +10,6 @@ import re
 import sys
 
 from . import check, diff, index, lexicon, live, mappage, model
-from .why import WHY
 
 VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 LANGUAGE_DOC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -77,7 +76,7 @@ class Project:
         """Ciò che la mappa elenca in «Da rivedere»."""
         if self.page:
             return self.page['gaps']
-        return [{'text': '%s: %s' % (f['code'], f['message']), 'why': f['why'], 'more': WHY[f['code']][1],
+        return [{'text': '%s: %s' % (f['code'], f['message']), 'why': f['why'], 'more': lexicon.say(self.lex, 'why', f['code'])[1],
                  'file': f['file'], 'line': f['line'], 'element': f['element']} for f in check.check(self.model, self.lex)]
 
     def label(self, i):
@@ -151,6 +150,7 @@ def rules_of_language():
 
 def explain(code):
     code, rules = code.strip().upper(), rules_of_language()
+    WHY = {k: v for k, v in lexicon.load()['messages']['why'].items() if k.isupper()}  # le regole sono scritte in italiano
     if code not in rules and code not in WHY:
         raise Problem('Il codice «%s» non esiste. Codici: %s.' % (code, ', '.join(sorted(set(rules) | set(WHY)))))
     out = [code]

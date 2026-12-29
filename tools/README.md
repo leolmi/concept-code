@@ -23,7 +23,7 @@ python -I tools/tests/run.py                             test
 | Parser strutturale | `conceptlib/structure.py` | File → dichiarazioni → sezioni → clausole → voci, esempi e tabelle, con file e riga d'origine. Un'etichetta di un'altra classe, o quasi uguale a una nota, resta come clausola sconosciuta (ERR11). |
 | Livello semantico | `conceptlib/model.py` | Termini definiti e riferimenti; attributi; tipo di regole ed effetti dalla forma della frase; messaggi di rifiuto; esempi (tabelle di casi, `come in`); voci di `Permette:`; dati del programma. Le condizioni restano testo: le interpreta l'AI, in `concept.lock`. |
 | Controllo | `conceptlib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. In fondo al testo, il perché di ogni codice trovato, una volta sola; nel JSON, `why`. |
-| Perché | `conceptlib/why.py` | Il motivo di ogni codice: una frase brevissima accanto alla segnalazione e un dettaglio che dice che cosa fare. |
+| Messaggi | `messages` in `lexicon/<codice>.json` | Ciò che il controllo e Atlas dicono, nella lingua del programma. In `why` il motivo di ogni codice: una frase brevissima accanto alla segnalazione e un dettaglio che dice che cosa fare. |
 | Indice | `conceptlib/index.py` | Per ogni elemento: file, righe di inizio e fine, modulo, sintesi, termini che definisce, elementi che usa e da cui è usato (con le clausole e le righe). Per ogni termine: definizioni e usi. I gruppi seguono l'ordine di lettura: `concept.md`, i moduli di `Moduli:`, i layout, i profili. Con `--md` una pagina da leggere, con link relativi alla radice del progetto. |
 | Fatti | `conceptlib/facts.py` | Che cosa creano o eliminano azioni e reazioni, e quali reazioni ne conseguono. Lo usano il controllo (WRN12) e la mappa. |
 | Dati di Atlas | `conceptlib/map.py` | Funzionalità, compiti, che cosa entra ed esce da ogni componente, chi dipende da chi, che cosa è da rivedere. |
@@ -52,8 +52,8 @@ Il controllo confronta identificatori (`timeZone`, `amount`) e prende dal lessic
 che cerca nel testo (pronomi, parole vaghe, intervalli): nessuna parola di una lingua è
 scritta nel codice. Lo stesso vale per il parser: articoli, cardinalità, qualificatori, forme
 di regole ed effetti, parole degli esempi e desinenze vengono dal file della lingua (`words`), con gli
-identificatori delle tabelle Valore dell'ontologia. Lo stesso vale per Atlas (`dataflow.py`, `map.py`, `mappage.py`). Restano in italiano
-solo i messaggi e le scritte di Atlas.
+identificatori delle tabelle Valore dell'ontologia. Lo stesso vale per Atlas (`dataflow.py`, `map.py`, `mappage.py`). Anche i messaggi
+e le scritte di Atlas stanno nel file della lingua (`messages`). Restano in italiano la riga di comando, l'indice, il diff e le risposte del server MCP.
 `tests/fixtures/defects` ha un difetto per ogni codice.
 
 ## Indice

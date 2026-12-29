@@ -7,9 +7,8 @@ import re
 
 from . import check, index
 from .facts import facts_of, object_of, trigger_of
-from .lexicon import read_text
+from .lexicon import read_text, say
 from .model import BL, F, READING, alt, classify_rule, effect_parts, loose, parse_attribute, rejection, use_lexicon, without_names, words
-from .why import UNREACHABLE, WHY
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
@@ -87,6 +86,8 @@ def _ways(screens, actor, name, query=False):
 
 def build(m, root, lex):
     use_lexicon(lex)
+    tell = lambda key, **values: say(lex, 'map', key, **values)  # noqa: E731
+    why = lambda code: say(lex, 'why', code)  # noqa: E731
     root = os.path.abspath(root)
     ix = index.build(m, root, lex)
     prog = [e for e in m['elements'] if e['area'] == 'program']
@@ -332,7 +333,7 @@ def build(m, root, lex):
         mine = [n for n in lost['actions'] if a in acts[n]['who']]
         mine_q = [n for n in lost['queries'] if a in flows['q:' + n]['who']]
         if mine or mine_q:
-            tasks.append(dict(group('Altre azioni' if of('Task') else 'Tutte le azioni', 'Azioni e interrogazioni che nessun compito cita.',
+            tasks.append(dict(group(tell('otherActions' if of('Task') else 'allActions'), tell('noTask'),
                                     actions=mine, queries=mine_q), actor=a, loose=True))
     concepts = [e['id'] for e in of('Concept')]
 
@@ -348,7 +349,7 @@ def build(m, root, lex):
             host(t)
         rest = {k: [n for n in known[k] if not any(n in t[k] for t in features)] for k in known}
         if any(rest.values()):
-            features.append(dict(group('Senza funzionalità', 'Ciò che nessuna funzionalità cita.', **rest), loose=True))
+            features.append(dict(group(tell('noFeature'), tell('noFeatureText'), **rest), loose=True))
     else:
         # Un programma che non ne dichiara: al loro posto i moduli.
         for mod in (m['program'] or {}).get('modules', []):
@@ -373,17 +374,17 @@ def build(m, root, lex):
         for s in t['steps'] if t in tasks else []:
             if not s['ways']:
                 e = actions[s['action']]
-                gap('schermata', '«%s» non si raggiunge da nessuna schermata di «%s».' % (s['action'], t['actor']),
-                    UNREACHABLE, e['file'], e['line'], e['id'])
+                gap('schermata', tell('unreachable', action=s['action'], actor=t['actor']),
+                    why('unreachable'), e['file'], e['line'], e['id'])
     for name, a in acts.items():
         for c in a['inputs'] + a['checks']:
             if c['message'] and not c['examples']:
-                gap('esempio', '«%s»: nessun esempio mostra il rifiuto «%s»' % (name, c['message']), WHY['WRN10'],
+                gap('esempio', tell('notShown', action=name, text=c['message']), why('WRN10'),
                     c['file'], c['line'], a['id'])
     for f in check.check(m, lex):
         if f['code'] != 'WRN10':  # già fra i rifiuti senza esempio
             about = (f.get('element') or '').split(':', 1)[0] in READING or f['code'] in READING_CODES
-            gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), WHY[f['code']],
+            gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), why(f['code']),
                 f['file'], f['line'], f.get('element'))
 
     # Chi dipende da una condizione o da una regola: l'indice segue i termini con la maiuscola, non `aperta`.
@@ -397,7 +398,7 @@ def build(m, root, lex):
             leans.setdefault(c['element'], {}).setdefault((c['line'], c['term']), []).append(e['id'])
     for a in acts.values():
         for r in a['inherited']:
-            leans.setdefault(r['element'], {}).setdefault((r['line'], '«%s»' % r['message']), []).append(a['id'])
+            leans.setdefault(r['element'], {}).setdefault((r['line'], tell('quote', text=r['message'])), []).append(a['id'])
 
     kinds = {v['class']: k for k, v in lex.get('declarations', {}).items()}
     texts = {f: read_text(os.path.join(root, f)).split('\n') for f in sorted({e['file'] for e in ix['elements'].values()})}

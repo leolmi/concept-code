@@ -9,6 +9,7 @@ I risultati attesi sono in `tests/expected/`; per rigenerarli dopo una modifica 
 import copy
 import json
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -46,6 +47,31 @@ class LexiconTest(unittest.TestCase):
         with mock.patch.object(lexicon, 'source', return_value=src):
             found = lexicon.problems('en')
         self.assertEqual(len(found), 4, found)
+
+    def test_problems_in_the_messages(self):
+        good, src = lexicon.source, lexicon.source('en')
+        del src['messages']['check']['vague']
+        src['messages']['check']['invented'] = src['messages']['why']['ERR01'][0] = 'x' * 61
+        src['messages']['page']['line'] = 'Line {number}'
+        with mock.patch.object(lexicon, 'source', side_effect=lambda c: src if c == 'en' else good(c)):
+            found = lexicon.problems('en')
+        self.assertEqual(len(found), 4, found)
+
+    def test_messages_are_all_used(self):
+        """Le chiavi usate dagli strumenti e quelle del lessico sono le stesse."""
+        said, code = lexicon.load()['messages'], lambda f: read_text(os.path.join(TOOLS, 'conceptlib', f))
+        page = code('map.html')
+        used = {
+            'check': set(re.findall(r"(?:r\.say\(\s*|'check', |what = |else )'(\w+)'", code('check.py'))),
+            'map': set(re.findall(r"tell\('(\w+)'|else '(\w+)'\)(?=, tell)", code('map.py') + code('mappage.py'))),
+            'live': set(re.findall(r"_say\(root, '(\w+)'", code('live.py'))),
+            'page': set(re.findall(r'\bT\.(\w+)', page)) | set(re.findall(r'%([a-z]\w+)%', page)) | {'title', 'unnamed'}
+            | set(re.findall(r"(?:TR\(|plural\([^']*?, |say\([^']*?, )'(\w+)'", page)) | {'alsoStarted', 'alsoSeen'}}
+        used['map'] = {x for pair in used['map'] for x in pair if x}
+        used['page'] -= {'lang', 'name', 'chiave'}
+        for part, keys in used.items():
+            with self.subTest(part=part):
+                self.assertEqual(keys, set(said[part]))
 
     def test_declarations(self):
         lex = lexicon.load('italiano')

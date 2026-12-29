@@ -81,7 +81,7 @@ def main(argv):
         if '--json' in args:
             _emit(json.dumps(found, ensure_ascii=False, indent=1) + '\n', out)
         else:
-            _emit(check.as_text(found), out)
+            _emit(check.as_text(found, lexicon.load(m['language'])), out)
         return 1 if any(f['severity'] == 'error' for f in found) else 0
     if cmd == 'index':
         if len(args) < 1:

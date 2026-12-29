@@ -119,6 +119,14 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_address = os.name != 'nt'  # su Windows lascerebbe due server sulla stessa porta
 
 
+def _say(root, key, **values):
+    try:
+        lex = lexicon.load(model.read_language(root))
+    except (OSError, ValueError):  # il programma dichiara una lingua che non c'è
+        lex = lexicon.load()
+    return lexicon.say(lex, 'live', key, **values)
+
+
 def server(root, opener=open_file, port=PORT):
     """Il server, pronto da avviare, e l'indirizzo della pagina."""
     root, base = os.path.abspath(root), '/%s/' % secrets.token_urlsafe(16)
@@ -149,7 +157,7 @@ def server(root, opener=open_file, port=PORT):
                 m = model.parse_project(root)
                 html = mappage.as_html(mappage.build(m, root, lexicon.load(m['language'])), live=True)
             except Exception as e:  # il programma può essere a metà di una modifica
-                return self.reply(500, 'Atlas non si può calcolare adesso: %s\nCorreggi il programma e ricarica.' % e)
+                return self.reply(500, _say(root, 'broken', error=e))
             self.reply(200, html, 'text/html')
 
         def do_POST(self):
@@ -173,9 +181,9 @@ def server(root, opener=open_file, port=PORT):
             if not isinstance(file, str):
                 return self.reply(400, 'Richiesta non valida.')
             if file not in {rel for rel, _ in model.find_files(root)}:
-                return self.reply(404, 'Il file non fa parte del programma.')
+                return self.reply(404, _say(root, 'notInProgram'))
             if not opener(os.path.join(root, *file.split('/'))):
-                return self.reply(500, 'Il sistema non ha trovato un programma con cui aprirlo.')
+                return self.reply(500, _say(root, 'noOpener'))
             self.reply(200, 'Aperto.')
 
         def log_message(self, *args):

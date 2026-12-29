@@ -10,7 +10,7 @@ Restano all'interpretazione assistita: ERR02, ERR04, ERR05, ERR09, WRN05 e la pa
 sugli stati da cui non si esce.
 
 Il controllo confronta identificatori e prende dal lessico le parole
-che cerca nel testo: qui non c'è nessuna parola della lingua del programma.
+che cerca nel testo e i messaggi (`messages`): qui non c'è nessuna parola della lingua del programma.
 
 Codice dello strumento, come avviso:
 - INT01: regola o effetto che non ha nessuna delle forme dell'ontologia (§4 Rule, §5 Effect):
@@ -20,11 +20,12 @@ Codici dello strumento, per la formattazione (regole di ordinamento della skill 
 - FMT01: dichiarazioni fuori dall'ordine dei tipi (O-10);
 - FMT02: clausole fuori ordine (O-20, O-20b, O-21, O-21b).
 """
+import functools
 import re
 
 from . import facts
 from .model import CITES, READING, parse_attribute, rejected_message, term_key, texts_of
-from .why import WHY
+from .lexicon import say
 
 SEVERITY = {'ERR': 'error', 'WRN': 'warning', 'INT': 'warning', 'FMT': 'format'}
 
@@ -60,7 +61,7 @@ class Words:
         bound = '|'.join(re.escape(w) for w in diag.get('rangeBound', [])) or '(?!)'
         self.range = re.compile(r'\b(?:%s)\s+(\S*\d\S*)\s+(?:%s)\s+(\S*\d\S*)(?!\s*(?:%s))' % (start, join, bound),
                                 re.I)
-        self.bounds = ' o '.join(diag.get('rangeBound', []))
+        self.bounds = functools.reduce(lambda a, b: say(lex, 'check', 'or', a=a, b=b), diag.get('rangeBound', []) or [''])
         window = lex.get('values', {}).get('Window', {})
         self.all_screens = window.get('allScreens', [])
         self.screens_with_about = window.get('screensWithAbout', [])
@@ -101,12 +102,15 @@ def _convention_word(lex, ident):
 
 
 class Report:
-    def __init__(self):
-        self.items = []
+    def __init__(self, lex):
+        self.items, self.lex = [], lex
+
+    def say(self, key, **values):
+        return say(self.lex, 'check', key, **values)
 
     def add(self, code, file, line, message, element=None):
         self.items.append({'code': code, 'severity': SEVERITY[code[:3]], 'file': file, 'line': line,
-                           'message': message, 'why': WHY[code][0], 'element': element})
+                           'message': message, 'why': say(self.lex, 'why', code)[0], 'element': element})
 
     def sorted(self):
         seen, out = set(), []
@@ -119,7 +123,7 @@ class Report:
 
 
 def check(m, lex):
-    r = Report()
+    r = Report(lex)
     els = m['elements']
     prog = [e for e in els if e['area'] == 'program']
     defined = {}
@@ -160,30 +164,30 @@ def _text_rules(r, prog, w):
         for text, line, prop in texts_of(e):
             clean = re.sub(r'"(?:[^"\\]|\\.)*"', '""', text)
             for m in w.pronoun.finditer(clean) if w.pronoun else ():
-                r.add('ERR01', e['file'], line, 'pronome "%s": ripeti il termine' % m.group(1), e['id'])
+                r.add('ERR01', e['file'], line, r.say('pronoun', word=m.group(1)), e['id'])
             for m in w.vague.finditer(clean) if w.vague else ():
-                r.add('ERR07', e['file'], line, 'parola vaga "%s"' % m.group(1), e['id'])
+                r.add('ERR07', e['file'], line, r.say('vague', word=m.group(1)), e['id'])
             for m in w.range.finditer(clean):
-                r.add('ERR03', e['file'], line, 'intervallo "%s": indica %s' % (m.group(0).rstrip('.,;'), w.bounds),
+                r.add('ERR03', e['file'], line, r.say('range', text=m.group(0).rstrip('.,;'), bounds=w.bounds),
                       e['id'])
 
 
 def _unresolved(r, prog):
     for e in prog:
         for u in e.get('unresolved', []):
-            r.add('ERR10', e['file'], u['line'], 'termine non definito: "%s"' % u['word'], e['id'])
+            r.add('ERR10', e['file'], u['line'], r.say('undefined', word=u['word']), e['id'])
 
 
 def _unknown(r, els):
     for e in els:
         if e['class'] is None:
-            r.add('ERR11', e['file'], e['line'], 'dichiarazione sconosciuta: "# %s"' % e.get('unknownHeading'), e['id'])
+            r.add('ERR11', e['file'], e['line'], r.say('unknownDeclaration', text=e.get('unknownHeading')), e['id'])
         for u in e.get('unknownClauses', []):
-            r.add('ERR11', e['file'], u['line'], 'clausola senza etichetta nota per %s: "%s"' % (e['class'], u['label']),
+            r.add('ERR11', e['file'], u['line'], r.say('unknownClause', cls=e['class'], label=u['label']),
                   e['id'])
         for ex in e.get('examples', []):
             for u in ex.get('unknownClauses', []):
-                r.add('ERR11', e['file'], u['line'], 'clausola sconosciuta in un esempio: "%s"' % u['label'], e['id'])
+                r.add('ERR11', e['file'], u['line'], r.say('unknownInExample', label=u['label']), e['id'])
 
 
 def _queries(r, prog, w):
@@ -193,7 +197,7 @@ def _queries(r, prog, w):
         lists = ' '.join(v.get('text', '') for v in e['clauses'].get('lists', []))
         if any(p in lists for p in w.unordered):
             continue
-        r.add('ERR08', e['file'], e['line'], 'interrogazione senza ordinamento (`%s:`)' % w.ordered_by, e['id'])
+        r.add('ERR08', e['file'], e['line'], r.say('unordered', label=w.ordered_by), e['id'])
 
 
 def _uses(prog, value_type, word):
@@ -215,7 +219,7 @@ def _conventions(r, m, prog, w):
     have = {c['kind'] for c in p['conventions'] if c['kind']}
     for c in p['conventions']:
         if not c['kind']:
-            r.add('ERR11', p['file'], c['line'], 'convenzione sconosciuta: "%s"' % c['label'], 'Program:' + p['name'])
+            r.add('ERR11', p['file'], c['line'], r.say('unknownConvention', label=c['label']), 'Program:' + p['name'])
     need = list(ALWAYS)
     if _uses(prog, 'duration', w.day_unit):
         need.append('calendar')
@@ -232,24 +236,24 @@ def _conventions(r, m, prog, w):
             need.append('unsavedChanges')
     for n in need:
         if n not in have:
-            r.add('ERR12', p['file'], p['line'], 'manca la convenzione "%s" (%s)' % (_convention_word(w.lex, n), n),
+            r.add('ERR12', p['file'], p['line'], r.say('noConvention', label=_convention_word(w.lex, n), kind=n),
                   'Program:' + p['name'])
 
 
 def _files(r, m, w):
     p = m['program']
     if not p:
-        r.add('ERR13', 'concept.md', None, 'manca `concept.md` o la dichiarazione `# %s:`' % w.program)
+        r.add('ERR13', 'concept.md', None, r.say('noProgram', word=w.program))
         return
     cited = {x['file'] for x in p['modules'] if x.get('file')}
     files = {f['file'] for f in m['files'] if f['area'] == 'program' and f['file'] != 'concept.md'}
     for f in sorted(files - cited):
-        r.add('ERR13', f, 1, 'file non citato in `%s:` di concept.md' % w.modules)
+        r.add('ERR13', f, 1, r.say('fileNotCited', label=w.modules))
     for x in p['modules']:
         if not x.get('file'):
-            r.add('ERR13', p['file'], x['line'], 'modulo senza file: "%s"' % x['name'])
+            r.add('ERR13', p['file'], x['line'], r.say('moduleNoFile', name=x['name']))
         elif x['file'] not in files:
-            r.add('ERR13', p['file'], x['line'], 'il file "%s" del modulo "%s" non esiste' % (x['file'], x['name']))
+            r.add('ERR13', p['file'], x['line'], r.say('moduleFileMissing', file=x['file'], name=x['name']))
 
 
 def _modules(r, prog, defined, w):
@@ -261,7 +265,7 @@ def _modules(r, prog, defined, w):
         for u in e.get('uses', []):
             target = keys.get(term_key(u))
             if target is None:
-                r.add('ERR10', e['file'], e['clauses']['uses'][0]['line'], 'modulo non definito in `%s:`: "%s"' % (w.uses, u), e['id'])
+                r.add('ERR10', e['file'], e['clauses']['uses'][0]['line'], r.say('undefinedModule', label=w.uses, name=u), e['id'])
             else:
                 graph[name].append(target)
     # Cicli: visita in profondità, ogni ciclo una volta (dal nome minore).
@@ -275,7 +279,7 @@ def _modules(r, prog, defined, w):
                 if key not in reported:
                     reported.add(key)
                     e = mods[cyc[0]]
-                    r.add('ERR14', e['file'], e['line'], 'dipendenza circolare: %s' % ' → '.join(cyc), e['id'])
+                    r.add('ERR14', e['file'], e['line'], r.say('cycle', path=' → '.join(cyc)), e['id'])
             else:
                 visit(nx, path + [nx])
     for n in sorted(graph):
@@ -293,18 +297,18 @@ def _examples(r, prog, then_label):
             names.setdefault(ex['name'], []).append((e, ex))
         for n, lst in names.items():
             for e, ex in lst[1:]:
-                r.add('ERR16', e['file'], ex['line'], 'nome di esempio ripetuto nel modulo: "%s"' % n, e['id'])
+                r.add('ERR16', e['file'], ex['line'], r.say('sameExample', name=n), e['id'])
         for e, ex in exs:
             if 'givenFrom' in ex:
                 seen, cur = [ex['name']], ex
                 while cur and 'givenFrom' in cur:
                     target = names.get(cur['givenFrom'])
                     if not target:
-                        r.add('ERR16', e['file'], ex['line'], 'esempio citato non trovato nel modulo: "%s"' % cur['givenFrom'],
+                        r.add('ERR16', e['file'], ex['line'], r.say('exampleNotFound', name=cur['givenFrom']),
                               e['id'])
                         break
                     if cur['givenFrom'] in seen:
-                        r.add('ERR16', e['file'], ex['line'], 'riuso dello stato in un ciclo: %s' % ' → '.join(seen + [cur['givenFrom']]),
+                        r.add('ERR16', e['file'], ex['line'], r.say('exampleCycle', path=' → '.join(seen + [cur['givenFrom']])),
                               e['id'])
                         break
                     seen.append(cur['givenFrom'])
@@ -317,14 +321,14 @@ def _examples(r, prog, then_label):
                     if then_label in header and len(row) > header.index(then_label):
                         used |= set(re.findall(r'<([^>]+)>', row[header.index(then_label)]))
                 if then_label not in header:
-                    r.add('ERR15', e['file'], ex['table']['line'], 'tabella di casi senza la colonna "%s"' % then_label, e['id'])
+                    r.add('ERR15', e['file'], ex['table']['line'], r.say('noThenColumn', label=then_label), e['id'])
                 for p in sorted(set(ex['placeholders']) - cols):
-                    r.add('ERR15', e['file'], ex['line'], 'segnaposto <%s> senza colonna' % p, e['id'])
+                    r.add('ERR15', e['file'], ex['line'], r.say('noColumn', name=p), e['id'])
                 for c in sorted(cols - used):
-                    r.add('ERR15', e['file'], ex['table']['line'], 'colonna "%s" non usata da nessun segnaposto' % c, e['id'])
+                    r.add('ERR15', e['file'], ex['table']['line'], r.say('unusedColumn', name=c), e['id'])
                 for row in ex['table']['rows']:
                     if len(row) != len(header):
-                        r.add('ERR15', e['file'], ex['table']['line'], 'riga con %d celle invece di %d' % (len(row), len(header)), e['id'])
+                        r.add('ERR15', e['file'], ex['table']['line'], r.say('cells', have=len(row), want=len(header)), e['id'])
 
 
 def _actions(r, prog):
@@ -333,13 +337,13 @@ def _actions(r, prog):
             continue
         returns = bool(e['clauses'].get('returns'))
         if not e['clauses'].get('effects') and not returns:
-            r.add('ERR19', e['file'], e['line'], 'azione senza effetti né risultato', e['id'])
+            r.add('ERR19', e['file'], e['line'], r.say('noEffect'), e['id'])
         for ex in e.get('examples', []):
             if 'returned' in ex and not returns:
-                r.add('ERR19', e['file'], ex['line'], 'l\'esempio verifica un risultato, ma l\'azione non restituisce niente',
+                r.add('ERR19', e['file'], ex['line'], r.say('noReturn'),
                       e['id'])
         if not e.get('examples'):
-            r.add('WRN01', e['file'], e['line'], 'azione senza esempi', e['id'])
+            r.add('WRN01', e['file'], e['line'], r.say('noExamples'), e['id'])
         shown = {ex.get('rejected') for ex in e.get('examples', [])}
         for ex in e.get('examples', []):
             if ex.get('tableKind') == 'cases':
@@ -347,19 +351,19 @@ def _actions(r, prog):
         for t, ln, prop in texts_of(e):
             msg = parse_attribute(t).get('rejectionMessage') if prop == 'requires' else None
             if msg and e.get('examples') and msg not in shown:
-                r.add('WRN10', e['file'], ln, 'nessun esempio mostra il rifiuto "%s"' % _short(msg), e['id'])
+                r.add('WRN10', e['file'], ln, r.say('notShown', text=_short(msg)), e['id'])
         for p in e.get('preconditions', []):
             if 'rejectionMessage' not in p:
-                r.add('WRN02', e['file'], p['line'], 'precondizione senza messaggio di rifiuto', e['id'])
+                r.add('WRN02', e['file'], p['line'], r.say('preconditionSilent'), e['id'])
             elif e.get('examples') and p['rejectionMessage'] not in shown:
-                r.add('WRN10', e['file'], p['line'], 'nessun esempio mostra il rifiuto "%s"' % _short(p['rejectionMessage']),
+                r.add('WRN10', e['file'], p['line'], r.say('notShown', text=_short(p['rejectionMessage'])),
                       e['id'])
     for e in prog:
         for rule in e.get('rules', []):
             if rule.get('kind') != 'Constraint' or rule.get('constraintKind') == 'conditional':
                 continue
             if 'rejectionMessage' not in rule:
-                r.add('WRN02', e['file'], rule['line'], 'vincolo senza messaggio di rifiuto', e['id'])
+                r.add('WRN02', e['file'], rule['line'], r.say('constraintSilent'), e['id'])
 
 
 def _ancestors(name, actors):
@@ -378,7 +382,7 @@ def _clashes(r, m):
             a, b = c['names']
             for at, other in zip(c['at'], (b, a)):
                 r.add('ERR18', at['file'], at['line'],
-                      'nome troppo simile a "%s": differiscono solo per la desinenza' % other)
+                      r.say('tooSimilar', name=other))
 
 
 def _actors_as_data(r, m, prog):
@@ -394,18 +398,18 @@ def _actors_as_data(r, m, prog):
             if name not in actors or classes.get(name, set()) & {'Concept', 'Value'}:
                 continue
             if not any(a.get('is') for a in _ancestors(name, actors)):
-                r.add('ERR17', e['file'], line, "l'attore %s è usato come dato ma non ha un concetto" % name, e['id'])
+                r.add('ERR17', e['file'], line, r.say('actorAsData', name=name), e['id'])
 
 
 def _forms(r, prog):
     for e in prog:
         for x in e.get('effects', []):
             if x['kind'] is None:
-                r.add('INT01', e['file'], x['line'], 'effetto senza una forma nota: "%s"' % _short(x['text']), e['id'])
+                r.add('INT01', e['file'], x['line'], r.say('effectForm', text=_short(x['text'])), e['id'])
         for rule in e.get('rules', []):
             for x in [rule] + rule.get('items', []):
                 if x['kind'] is None:
-                    r.add('INT01', e['file'], x['line'], 'regola senza una forma nota: "%s"' % _short(x['text']), e['id'])
+                    r.add('INT01', e['file'], x['line'], r.say('ruleForm', text=_short(x['text'])), e['id'])
 
 
 def _short(text, n=60):
@@ -428,7 +432,7 @@ def _states(r, prog):
                 continue
             if s.lower() not in reached:
                 r.add('WRN03', e['file'], e['clauses']['states'][0]['line'],
-                      'stato irraggiungibile: "%s" (nessun effetto lo assegna)' % s, e['id'])
+                      r.say('stateUnreachable', name=s), e['id'])
 
 
 def _creation(r, prog):
@@ -441,7 +445,7 @@ def _creation(r, prog):
             continue
         k = term_key(e['name'])
         if not any(c[:len(k)] == k for c in created):
-            r.add('WRN04', e['file'], e['line'], 'nessuna azione crea un %s' % e['name'], e['id'])
+            r.add('WRN04', e['file'], e['line'], r.say('neverCreated', name=e['name']), e['id'])
 
 
 def _descriptions(r, prog, w):
@@ -449,7 +453,7 @@ def _descriptions(r, prog, w):
         d = e.get('description') or ''
         m = w.rule_verb.search(d) if w.rule_verb else None
         if m and e['class'] not in ('Program', 'Module'):
-            r.add('WRN06', e['file'], e['line'], 'la descrizione sembra contenere una regola ("%s")' % m.group(1), e['id'])
+            r.add('WRN06', e['file'], e['line'], r.say('ruleInDescription', word=m.group(1)), e['id'])
 
 
 def _assigned(r, prog):
@@ -461,8 +465,8 @@ def _assigned(r, prog):
         rule_refs = module_refs | {ref['term'] for ref in e.get('refs', []) if ref['in'] == 'rules'}
         for a in e.get('attributes', []):
             if a.get('assignedBySystem') and a['name'] not in rule_refs | effect_refs:
-                what = 'attesa' if e.get('custodian') else 'regola di assegnazione'
-                r.add('WRN07', e['file'], a['line'], '"%s" assegnato dal sistema senza %s' % (a['name'], what), e['id'])
+                what = 'assignedNoExpectation' if e.get('custodian') else 'assignedNoRule'
+                r.add('WRN07', e['file'], a['line'], r.say(what, name=a['name']), e['id'])
 
 
 def _declared(m, cls):
@@ -498,7 +502,7 @@ def _screens(r, m, prog):
             if ref['in'] != 'shows':
                 continue
             for name in sorted(_cited([ref], action_terms, 'Action') - allowed):
-                r.add('WRN11', s['file'], ref['line'], 'mostra il risultato di %s, che la schermata non permette' % name,
+                r.add('WRN11', s['file'], ref['line'], r.say('resultNotAllowed', name=name),
                       s['id'])
     always = set()
     prog_el = next((e for e in prog if e['class'] == 'Program'), None)
@@ -517,7 +521,7 @@ def _screens(r, m, prog):
             continue
         starts = [n for n in mine if screens[n].get('initial')]
         if not starts:
-            r.add('WRN08', a['file'], a['line'], 'l\'attore %s non ha una schermata iniziale' % a['name'], a['id'])
+            r.add('WRN08', a['file'], a['line'], r.say('noInitialScreen', name=a['name']), a['id'])
             continue
         seen, todo = set(starts), list(starts)
         while todo:
@@ -528,7 +532,7 @@ def _screens(r, m, prog):
         for n in mine:
             if n not in seen:
                 s = screens[n]
-                r.add('WRN08', s['file'], s['line'], 'schermata non raggiungibile per %s' % a['name'], s['id'])
+                r.add('WRN08', s['file'], s['line'], r.say('screenUnreachable', name=a['name']), s['id'])
 
 
 def _layouts(r, m, els, prog, w):
@@ -548,7 +552,7 @@ def _layouts(r, m, els, prog, w):
             covered |= _cited([ref for ref in win.get('refs', []) if ref['in'] == 'appliesTo'], screen_terms, 'Screen')
         for n, s in sorted(screens.items()):
             if n not in covered:
-                r.add('WRN09', s['file'], s['line'], 'schermata in nessuna Finestra del layout %s' % lay, s['id'])
+                r.add('WRN09', s['file'], s['line'], r.say('noWindow', name=lay), s['id'])
 
 
 def _reading(r, m, prog, w):
@@ -564,28 +568,27 @@ def _reading(r, m, prog, w):
         for prop, cls in CITES.items():
             for x in e.get(prop, []):
                 if x['name'] not in known[cls]:
-                    r.add('ERR10', e['file'], x['line'], '%s non definita in `%s:`: "%s"'
-                          % (w.name(cls), label(prop), x['name']) if cls != 'ExposedService' else
-                          '%s non definito in `%s:`: "%s"' % (w.name(cls), label(prop), x['name']), e['id'])
+                    r.add('ERR10', e['file'], x['line'], r.say(
+                        'undefinedService' if cls == 'ExposedService' else 'undefinedName', cls=w.name(cls), label=label(prop),
+                        name=x['name']), e['id'])
                 elif e['class'] == 'Feature':
                     homes.setdefault((cls, x['name']), []).append((e, x['line']))
         if not any(e.get(prop) for prop in CITES):
-            r.add('ERR20', e['file'], e['line'], '%s che non cita niente' % w.name(e['class']), e['id'])
+            r.add('ERR20', e['file'], e['line'], r.say('citesNothing', cls=w.name(e['class'])), e['id'])
         if e['class'] != 'Task':
             continue
         for prop in ('for', 'result'):
             if not e['clauses'].get(prop):
-                r.add('ERR20', e['file'], e['line'], 'compito senza `%s:`' % label(prop), e['id'])
+                r.add('ERR20', e['file'], e['line'], r.say('taskWithout', label=label(prop)), e['id'])
         for x in e.get('who', []):
             if x.get('actor') not in actors:
-                r.add('ERR10', e['file'], x['line'], 'attore non definito in `%s:`: "%s"'
-                      % (label('for'), x['text'].rstrip('.')), e['id'])
+                r.add('ERR10', e['file'], x['line'], r.say('undefinedActor', label=label('for'), name=x['text'].rstrip('.')), e['id'])
         if len(e.get('who', [])) > 1:
-            r.add('ERR20', e['file'], e['who'][1]['line'], 'compito per più di un attore', e['id'])
+            r.add('ERR20', e['file'], e['who'][1]['line'], r.say('manyActors'), e['id'])
     for (cls, name), at in homes.items():
         for e, line in at[1:] if cls != 'Query' else ():
             if e is not at[0][0]:
-                r.add('ERR21', e['file'], line, '"%s" è già nella funzionalità "%s"' % (name, at[0][0]['name']), e['id'])
+                r.add('ERR21', e['file'], line, r.say('twoFeatures', name=name, other=at[0][0]['name']), e['id'])
     if not any(e['class'] == 'Feature' for e in prog):
         return
     reactions = list(known['Reaction'].values())
@@ -597,7 +600,7 @@ def _reading(r, m, prog, w):
                 continue
             if cls == 'Reaction' and not e.get('schedule') and not facts.trigger_of(e):
                 continue  # la forma non dice che cosa la provoca: potrebbe essere un'azione
-            r.add('WRN12', e['file'], e['line'], '%s in nessuna funzionalità' % w.name(cls), e['id'])
+            r.add('WRN12', e['file'], e['line'], r.say('noFeature', cls=w.name(cls)), e['id'])
 
 
 def _ordering(r, prog, w):
@@ -611,8 +614,8 @@ def _ordering(r, prog, w):
                 continue
             k = TYPE_ORDER.index(e['class'])
             if k < top:
-                r.add('FMT01', f, e['line'], '"%s" (%s) va prima di "%s" (%s): ordine dei tipi, O-10'
-                      % (e['name'], w.name(e['class']), last['name'], w.name(last['class'])), e['id'])
+                r.add('FMT01', f, e['line'], r.say('typeOrder', a=e['name'], ka=w.name(e['class']), b=last['name'],
+                                                    kb=w.name(last['class'])), e['id'])
             else:
                 top, last = k, e
     for e in prog:
@@ -622,19 +625,19 @@ def _ordering(r, prog, w):
         seq = sorted((v['line'], p) for p, vals in e['clauses'].items() if p in order for v in vals)
         idx = [order.index(p) for _, p in seq]
         if idx != sorted(idx):
-            r.add('FMT02', e['file'], e['line'], 'clausole fuori ordine: %s' % ', '.join(p for _, p in seq), e['id'])
+            r.add('FMT02', e['file'], e['line'], r.say('clauseOrder', list=', '.join(p for _, p in seq)), e['id'])
 
 
-def as_text(findings):
+def as_text(findings, lex):
     lines = []
     for f in findings:
         where = '%s:%s' % (f['file'], f['line']) if f['line'] else f['file']
         lines.append('%s %s %s' % (where, f['code'], f['message']))
     if findings:
-        lines += ['', 'Perché:'] + ['%s %s' % (c, WHY[c][0]) for c in sorted({f['code'] for f in findings})] + ['']
+        lines += ['', say(lex, 'check', 'why')] + ['%s %s' % (c, say(lex, 'why', c)[0]) for c in sorted({f['code'] for f in findings})] + ['']
     counts = {}
     for f in findings:
         counts[f['severity']] = counts.get(f['severity'], 0) + 1
-    lines.append('%d errori, %d avvisi, %d di formato' % (counts.get('error', 0), counts.get('warning', 0),
-                                                         counts.get('format', 0)))
+    lines.append(say(lex, 'check', 'totals', errors=counts.get('error', 0), warnings=counts.get('warning', 0),
+                     format=counts.get('format', 0)))
     return '\n'.join(lines) + '\n'
