@@ -16,6 +16,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 from conceptlib import lexicon, map as conceptmap, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
+from conceptlib.model import rejected_message  # noqa: E402
 import dataflow  # noqa: E402
 
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
@@ -33,6 +34,45 @@ def _clauses(e):
             items = ([c['text']] if c.get('text') else []) + [i['text'] for i in c.get('items', [])]
             if items:
                 out.append({'head': c.get('label', ''), 'items': items, 'side': 0 if prop in LEFT else 1})
+    return out
+
+
+def _examples(m, d, nodes):
+    """Gli esempi come strade: chi parte, quale componente prova e, caso per caso, il controllo che lo ferma.
+
+    Un procedimento non è sulla cartina: i suoi esempi (`Calcola multa`) non hanno una strada.
+    """
+    out = []
+    actors = [a['name'] for a in d['actors']]
+    for e in m['elements']:
+        for ex in e.get('examples', []) if e['area'] == 'program' else []:
+            part = next((p + ex['executes'] for p in ('a:', 'q:') if ex.get('executes') and p + ex['executes'] in nodes),
+                        PREFIX.get(e['class'], '-') + e['name'])
+            if part not in nodes:
+                continue
+            when, given = ex.get('when', ''), [g['text'] for g in ex.get('given', [])]
+            if ex.get('givenFrom'):
+                given.insert(0, 'come in %s' % ex['givenFrom'])
+            runs = [{'label': '', 'given': given, 'when': when, 'then': [t['text'] for t in ex.get('then', [])]}]
+            if ex.get('tableKind') == 'cases':
+                head, runs = ex['table']['header'], []
+                for row in ex['table']['rows']:
+                    values = dict(zip(head[:-1], row))
+                    fill = lambda t: re.sub(r'<([^>]+)>', lambda h: values.get(h.group(1), h.group()), t)  # noqa: E731,B023
+                    runs.append({'label': ', '.join('%s %s' % v for v in values.items()), 'given': [fill(t) for t in given],
+                                 'when': fill(when), 'then': [row[-1]]})
+            elif 'table' in ex:
+                runs[0]['table'] = [ex['table']['header']] + ex['table']['rows']
+            stops = nodes[part].get('stops', [])
+            for r in runs:
+                said = next((x for x in map(rejected_message, r['then']) if x is not None), None)
+                r['rejected'] = said
+                # -1: rifiutata, ma il programma non dice con quale controllo (un ingresso non valido senza messaggio).
+                r['stop'] = None if said is None else next((k for k, s in enumerate(stops) if s['message'] == said), -1)
+                r['silent'] = bool(r['then']) and all(re.match(r'non si invia (?:nulla|niente)\b', t) for t in r['then'])
+            who = when.split(' esegue ')[0] if ' esegue ' in when else ''
+            out.append({'name': ex['name'], 'part': part, 'file': e['file'], 'line': ex['line'], 'runs': runs,
+                        'actor': next(('Actor:' + a for a in actors if re.search(r'\b%s\b' % re.escape(a), who)), None)})
     return out
 
 
@@ -155,8 +195,9 @@ def build(root):
             wire(i, 'other:', 'show', 'risposta', 'ExposedService:' + i[2:], els['ExposedService:' + i[2:]]['line'])
 
     for n, a in d['actions'].items():
-        nodes['a:' + n]['stops'] = [{k: c[k] for k in ('text', 'message', 'file', 'line')}
-                                    for c in a['inputs'] + a['checks'] + a['inherited'] if c['message']]
+        # `phase`: prima gli ingressi, poi le precondizioni in ordine, infine i vincoli, dopo gli effetti.
+        nodes['a:' + n]['stops'] = [dict({k: c[k] for k in ('text', 'message', 'file', 'line')}, phase=phase)
+                                    for phase, key in enumerate(('inputs', 'checks', 'inherited')) for c in a[key] if c['message']]
     data, uses = dataflow.build(m, d)
     whole = {}
     for u in uses:
@@ -186,7 +227,7 @@ def build(root):
              for t in d['tasks']]
     return {'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
             'nodes': list(nodes.values()), 'wires': list(wires.values()), 'features': [f for f in features if f['parts']],
-            'tasks': tasks, 'data': data}
+            'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes)}
 
 
 def main(argv):
@@ -209,7 +250,8 @@ def main(argv):
     blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     title = str(data['name']).replace('&', '&amp;').replace('<', '&lt;')
     write_text(out, read_text(os.path.join(HERE, 'atlas.html')).replace('%TITLE%', title).replace('%DATA%', blob))
-    print('scritto %s: %d nodi, %d dati, %d fili' % (out, len(data['nodes']), len(data['data']), len(data['wires'])))
+    print('scritto %s: %d nodi, %d dati, %d fili, %d esempi' % (
+        out, len(data['nodes']), len(data['data']), len(data['wires']), len(data['examples'])))
     return 0
 
 
