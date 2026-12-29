@@ -3,7 +3,9 @@ import http.client
 import json
 import os
 import sys
+import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -15,11 +17,11 @@ from conceptlib import live  # noqa: E402
 HELLO = os.path.join(os.path.dirname(TOOLS), 'examples', 'hello')
 
 
-class ServerTest(unittest.TestCase):
+class Lit(unittest.TestCase):
     def setUp(self):
         self.opened, self.works = [], True
         self.server, self.url = live.server(HELLO, lambda path: self.opened.append(path) or self.works, port=0)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.host, self.base = self.url[len('http://'):].split('/', 1)
@@ -32,6 +34,8 @@ class ServerTest(unittest.TestCase):
         r = c.getresponse()
         return r.status, r.read().decode('utf-8')
 
+
+class ServerTest(Lit):
     def open(self, file, **headers):
         return self.ask('POST', self.base + 'open', json.dumps({'file': file}), **headers)
 
@@ -68,6 +72,80 @@ class ServerTest(unittest.TestCase):
         status, text = self.open('concept.md')
         self.assertEqual(status, 500)
         self.assertIn('non ha trovato un programma', text)
+
+
+class ShowTest(Lit):
+    """Portare la pagina aperta a una riga: la pagina ascolta su `next/…` e conferma."""
+
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for name, value in (('LIT', os.path.join(tmp.name, 'lit')), ('ARRIVES', 0.4)):
+            patch = mock.patch.object(live, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        live.announce(HELLO, self.url)
+
+    def page(self, name, confirms=True):
+        """Una pagina finta: raccoglie ciò che le arriva e, se è viva, conferma."""
+        got, c = [], http.client.HTTPConnection(self.host, timeout=10)
+        c.request('GET', self.base + 'next/' + name)
+        r = c.getresponse()
+        self.addCleanup(c.close)
+        if r.status != 200:
+            return r.status
+
+        def listen():
+            try:
+                for row in r:
+                    if row.startswith(b'data: '):
+                        got.append(json.loads(row[6:]))
+                        if confirms:
+                            self.ask('POST', self.base + 'shown', json.dumps({'n': got[-1]['n']}))
+            except (OSError, ValueError, AttributeError):
+                pass
+        threading.Thread(target=listen, daemon=True).start()
+        time.sleep(0.05)
+        return got
+
+    def test_moves_the_page(self):
+        got = self.page('a')
+        self.assertEqual(live.show(HELLO, 'greetings.concept.md', 9, 'up'), (self.url, True))
+        self.assertEqual([got[0][k] for k in ('file', 'line', 'look')], ['greetings.concept.md', 9, 'up'])
+        self.assertEqual(got[0]['stamp'], live.stamp(HELLO))
+        self.assertIn('"stamp":"%s"' % got[0]['stamp'], self.ask('GET', self.base)[1])
+
+    def test_no_page(self):
+        self.assertEqual(live.show(HELLO, 'concept.md', 1), (self.url, False))
+        self.page('muta', confirms=False)
+        self.assertEqual(live.show(HELLO, 'concept.md', 1), (self.url, False))
+        live.withdraw(HELLO, self.url)
+        self.assertEqual(live.show(HELLO, 'concept.md', 1), (None, False))
+
+    def test_the_page_seen_last(self):
+        a, b = self.page('a'), self.page('b')
+        self.assertTrue(live.show(HELLO, 'concept.md', 1)[1])
+        self.assertEqual((len(a), len(b)), (0, 1))
+        self.ask('POST', self.base + 'seen', json.dumps({'key': '', 'page': 'a'}))
+        self.assertTrue(live.show(HELLO, 'concept.md', 1)[1])
+        self.assertEqual((len(a), len(b)), (1, 1))
+
+    def test_few_pages_listen(self):
+        for k in range(live.PAGES + 1):
+            self.assertEqual(self.page('p%d' % k), [])
+        self.assertEqual(self.page('p0'), 204)
+
+    def test_refuses(self):
+        for body in ({'file': '../library/concept.md', 'line': 1}, {'file': 'README.md', 'line': 1}):
+            self.assertEqual(self.ask('POST', self.base + 'show', json.dumps(body))[0], 404)
+        for line, look in (('1', None), (0, None), (True, None), (1, 'altro'), (1, ['up'])):
+            self.assertEqual(self.ask('POST', self.base + 'show', json.dumps({'file': 'concept.md', 'line': line, 'look': look}))[0], 400)
+        self.assertEqual(self.ask('GET', self.base + 'next/a', Host='example.org')[0], 404)
+        self.assertEqual(self.ask('GET', self.base + 'next/../x')[0], 404)
+
+    def test_address_of_a_line(self):
+        self.assertEqual(live.spot('http://127.0.0.1:1/x/', 'a.concept.md', 3), 'http://127.0.0.1:1/x/#testo%3Aa.concept.md%3A3')
 
 
 class OpenFileTest(unittest.TestCase):

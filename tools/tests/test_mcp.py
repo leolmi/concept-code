@@ -122,6 +122,25 @@ class SelectionTest(unittest.TestCase):
         self.tell(url, {})
         self.assertIn('nessuna pagina', use('current_selection')[1])
 
+    def test_show(self):
+        self.assertIn('non è acceso', use('show', LIBRARY, element='Prestito')[1])
+        self.light(LIBRARY)
+        self.assertIn('nessuna pagina', use('show', LIBRARY, element='Prestito')[1])
+        with mock.patch.object(live, 'show', return_value=('http://127.0.0.1:1/x/', True)) as moved:
+            for args, line in (({'element': 'Prestito'}, 11), ({'element': 'Data di scadenza'}, 23), ({'element': 'Prestito', 'rule': 'scaduto', 'view': 'up'}, 25), ({'example': 'limite raggiunto'}, 76),
+                               ({'file': 'loans.concept.md', 'line': '50'}, 50)):
+                error, text = use('show', LIBRARY, **args)
+                self.assertFalse(error, text)
+                self.assertIn('Atlas ora mostra', text)
+                _, file, got, view = moved.call_args.args
+                self.assertEqual((file, view), ('loans.concept.md', args.get('view')))
+                self.assertEqual(got, line)
+        for args, why in (({}, 'Che cosa mostro'), ({'example': 'niente'}, 'Limite raggiunto'), ({'file': '../x.md', 'line': '1'}, 'Non è una riga'),
+                          ({'file': 'loans.concept.md', 'line': '0'}, 'Non è una riga'), ({'element': 'Prestito', 'view': 'x'}, 'può essere'), ({'element': 'Prestito', 'rule': 'x'}, 'scaduto (riga 25)')):
+            error, text = use('show', LIBRARY, **args)
+            self.assertTrue(error)
+            self.assertIn(why, text)
+
     def test_more_maps(self):
         self.light()
         self.light(LIBRARY)
@@ -153,7 +172,7 @@ class ProtocolTest(unittest.TestCase):
         mcp.serve(DEFECTS, io.BytesIO(text.encode('utf-8')), out)
         got = [json.loads(x) for x in out.getvalue().decode('utf-8').splitlines()]
         self.assertEqual(got[0]['result']['protocolVersion'], '2025-06-18')
-        self.assertEqual({t['name'] for t in got[1]['result']['tools']}, {'check', 'explain', 'read', 'impact', 'diff', 'current_selection'})
+        self.assertEqual({t['name'] for t in got[1]['result']['tools']}, {'check', 'explain', 'read', 'impact', 'diff', 'current_selection', 'show'})
         self.assertTrue(all(t['annotations']['readOnlyHint'] for t in got[1]['result']['tools']))
         self.assertEqual([x['error']['code'] for x in got[2:]], [-32601, -32602, -32700])
 

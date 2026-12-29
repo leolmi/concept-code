@@ -144,6 +144,8 @@ It answers the questions you ask before touching anything:
 
 - **How does it work?** Pick an action, a piece of data or a task and see only its path, with the rest hidden.
 - **What if I change it?** See everything that depends on an element, or on a single rule.
+- **What changed?** Compared with any git revision, what was added, changed or removed, and who uses it
+  (`atlas <project> --open --from <revision>`).
 - **What is missing?** Actions nobody can reach, rejections without an example, data nobody reads: each with
   its reason, ready to hand over to the AI.
 

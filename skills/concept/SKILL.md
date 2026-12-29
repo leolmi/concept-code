@@ -44,9 +44,10 @@ stesso ingresso, stessa uscita.
 | `<concept> diff <vecchio> <nuovo>` | Lo stesso fra due cartelle |
 | `<concept> parse <progetto>` | Il modello completo in JSON, quando serve un dettaglio che l'indice non dà |
 
-Se ci sono gli strumenti MCP `concept` (`check`, `explain`, `read`, `impact`, `diff`, `current_selection`) si usano al posto dei
+Se ci sono gli strumenti MCP `concept` (`check`, `explain`, `read`, `impact`, `diff`, `current_selection`, `show`) si usano al posto dei
 comandi corrispondenti. Quando la persona dice "questo", "questa segnalazione" o "le segnalazioni scelte" si chiama per primo
-`current_selection`: dice che cosa ha scelto in Atlas.
+`current_selection`: dice che cosa ha scelto in Atlas. Se chiede dove sta una cosa o come funziona, e Atlas è acceso,
+`show` porta la sua pagina a un elemento, a una regola, a un esempio o a una riga.
 
 Con `--md` l'uscita è una pagina da leggere; senza, è JSON.
 

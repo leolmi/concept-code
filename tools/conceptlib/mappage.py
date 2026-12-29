@@ -3,13 +3,13 @@
 Mette su un piano solo i dati di map.py: attori, ingressi (schermate, tempo, altri sistemi),
 componenti (azioni, interrogazioni, reazioni, servizi) raccolti per funzionalità, informazioni con i loro dati
 (dataflow.py) e uscite. Disposizione e percorsi li calcola la pagina (map.html). La pagina è un derivato:
-stesso programma, stessa pagina.
+stesso programma, stessa pagina. Con una revisione git (`since`) dice anche che cosa è cambiato da allora.
 """
 import json
 import os
 import re
 
-from . import dataflow, map as conceptmap
+from . import dataflow, diff, map as conceptmap, model
 from .lexicon import LANGUAGES, read_text, say
 from .model import BL, NL, after, alt, loose, named, rejected_message, adapt, words
 
@@ -97,7 +97,24 @@ def _elements(d, nodes, features, tasks):
     return out
 
 
-def build(m, root, lex):
+def changes(m, root, lex, since):
+    """Che cosa è cambiato dalla revisione git `since`, elemento per elemento, con le parole del programma."""
+    tmp, old_root = diff.at(root, since)
+    with tmp:
+        if not os.path.isfile(os.path.join(old_root, 'concept.md')):
+            raise RuntimeError('nella revisione «%s» il programma non c\'è' % since)
+        found = diff.compare(model.parse_project(old_root), m, old_root, root, lex)['changes']
+    kind_of, clause = diff.namer(lex)
+    short = lambda p, k: [diff._short(x) for x in p.get(k, [])]  # noqa: E731
+    return [{'kind': c['kind'], 'element': c['element'], 'name': c['name'], 'what': kind_of(c['class']).lower(),
+             'file': c['file'], 'line': c['line'], 'was': c['from'].split(':', 1)[1] if 'from' in c else '',
+             'movedFrom': c.get('movedFrom', ''), 'reading': c.get('normative') is False, 'impact': c.get('impact', []),
+             'props': [{'label': clause(c['class'], p['property']).strip('# :：'), 'removed': short(p, 'removed'), 'added': short(p, 'added'),
+                        'changed': [[diff._short(x['from']), diff._short(x['to'])] for x in p.get('changed', [])],
+                        'reordered': bool(p.get('reordered'))} for p in c.get('properties', [])]} for c in found]
+
+
+def build(m, root, lex, since=None):
     d = conceptmap.build(m, root, lex)
     tell = lambda key: say(lex, 'map', key)  # noqa: E731
     by_id = {e['id']: e for e in m['elements']}
@@ -255,12 +272,13 @@ def build(m, root, lex):
             'profiles': d['program']['knownProfiles'] or [], 'declared': d['declared'], 'gaps': d['gaps'],
             'elements': _elements(d, nodes, features, tasks),
             'nodes': list(nodes.values()), 'wires': list(wires.values()), 'features': [f for f in features if f['parts']],
-            'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes)}
+            'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes),
+            'since': since, 'changes': changes(m, root, lex, since) if since is not None else None}
 
 
 def as_html(data, live=False):
-    """`live`: la pagina la dà `concept atlas --open`, che sa aprire i file (live.py)."""
-    blob = json.dumps(dict(data, live=live), ensure_ascii=False, separators=(',', ':'))
+    """`live`: la pagina la dà `concept atlas --open`, che sa aprire i file (live.py); vale lo stato dei file (`stamp`)."""
+    blob = json.dumps(dict(data, live=bool(live), stamp=live or None), ensure_ascii=False, separators=(',', ':'))
     blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')  # noqa: E731
     words, name = data['words'], str(data['name'] or data['words']['unnamed'])

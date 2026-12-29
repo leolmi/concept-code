@@ -9,6 +9,8 @@ python -I tools/concept.py check <progetto> [--json]          errori, avvisi e f
 python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
 python -I tools/concept.py atlas <progetto> [--out <file>]      mappa da esplorare nel browser (concept-atlas.html)
 python -I tools/concept.py atlas <progetto> --open              ... accesa: apre i file con il programma predefinito
+python -I tools/concept.py atlas --at <file>:<riga>              porta Atlas acceso a quella riga; se è spento lo accende lì
+python -I tools/concept.py atlas <progetto> --from <rev> [--open]   ... e mostra che cosa è cambiato da quella revisione git
 python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
 python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
 python -I tools/concept.py lexicon                            controlla che ogni lingua copra l'ontologia
@@ -76,9 +78,12 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
 - **Percorsi**: un clic su un elemento, un dato o un filo accende ciò che lo riguarda. Il pannello dice da dove
   viene e dove va e che cosa vogliono dire le condizioni con un nome. Un clic su `file:riga` mostra il brano con
   la riga evidenziata.
-- **Tutto, Percorso, Vicini**: per i programmi grandi. Con «Tutto» il resto si attenua; con «Percorso» resta solo ciò
-  che riguarda la scelta, con «Vicini» solo ciò che le è collegato direttamente. Lo schema si ricompone da vicino, e un
-  numero dice quanto manca («+3 dati, +7 collegati»). Se i componenti sono più di 16 si raccolgono nelle loro
+- **Tutto, Percorso, Monte, Valle, Vicini**: per i programmi grandi. Con «Tutto» il resto si attenua; con «Percorso» resta solo ciò
+  che riguarda la scelta, con «Monte» solo da dove viene (chi la avvia o la scrive, con quali dati), con «Valle» solo ciò
+  che tocca (dati scritti, reazioni, avvisi, dove si vede), con «Vicini» solo ciò che le è collegato direttamente. Lo
+  schema si ricompone da vicino, e un numero dice quanto manca («+3 dati, +7 collegati»): un clic lo aggiunge, un passo
+  alla volta, e Indietro lo toglie. In Monte e Valle il numero conta solo i collegati in quel verso. Compiti, esempi e
+  «Se lo modifico» non hanno un verso: si vedono interi. Se i componenti sono più di 16 si raccolgono nelle loro
   funzionalità, che un clic apre. Il modo resta scelto passando da un elemento all'altro ed è nell'indirizzo della pagina.
 - **Dati**: chi scrive ogni attributo e ogni valore calcolato (ƒ), chi lo controlla, lo mostra o lo manda fuori.
   In apertura, i dati che nessuno legge o nessuno scrive.
@@ -87,6 +92,8 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
 - **Se lo modifico**: accende gli elementi da rivedere se si cambia un elemento, o una sola delle sue regole.
 - **Da rivedere**: rifiuti senza esempio, azioni irraggiungibili e segnalazioni del controllo, con un segno
   sugli elementi. Sotto ogni segnalazione il perché; con un clic, che cosa fare.
+- **Cambiato**: con `--from <revisione>`, che cosa è cambiato da quella revisione git: un segno sugli elementi aggiunti (+)
+  e cambiati (~), l'elenco clausola per clausola e chi usa ciò che è cambiato. Gli elementi tolti stanno solo nell'elenco.
 - **Navigazione**: inizio, indietro e avanti; l'indirizzo della pagina porta all'elemento scelto. La ricerca trova
   anche ciò che non è sullo schema (moduli, procedimenti, messaggi, layout, profili) e ne apre il testo.
 
@@ -104,6 +111,37 @@ caricamento, e un clic su `file:riga` apre il file con il programma che l'utente
 Il sistema apre il file, non la riga: il numero resta nel pannello. Il server risponde solo a questo computer, a un
 indirizzo che cambia a ogni avvio, e apre solo i file del programma. Va lanciato sul computer dove sta il
 browser: in un container o via SSH si usa la pagina normale.
+
+### Dal testo ad Atlas
+
+`concept atlas --at <file>:<riga>` porta la pagina aperta a quella riga, senza aprirne un'altra: il brano nel pannello e, sullo
+schema, il dato che la riga definisce, l'esempio in cui cade o l'elemento che la contiene, nel modo scelto (Percorso,
+Monte...). Se il programma è cambiato da quando la pagina è stata aperta, la pagina si ricarica. Se nessuna pagina è aperta ne
+apre una; se Atlas è spento lo accende, e il comando resta in esecuzione. Il browser non viene in primo piano da solo.
+
+Ogni editor che sa passare file e riga a un comando può farlo con un tasto. In VS Code, senza estensioni, in
+`.vscode/tasks.json` (al posto di `<concept-code>` la cartella di questo repository):
+
+```json
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "Mostra in Atlas",
+    "type": "process",
+    "command": "python",
+    "args": ["-I", "<concept-code>/tools/concept.py", "atlas", "--at", "${file}:${lineNumber}"],
+    "presentation": {"reveal": "silent", "panel": "shared"},
+    "runOptions": {"instanceLimit": 9},
+    "problemMatcher": []
+  }]
+}
+```
+
+e nelle scorciatoie (`keybindings.json`):
+
+```json
+{"key": "ctrl+alt+a", "command": "workbench.action.tasks.runTask", "args": "Mostra in Atlas"}
+```
 
 Limiti: i dati si riconoscono dalle forme delle frasi, con le parole del lessico (`words`: soprattutto `Grammar`,
 `Screen`, `Input`); una citazione non riconosciuta resta un filo verso il concetto intero. Un nome preceduto dal suo tipo (`the message Due
@@ -131,6 +169,7 @@ d'ambiente `CONCEPT_PYTHON`.
 | `impact` | che cosa rivedere se cambia un elemento, o una sola delle sue regole |
 | `diff` | che cosa è cambiato fra due revisioni git |
 | `current_selection` | che cosa la persona ha scelto nella mappa accesa, comprese le segnalazioni da lavorare |
+| `show` | porta la mappa accesa a un elemento, a una sua regola, a un esempio o a una riga, nel modo di guardare chiesto |
 
 Nessuno strumento scrive file. Il progetto è quello di `project`, o l'unico sotto la cartella di lavoro.
 

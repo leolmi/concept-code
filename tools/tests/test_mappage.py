@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -133,6 +134,49 @@ class MapPageTest(unittest.TestCase):
         self.assertEqual((data['live'], len(data['examples'])), (False, len(self.library['examples'])))
         self.assertNotIn(os.path.dirname(TOOLS), html)  # si può passare a qualcuno: niente percorsi di questo computer
         self.assertEqual(html, mappage.as_html(build(LIBRARY)))
+        self.assertEqual(re.findall(r'data-mode="(\w*)"', html), ['', 'path', 'up', 'down', 'near'])
+        self.assertIn('>Monte</button>', html)
+
+
+class ChangesTest(unittest.TestCase):
+    """Che cosa è cambiato da una revisione, in un repository di prova."""
+
+    def git(self, *args):
+        return subprocess.run(['git', '-C', self.root, '-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false',
+                               '-c', 'core.autocrlf=false'] + list(args), capture_output=True, check=True)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = os.path.join(tmp.name, 'library')
+        shutil.copytree(LIBRARY, self.root, ignore=shutil.ignore_patterns('concept-atlas.html'))
+        self.git('init', '-q')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'prima')
+
+    def changes(self, since='HEAD'):
+        m = model.parse_project(self.root)
+        return mappage.build(m, self.root, lexicon.load(m['language']), since)
+
+    def test_changes(self):
+        self.assertEqual(self.changes()['changes'], [])
+        path = os.path.join(self.root, 'loans.concept.md')
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text.replace('la Copia è disponibile, altrimenti "La copia non è disponibile."',
+                                 'la Copia è disponibile, altrimenti "La copia non si può prestare."'))
+        d = self.changes()
+        c = next(c for c in d['changes'] if c['element'] == 'Action:Presta copia')
+        self.assertEqual((c['kind'], c['what'], c['reading'], d['since']), ('changed', 'azione', False, 'HEAD'))
+        p = next(p for p in c['props'] if p['label'] == 'Quando')
+        self.assertIn('La copia non si può prestare.', p['changed'][0][1])
+        self.assertIn('"since":"HEAD"', mappage.as_html(d))
+
+    def test_bad_revision(self):
+        for since in ('non-esiste', '--output=x', ''):
+            with self.assertRaises(RuntimeError):
+                self.changes(since)
 
 
 class EnglishPageTest(unittest.TestCase):

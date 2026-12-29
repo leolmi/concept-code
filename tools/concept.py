@@ -6,6 +6,8 @@ Uso:
   python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
   python -I tools/concept.py atlas <progetto> [--out <file>]      il programma da esplorare nel browser (concept-atlas.html)
   python -I tools/concept.py atlas <progetto> --open              ... accesa: apre i file con il programma predefinito
+  python -I tools/concept.py atlas --at <file>:<riga>             porta Atlas acceso a quella riga; se è spento lo accende lì
+  python -I tools/concept.py atlas <progetto> --from <rev> [--open]   ... e mostra che cosa è cambiato da quella revisione git
   python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
                                                            (o modelli salvati con `parse --out`)
   python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
@@ -44,6 +46,77 @@ def _model(root):
     if os.path.isfile(root):
         return json.loads(read_text(root))
     return model.parse_project(root)
+
+
+ATLAS = ('uso: concept.py atlas <progetto> [--from <rev>] [--out <file>] | concept.py atlas <progetto> --open [--from <rev>]'
+         ' | concept.py atlas --at <file>:<riga>')
+
+
+def _spot(at):
+    """`<file>:<riga>` → progetto, file nel progetto, riga. Senza riga vale la prima."""
+    path, _, line = at.rpartition(':')
+    if not path or not line.isdecimal():
+        path, line = at, '1'
+    root = model.project_of(path)
+    if not root:
+        raise ValueError('%s non sta in un progetto Concept Code: manca `concept.md`.' % path)
+    rel = os.path.relpath(os.path.abspath(path), root).replace(os.sep, '/')
+    known = {os.path.normcase(f): f for f, _ in model.find_files(root)}
+    if os.path.normcase(rel) not in known:
+        raise ValueError('%s non è un file del programma.' % rel)
+    return root, known[os.path.normcase(rel)], max(1, int(line))
+
+
+def _atlas(args, out):
+    flags = {'--at': None, '--from': None}
+    for flag in flags:
+        if flag in args:
+            k = args.index(flag)
+            if k + 1 >= len(args):
+                print(ATLAS)
+                return 2
+            flags[flag] = args[k + 1]
+            del args[k:k + 2]
+    at, since = flags['--at'], flags['--from']
+    lit = '--open' in args or at is not None
+    args = [a for a in args if a != '--open']
+    if len(args) != (0 if at is not None else 1) or lit and out:
+        print(ATLAS)
+        return 2
+    try:
+        root, file, line = _spot(at) if at is not None else (args[0], None, None)
+        if at is not None and since is None:
+            url, moved = live.show(root, file, line)
+            if url:
+                if not moved:  # accesa, ma nessuna pagina aperta
+                    webbrowser.open(live.spot(url, file, line))
+                print('Atlas: %s:%d' % (file, line))
+                return 0
+        if since is not None or not lit:
+            m = model.parse_project(root)
+            data = mappage.build(m, root, lexicon.load(m['language']), since)
+    except (ValueError, RuntimeError) as e:
+        print(e)
+        return 2
+    if lit:
+        server, url = live.server(root, since=since)
+        print('Atlas acceso: %s\nCtrl+C per spegnerla' % url, flush=True)
+        live.announce(root, url)
+        webbrowser.open(live.spot(url, file, line) if file else url + '#cambiato' if since is not None else url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            live.withdraw(root, url)
+            server.server_close()
+        return 0
+    out = out or os.path.join(root, 'concept-atlas.html')
+    write_text(out, mappage.as_html(data))
+    print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere%s'
+          % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps']),
+             '' if since is None else ', %d cambiamenti da %s' % (len(data['changes']), since)))
+    return 0
 
 
 def main(argv):
@@ -96,31 +169,7 @@ def main(argv):
             _emit(json.dumps(ix, ensure_ascii=False, indent=1) + '\n', out)
         return 0
     if cmd in ('atlas', 'map'):  # `map`: il nome di prima
-        lit = '--open' in args
-        args = [a for a in args if a != '--open']
-        if len(args) != 1:
-            print('uso: concept.py atlas <progetto> [--out <file>] | concept.py atlas <progetto> --open')
-            return 2
-        if lit:
-            server, url = live.server(args[0])
-            print('Atlas acceso: %s\nCtrl+C per spegnerla' % url, flush=True)
-            live.announce(args[0], url)
-            webbrowser.open(url)
-            try:
-                server.serve_forever()
-            except KeyboardInterrupt:
-                pass
-            finally:
-                live.withdraw(args[0], url)
-                server.server_close()
-            return 0
-        m = model.parse_project(args[0])
-        out = out or os.path.join(args[0], 'concept-atlas.html')
-        data = mappage.build(m, args[0], lexicon.load(m['language']))
-        write_text(out, mappage.as_html(data))
-        print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere'
-              % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps'])))
-        return 0
+        return _atlas(args, out)
     if cmd == 'mcp':
         if len(args) > 1:
             print('uso: concept.py mcp [<cartella>]')

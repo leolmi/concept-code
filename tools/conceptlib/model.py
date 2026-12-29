@@ -935,6 +935,17 @@ def parse_example(sub, terms):
 # ---------------------------------------------------------------- progetto
 
 
+def project_of(path):
+    """La cartella del progetto: la più vicina, risalendo, che contiene `concept.md`."""
+    d = os.path.dirname(os.path.abspath(path))
+    while not os.path.isfile(os.path.join(d, 'concept.md')):
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    return d
+
+
 def find_files(root):
     """File del progetto: `concept.md`, i `.concept.md` della radice, dei layout e dei profili."""
     out = []

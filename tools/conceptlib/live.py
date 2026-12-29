@@ -4,15 +4,23 @@ quindi lo fa per lei questo piccolo server locale.
 Risponde solo a questo computer e solo a chi conosce l'indirizzo, che cambia a ogni avvio; apre solo i file del
 programma, e non ne scrive nessuno. La pagina si ricalcola a ogni caricamento.
 
+Nell'altro verso, `concept atlas --at <file>:<riga>` e lo strumento `show` del server MCP portano la pagina aperta
+a un punto del programma (`show`): la pagina tiene aperto un filo (`next/…`) e conferma quando ci è arrivata.
+
 La pagina gli dice anche che cosa è stato scelto (`seen`): il server MCP (mcp.py) lo chiede da qui, e così l'AI sa
 che cosa la persona sta guardando. Per farsi trovare, la mappa accesa lascia il suo indirizzo in `LIT`.
 """
 import hashlib
 import json
 import os
+import queue
+import re
 import secrets
 import subprocess
 import sys
+import threading
+import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -21,6 +29,9 @@ from . import lexicon, mappage, model
 PORT = 48620  # sempre la stessa, se è libera: così il browser ricorda il tema scelto
 # Un file per ogni mappa accesa. Nella cartella dell'utente, non in quella temporanea: l'indirizzo è riservato a lui.
 LIT = os.path.join(os.path.expanduser('~'), '.concept-code', 'lit')
+LOOKS = ('all', 'path', 'up', 'down', 'near')  # i modi di guardare della pagina: Tutto, Percorso, Monte, Valle, Vicini
+PAGES = 4  # pagine in ascolto: un browser tiene poche connessioni verso lo stesso indirizzo, e servono anche al resto
+ARRIVES = 1.5  # secondi entro cui una pagina viva conferma di essersi spostata
 
 
 def same(a, b):
@@ -69,6 +80,46 @@ def lit_maps():
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue  # spenta senza salutare, o un file rovinato
     return out
+
+
+def _lit_url(root):
+    try:
+        with open(_card(root), encoding='utf-8') as f:
+            url = json.load(f)['url']
+        return url if url.startswith('http://127.0.0.1:') else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def show(root, file, line, look=None):
+    """Porta Atlas acceso a una riga del programma: l'indirizzo della mappa (`None` se è spenta) e se una pagina si è spostata."""
+    url = _lit_url(root)
+    if not url:
+        return None, False
+    ask = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        body = json.dumps({'file': file, 'line': line, 'look': look}).encode('utf-8')
+        with ask.open(urllib.request.Request(url + 'show', body), timeout=PAGES * ARRIVES + 4):
+            return url, True
+    except urllib.error.HTTPError as e:
+        with e:
+            return (url, False) if e.code == 409 else (None, False)
+    except OSError:  # spenta senza salutare
+        return None, False
+
+
+def spot(url, file, line):
+    """L'indirizzo della pagina già aperta a quella riga."""
+    return url + '#' + urllib.parse.quote('testo:%s:%d' % (file, line), safe='')
+
+
+def stamp(root):
+    """Cambia quando cambia un file del programma: una pagina aperta prima ha le righe di allora."""
+    seen = []
+    for rel, _ in model.find_files(root):
+        st = os.stat(os.path.join(root, *rel.split('/')))
+        seen.append((rel, st.st_mtime_ns, st.st_size))
+    return hashlib.sha256(repr(seen).encode('utf-8')).hexdigest()[:16]
 
 
 def _clean(asked):
@@ -127,11 +178,29 @@ def _say(root, key, **values):
     return lexicon.say(lex, 'live', key, **values)
 
 
-def server(root, opener=open_file, port=PORT):
-    """Il server, pronto da avviare, e l'indirizzo della pagina."""
+def server(root, opener=open_file, port=PORT, since=None):
+    """Il server, pronto da avviare, e l'indirizzo della pagina. `since`: la revisione git con cui confrontare."""
     root, base = os.path.abspath(root), '/%s/' % secrets.token_urlsafe(16)
 
-    state = {'seen': None}
+    state = {'seen': None, 'n': 0}
+    lock, pages, retired, arrived = threading.Lock(), {}, set(), {}  # `pages`: in fondo quella guardata per ultima
+
+    def send(file, line, look):
+        """Sposta la pagina guardata per ultima; se è stata chiusa non conferma, e si prova con quella di prima."""
+        with lock:
+            listening = list(pages.values())[::-1]
+        for q in listening:
+            with lock:
+                state['n'] += 1
+                n = state['n']
+                done = arrived[n] = threading.Event()
+            q.put({'n': n, 'file': file, 'line': line, 'look': look, 'stamp': stamp(root)})
+            ok = done.wait(ARRIVES)
+            with lock:
+                del arrived[n]
+            if ok:
+                return True
+        return False
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, text, kind='text/plain'):
@@ -148,14 +217,51 @@ def server(root, opener=open_file, port=PORT):
             return (self.path == path and self.headers.get('Host') == host
                     and self.headers.get('Origin', 'http://' + host) == 'http://' + host)
 
+        def listen(self, page):
+            """Il filo con una pagina: le dice dove andare. Resta aperto finché la pagina non si chiude."""
+            q = queue.Queue()
+            with lock:
+                if page in retired:
+                    return self.reply(204, '')  # il browser non ci riprova
+                pages.pop(page, None)
+                pages[page] = q
+                if len(pages) > PAGES:
+                    old = next(iter(pages))
+                    retired.add(old)
+                    pages.pop(old).put(None)
+            try:
+                self.send_response(200)
+                for k, v in (('Content-Type', 'text/event-stream; charset=utf-8'), ('Cache-Control', 'no-store')):
+                    self.send_header(k, v)
+                self.end_headers()
+                while True:
+                    try:
+                        go = q.get(timeout=10)
+                    except queue.Empty:
+                        self.wfile.write(b': \n\n')  # se la pagina non c'è più, qui si scopre
+                        continue
+                    if go is None:
+                        return
+                    self.wfile.write(b'data: ' + json.dumps(go).encode('ascii') + b'\n\n')
+            except OSError:
+                pass
+            finally:
+                with lock:
+                    if pages.get(page) is q:
+                        del pages[page]
+
         def do_GET(self):
+            page = re.fullmatch(re.escape(base) + r'next/([a-z0-9]{1,32})', self.path)
+            if page and self.allowed(self.path):
+                return self.listen(page.group(1))
             if self.allowed(base + 'seen'):
                 return self.reply(200, json.dumps(state['seen'], ensure_ascii=False), 'application/json')
             if not self.allowed(base):
                 return self.reply(404, 'Non trovato.')
             try:
+                now = stamp(root)  # prima di leggere: se un file cambia intanto, la pagina risulta vecchia
                 m = model.parse_project(root)
-                html = mappage.as_html(mappage.build(m, root, lexicon.load(m['language'])), live=True)
+                html = mappage.as_html(mappage.build(m, root, lexicon.load(m['language']), since), live=now)
             except Exception as e:  # il programma può essere a metà di una modifica
                 return self.reply(500, _say(root, 'broken', error=e))
             self.reply(200, html, 'text/html')
@@ -167,21 +273,35 @@ def server(root, opener=open_file, port=PORT):
                 size = 0
             # Si legge anche ciò che si rifiuta: chiudere prima può far perdere la risposta.
             body = self.rfile.read(size) if 0 < size < 1000000 else b''
-            seen = self.allowed(base + 'seen')
-            if not seen and not self.allowed(base + 'open'):
+            what = next((x for x in ('seen', 'open', 'show', 'shown') if self.allowed(base + x)), None)
+            if not what:
                 return self.reply(404, 'Non trovato.')
             try:
                 asked = json.loads(body)
                 file = asked.get('file')
             except (ValueError, AttributeError):
                 return self.reply(400, 'Richiesta non valida.')
-            if seen:
+            if what == 'shown':
+                with lock:
+                    done = arrived.get(asked['n']) if isinstance(asked.get('n'), int) else None
+                if done:
+                    done.set()
+                return self.reply(200, 'Visto.')
+            if what == 'seen':
                 state['seen'] = _clean(asked)
+                with lock:
+                    if isinstance(asked.get('page'), str) and asked['page'] in pages:
+                        pages[asked['page']] = pages.pop(asked['page'])
                 return self.reply(200, 'Visto.')
             if not isinstance(file, str):
                 return self.reply(400, 'Richiesta non valida.')
             if file not in {rel for rel, _ in model.find_files(root)}:
                 return self.reply(404, _say(root, 'notInProgram'))
+            if what == 'show':
+                line, look = asked.get('line'), asked.get('look')
+                if type(line) is not int or line < 1 or look not in (None,) + LOOKS:
+                    return self.reply(400, 'Richiesta non valida.')
+                return self.reply(200, 'Mostrato.') if send(file, line, look) else self.reply(409, 'Nessuna pagina aperta.')
             if not opener(os.path.join(root, *file.split('/'))):
                 return self.reply(500, _say(root, 'noOpener'))
             self.reply(200, 'Aperto.')

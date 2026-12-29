@@ -78,13 +78,17 @@ aside .sub{margin:2px 0 0 12px}aside .sub li{padding:2px 0}aside .sub button.go{
 .sel:not(.solo) .w.lit path:first-child{opacity:1;stroke-width:4.5;stroke-dasharray:14 8;animation:run .9s linear infinite}.sel .w.lit polygon{opacity:1}
 /* vista isolata: c'è solo ciò che riguarda la scelta; di ciò che manca resta il numero */
 .solo .w path:first-child{opacity:.85;stroke-width:3}.solo .w.bad path:first-child{stroke-width:4.5}
-[data-more]::before{content:attr(data-more);position:absolute;right:10px;bottom:-13px;z-index:2;padding:0 8px;border-radius:10px;background:var(--zone);border:1px solid var(--line);color:var(--soft);font-size:14px;line-height:20px;white-space:nowrap}
-.box[data-more]::before{top:14px;bottom:auto}
+.more{position:absolute;z-index:2;transform:translateX(-100%);margin:0;padding:0 8px;border-radius:10px;background:var(--zone);border:1px solid var(--line);color:var(--soft);font:14px/20px "Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.more:hover{border-color:var(--link);color:var(--link)}.more:focus-visible{outline:calc(2px/var(--k)) solid #007fd4}
 .modes{gap:0}.modes button{width:auto;padding:0 9px;font:inherit;border-radius:0}.modes button[aria-pressed=true]{background:#094771;color:#fff}
 #count{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:4px;background:#2d2d2d;color:#e7e7e7;font-size:12px;pointer-events:none}#count:empty{display:none}
-#gaps{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0;border-radius:4px;background:none;color:#ccc;font:inherit;cursor:pointer}#gaps:hover{background:#ffffff1a;color:#fff}#gaps.some .i{color:#ffc94d}#gaps.err .i{color:#ff7b70}
+#gaps,#changes{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0;border-radius:4px;background:none;color:#ccc;font:inherit;cursor:pointer}#changes[hidden]{display:none}#gaps:hover,#changes:hover{background:#ffffff1a;color:#fff}#gaps.some .i{color:#ffc94d}#gaps.err .i{color:#ff7b70}
 .gap::after{content:"!";position:absolute;right:-11px;top:-13px;z-index:2;width:26px;height:26px;border-radius:50%;background:#ffc94d;color:#1f1f1f;font:700 18px/26px "Segoe UI",system-ui,sans-serif;text-align:center}
 .gap.err::after{background:#c42b1c;color:#fff}
+/* che cosa è cambiato: in alto a sinistra, per non coprire le segnalazioni */
+.new::before{content:"~";position:absolute;left:-11px;top:-13px;z-index:2;width:26px;height:26px;border-radius:50%;background:#0b62c4;color:#fff;font:700 18px/26px "Segoe UI",system-ui,sans-serif;text-align:center}
+.new.born::before{content:"+";background:#1a7f37}
+aside .minus{color:var(--no)}aside .plus{color:light-dark(#1a7f37,#6fd08c)}aside li.change{padding:6px 0}
 /* segnalazioni: il codice si vede prima del testo; rosso errore, giallo avviso, grigio formato */
 .top{position:sticky;top:-12px;margin:-12px -14px 0;padding:12px 14px 2px;background:light-dark(#f0f0f0,#292929);z-index:1}.file{padding:8px 0}.file div{display:grid;grid-template-columns:34px 1fr;padding-right:8px}.file i{font-style:normal;text-align:right;padding-right:8px;color:var(--soft);user-select:none}
 .file .at{background:light-dark(#ffe9a8,#5b4a12)}
@@ -111,8 +115,9 @@ aside li.off{color:var(--soft)}aside li button.go.at{color:var(--ink)}aside tabl
 <svg style="display:none"><symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm1-17.93c3.94.49 7 3.85 7 7.93s-3.05 7.44-7 7.93V4.07z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol><symbol id="i-remove" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol><symbol id="i-path" viewBox="0 0 24 24"><path d="M23 8c0 1.1-.9 2-2 2-.18 0-.35-.02-.51-.07l-3.56 3.55c.05.16.07.34.07.52 0 1.1-.9 2-2 2s-2-.9-2-2c0-.18.02-.36.07-.52l-2.55-2.55c-.16.05-.34.07-.52.07s-.36-.02-.52-.07l-4.55 4.56c.05.16.07.33.07.51 0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2c.18 0 .35.02.51.07l4.56-4.55C8.02 9.36 8 9.18 8 9c0-1.1.9-2 2-2s2 .9 2 2c0 .18-.02.36-.07.52l2.55 2.55c.16-.05.34-.07.52-.07s.36.02.52.07l3.55-3.56C19.02 8.35 19 8.18 19 8c0-1.1.9-2 2-2s2 .9 2 2z"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol></svg>
 <header><nav class="zoom nav" aria-label="%navigation%"><button id="home" title="%homeTip%" aria-label="%home%"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></button><button id="back" title="%backTip%" aria-label="%back%"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="ahead" title="%aheadTip%" aria-label="%ahead%"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></nav><h1><svg class="i" aria-hidden="true"><use href="#i-tree"/></svg>%name%</h1>
 <button id="gaps" title="%gapsTip%"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><span></span></button>
+<button id="changes" title="%changes%" hidden><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span></span></button>
 <label class="field" title="%view%"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg><select id="view" aria-label="%view%"></select></label>
-<div class="zoom modes" role="group" aria-label="%modes%"><button data-mode="" title="%allTip%">%all%</button><button data-mode="path" title="%pathTip%">%path%</button><button data-mode="near" title="%nearTip%">%near%</button></div>
+<div class="zoom modes" role="group" aria-label="%modes%"><button data-mode="" title="%allTip%">%all%</button><button data-mode="path" title="%pathTip%">%path%</button><button data-mode="up" title="%upTip%">%up%</button><button data-mode="down" title="%downTip%">%down%</button><button data-mode="near" title="%nearTip%">%near%</button></div>
 <label class="field" title="%find%"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="find" list="all" placeholder="%find%" aria-label="%find%"></label><datalist id="all"></datalist>
 <div class="zoom"><button id="out" title="%outTip%" aria-label="%zoomOut%"><svg class="i" aria-hidden="true"><use href="#i-remove"/></svg></button><button id="in" title="%inTip%" aria-label="%zoomIn%"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg></button><button id="fit" title="%fitTip%" aria-label="%fit%"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button></div>
 <div class="zoom"><button id="theme"></button></div>
@@ -280,6 +285,9 @@ const home = new Map(Object.entries(E).map(([i, e]) => [e.to, i])) // dal posto 
 const place = i => E[i]?.to ?? i, nameOf = i => any.get(i)?.name ?? D.tasks[i.startsWith('compito:') ? i.slice(8) : -1]?.name ?? E[i]?.name ?? D.name
 const GAPS = new Map(); for (const g of D.gaps) if (g.element && E[g.element]) { const p = place(g.element); GAPS.set(p, [...GAPS.get(p) ?? [], g]) }
 
+/* con `--from`, che cosa è cambiato da una revisione: ciò che c'è ancora ha un posto, ciò che è stato tolto sta solo nell'elenco */
+const NEWS = new Map(); for (const c of D.changes ?? []) if (c.kind !== 'removed' && E[c.element]) { const p = place(c.element); NEWS.set(p, [...NEWS.get(p) ?? [], c]) }
+
 /* ---------- pagina */
 const plural = (n, k) => T[k][n === 1 ? 0 : 1].replace('{n}', n)
 const SWITCH = '<svg style="position:static;height:1em;width:2.2em;vertical-align:-.15em" viewBox="0 0 44 20" aria-hidden="true"><path d="M0 14H12L30 3M32 14H44" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
@@ -293,7 +301,8 @@ function gist(n) {
 const row = (d, i) => `<div class="row${d.derived ? ' calc' : ''}" data-id="${esc(d.id)}" tabindex="0" role="button" aria-label="${esc(K(d.kind) + ' ' + d.name)}" style="top:${HEAD + i * ROW - 2.5}px"><div class="n1">${d.derived ? 'ƒ ' : ''}${esc(d.name)}</div><div class="n2" data-max="10"><b>${d.derived ? 'ƒ ' : ''}${esc(d.name)}</b><span>${esc(d.text)}</span></div></div>`
 const codeOf = g => /^(ERR|WRN|INT|FMT)\d+(?=: )/.exec(g.text)
 const isErr = g => codeOf(g)?.[1] === 'ERR'
-const flag = n => { const g = (n.parts ?? [n.id]).concat(n.id).flatMap(i => GAPS.get(i) ?? []); return g.length ? g.some(isErr) ? ' gap err' : ' gap' : '' }
+const flag = n => { const g = (n.parts ?? [n.id]).concat(n.id).flatMap(i => GAPS.get(i) ?? []); return (g.length ? g.some(isErr) ? ' gap err' : ' gap' : '') + fresh(n) }
+const fresh = n => { const own = NEWS.get(n.id) ?? [], c = own.concat((n.parts ?? []).flatMap(i => NEWS.get(i) ?? [])).filter(c => !c.reading || own.includes(c)); return c.length ? own.some(c => c.kind === 'added') ? ' new born' : ' new' : '' }
 const card = n => {
   if (n.col === 'info') return `<div class="card info ${n.kind}${flag(n)}" data-id="${esc(n.id)}" tabindex="0" role="group" aria-label="${esc(K(n.kind) + ' ' + n.name)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
 <div class="l1" data-max="36"><b>${esc(n.name)}</b><span>${gist(n)}</span></div><div class="rows"><b>${esc(n.name)}</b>${rowsOf(n.id).map(row).join('')}</div></div>`
@@ -305,7 +314,7 @@ const card = n => {
 <div class="l3" data-max="7">${esc(n.source?.join('\n').trim() || n.text)}</div></div>`
 }
 world.innerHTML = F.map(f => `<div class="box${flag(f)}" data-id="${f.id}" tabindex="0" role="button" aria-label="${esc(K(f.kind))} ${esc(f.name)}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px"><b>${esc(f.name)}</b><div data-max="46"><strong>${esc(f.name)}</strong><span>${esc(f.text)}</span></div></div>`).join('')
-  + `<svg width="1" height="1"><g id="coarse">${draw(route(C, i => any.get(i)))}</g><g id="fine">${wiring()}</g></svg>` + D.nodes.map(card).join('')
+  + `<svg width="1" height="1"><g id="coarse">${draw(route(C, i => any.get(i)))}</g><g id="fine">${wiring()}</g></svg>` + D.nodes.map(card).join('') + '<div id="more"></div>'
 /* il testo riempie il riquadro: la dimensione più grande che ci sta */
 function fit(el) {
   let lo = 1.2, hi = +el.dataset.max
@@ -314,28 +323,30 @@ function fit(el) {
 }
 world.querySelectorAll('[data-max]').forEach(fit)
 /* porta sulla pagina una disposizione nuova: posti, righe, fili e, per ciò che manca, quanto */
-const beside = new Map(D.nodes.map(n => [n.id, new Set()]))
-for (const w of W.slice(0, NC)) { beside.get(w.from).add(w.to); beside.get(w.to).add(w.from) }
+/* i fili di un elemento: tutti, o solo quelli che gli arrivano (`up`) o ne partono (`down`) */
+const flow = (i, dir) => W.slice(0, NC).filter(w => dir !== 'down' && w.to === i || dir !== 'up' && w.from === i)
 function missing(b) {
   if (!shown || b.col === 'datum') return ''
   const off = a => a.filter(i => !on(i)).length, say = (n, k) => n ? ['+' + plural(n, k)] : []
   if (shown.fold.has(b.id)) return TR('openFold', {n: plural(b.parts.filter(on).length, 'part')})
   if (b.parts) return say(off(b.parts), 'part').join('')
-  return [...b.col === 'info' ? say(off(rowsOf(b.id).map(d => d.id)), 'datum') : [], ...say(off([...beside.get(b.id)]), 'linked')].join(', ')
+  return [...b.col === 'info' ? say(off(rowsOf(b.id).map(d => d.id)), 'datum') : [], ...say(off([...new Set(flow(b.id, shown.of.dir).map(w => w.from === b.id ? w.to : w.from))]), 'linked')].join(', ')
 }
 function arrange(S, hold) {
   /* `hold`: l'elemento scelto resta dov'è sullo schermo, mentre il resto gli si ridispone attorno */
   if (!S && !shown) return
   const b = any.get(hold), was = b && (b.parts ? onF(b) : on(b.id)) && b.y != null ? [b.x, b.y] : null
   layout(S)
+  const extra = []
   for (const e of world.querySelectorAll('[data-id]')) {
     const n = any.get(e.dataset.id), yes = n.parts ? onF(n) : on(n.id) && !folded(n.id), more = yes && missing(n)
-    e.hidden = !yes; if (more) e.dataset.more = more; else delete e.dataset.more
+    e.hidden = !yes
+    if (more) extra.push(`<button class="more" data-more="${esc(n.id)}" title="${T.moreTip}" aria-label="${esc(n.name)}: ${more}" style="left:${n.x + n.w - 10}px;top:${n.parts ? n.y + 16 : n.y + n.h - 10}px">${more}</button>`)
     if (!yes) continue
     if (n.col === 'datum') e.style.top = n.y - any.get(n.concept).y - 2.5 + 'px'
     else Object.assign(e.style, {left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px'})
   }
-  $('fine').innerHTML = wiring()
+  $('fine').innerHTML = wiring(); $('more').innerHTML = extra.join('')
   ALL = S ? bounds(S) : whole(); fitK = frame(ALL, S ? .95 : 9)[0]
   if (was) { tx += (was[0] - b.x) * k; ty += (was[1] - b.y) * k } else [k, tx, ty] = frame(ALL, S ? .95 : 9)
 }
@@ -386,15 +397,16 @@ addEventListener('pointermove', e => {
   else { tx += dx; ty += dy; paint() }
 })
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { fingers.delete(e.pointerId); if (!fingers.size) stage.classList.remove('drag') })
-function pick(id) {
-  /* una funzionalità chiusa si apre sul posto; tutto il resto si sceglie */
-  if (!shown?.fold.has(id)) { select(id); return false }
+function pick(id, just) {
+  /* una funzionalità chiusa si apre sul posto; tutto il resto si sceglie, se non si chiede solo (`just`) di aprire */
+  if (!shown?.fold.has(id)) { if (!just) select(id); return false }
   const L = shown.of; (L.open ??= new Set()).add(id); apply(L, lastOn, false, id); fly(any.get(id), .95); return true
 }
 stage.addEventListener('click', e => {
   if (moved >= 5) return
-  const c = e.target.closest('[data-id]'), w = e.target.closest('[data-w]')
+  const c = e.target.closest('[data-id]'), w = e.target.closest('[data-w]'), m = e.target.closest('[data-more]')
   if (shown && e.detail > 1) return // al primo clic lo schema si è già ricomposto
+  if (m) { const i = m.dataset.more; if (!pick(i, true)) widen(i); if (!e.detail) elOf(i)?.focus({preventScroll: true}); return }
   if (c) pick(c.dataset.id); else if (w) selectWire(w.dataset.w)
   else if (!shown) clear(); else if (sel !== shown.of) open(shown.key) // nella vista isolata un clic a vuoto non la chiude
 })
@@ -503,6 +515,48 @@ function pathOf(id) {
   } else for (const w of ins(id, 'out')) { L.add(w, ...outs(id, 'notify'), ...ins(w.from, 'read')); before(L, w.from) }
   return L
 }
+/* solo un verso: `up` da dove viene, `down` che cosa tocca. `dir` resta sulla scelta: anche «+N» lo segue */
+const whoOf = i => N.get(i).who.length ? N.get(i).who : undefined
+function upOf(id) {
+  const L = lit(), b = any.get(id); L.n.add(id); L.dir = 'up'
+  if (b.col === 'datum') { up(L, id); return L }
+  if (b.col === 'info') {
+    for (const d of rowsOf(id)) { L.n.add(d.id); L.add(...ins(d.id, 'calc')) }
+    for (const w of ins(id, 'write')) L.add(w, ...ins(w.from, 'cmd', 'cause'))
+  } else if (b.col === 'entry') {
+    waysTo(id).forEach(p => L.add(...p)); L.add(...ins(id, 'show', 'direct', 'nav'))
+    for (const w of ins(id, 'show')) L.add(...ins(w.from, 'read'))
+  } else if (b.col === 'actor' || b.col === 'exit') {
+    /* gli avvisi che una persona riceve, o ciò che arriva a un sistema esterno */
+    for (const w of ins(id, 'notify', 'out')) for (const p of w.via ?? [w.from]) { L.add(w, ...outs(p, 'out').filter(x => w.via && x.to === w.from)); if (N.get(p).col === 'part') { before(L, p, whoOf(p)); L.add(...ins(p, 'read')) } }
+  } else for (const p of b.parts ?? [id]) { before(L, p, whoOf(p)); L.add(...ins(p, 'read')) }
+  return L
+}
+function effects(L, i, seen = new Set()) {
+  /* ciò che un componente scrive, manda fuori e fa scattare, senza ciò che legge */
+  if (seen.has(i)) return; seen.add(i); L.n.add(i); L.add(...outs(i, 'write'), ...sends(i))
+  for (const w of outs(i, 'cause')) { L.add(w); effects(L, w.to, seen) }
+}
+function downOf(id) {
+  const L = lit(), b = any.get(id); L.n.add(id); L.dir = 'down'
+  if (b.col === 'datum') { down(L, id); return L }
+  if (b.col === 'info') {
+    for (const d of rowsOf(id)) { L.n.add(d.id); L.add(...outs(d.id, 'calc')) }
+    L.add(...outs(id, 'read', 'direct'))
+    for (const w of outs(id, 'read')) L.add(...outs(w.to, 'show'), ...sends(w.to))
+  } else if (b.col === 'entry') {
+    L.add(...outs(id, 'nav')); for (const w of outs(id, 'cmd')) { L.add(w); effects(L, w.to) }
+  } else if (b.col === 'actor') {
+    for (const s of col('entry').filter(s => s.kind === 'schermata' && may(s.id, id))) {
+      const p = way(s.id, id); if (!p) continue
+      L.add(...p)
+      for (const w of outs(s.id, 'cmd')) { const who = whoOf(w.to); if (!who || who.includes(b.name)) { L.add(w); effects(L, w.to) } }
+    }
+  } else if (b.col === 'exit') L.add(...outs(id, 'notify'))
+  else for (const p of b.parts ?? [id]) { effects(L, p); L.add(...outs(p, 'show').filter(w => N.get(w.to).kind !== 'schermata' || waysTo(w.to, whoOf(p)).length)) }
+  return L
+}
+const LOOK = {near, up: upOf, down: downOf}
 function road(x, r) {
   /* la strada di un esempio: una schermata sola (la più vicina), i controlli superati e, se si ferma, niente oltre */
   const L = lit(), n = N.get(x.part), stops = n.stops ?? [], cmds = ins(x.part, 'cmd'), shows = outs(x.part, 'show')
@@ -529,9 +583,9 @@ function road(x, r) {
   }
   return L
 }
-/* che cosa si vede quando si sceglie: '' tutto, 'path' solo il percorso, 'near' solo i vicini */
+/* che cosa si vede quando si sceglie: '' tutto, 'path' solo il percorso, 'up' e 'down' un verso solo, 'near' solo i vicini */
 let mode = '', lastOn = null
-const MODES = {path: 'solo:', near: 'vicini:'}
+const MODES = {path: 'solo:', up: 'monte:', down: 'valle:', near: 'vicini:'}
 function setMode(m) { mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); count() }
 function count() {
   const n = shown && D.nodes.filter(n => shown.n.has(n.id)).length
@@ -545,7 +599,28 @@ function only(L, on) {
   if (![...n].some(i => any.has(i))) return null
   const some = F.map(f => [f, f.parts.filter(p => n.has(p)).length]).filter(([, c]) => c), crowd = some.length > 1 && some.reduce((t, [, c]) => t + c, 0) > CROWD
   const fold = new Set(crowd ? some.filter(([f, c]) => c > 1 && f.id !== on && !f.parts.includes(on) && !L.open?.has(f.id)).map(([f]) => f.id) : [])
-  return {n, w, fold, of: L, key: gazeKey}
+  return {n, w, fold, of: L, on, key: gazeKey}
+}
+function widen(id) {
+  /* «+N»: aggiunge ciò che manca di un elemento, un passo alla volta. I passi stanno nell'indirizzo, dopo `|` */
+  if (shown && sel !== shown.of) open(shown.key)
+  const b = any.get(id); if (!shown || !b || !missing(b)) return
+  const L = shown.of, at = shown.on, seen = shown.n, ps = b.parts
+  mark(shown.key + '|' + id)
+  if (ps) { ps.forEach(p => L.n.add(p)); L.add(...W.slice(0, NC).filter(w => (ps.includes(w.from) || ps.includes(w.to)) && [w.from, w.to].every(i => ps.includes(i) || seen.has(i)))) }
+  else {
+    L.add(...flow(id, L.dir))
+    if (b.col === 'info') { rowsOf(id).forEach(d => L.n.add(d.id)); L.add(...W.slice(NC).filter(w => L.n.has(w.from) && L.n.has(w.to))) }
+  }
+  if (ps || b.box) (L.open ??= new Set()).add(ps ? id : b.box.id)
+  apply(L, at, false, id); settleOn(boxOf(id) ?? b, bounds(L))
+}
+function settleOn(b, all) {
+  /* si allontana quanto basta a vedere tutto, tenendo fermo sullo schermo l'elemento `b` */
+  const m = 28, px = b.x * k + tx, py = b.y * k + ty, room = (a, z) => a > 0 ? z / a : Infinity
+  const z = Math.min(k, room(b.x - all.x, px - m), room(b.y - all.y, py - m), room(all.x + all.w - b.x, stage.clientWidth - m - px), room(all.y + all.h - b.y, stage.clientHeight - m - py))
+  if (z < fitK * .8) return fly(all, .95) // diventerebbe troppo piccolo: meglio inquadrare tutto
+  if (z < k) glide([z, px - b.x * z, py - b.y * z])
 }
 function apply(L, on, inside, hold = on) {
   /* `inside`: si accende qualcosa dentro la vista isolata, che resta com'è */
@@ -579,6 +654,7 @@ function bounds(L) {
 /* ---------- indietro e avanti: la cronologia del browser, con l'inquadratura di ogni passo */
 let step = history.state?.i ?? 0, last = step, here = null, quiet = false
 const cams = [], tops = [], leave = () => { cams[step] = aim ?? [k, tx, ty]; tops[step] = $('panel').scrollTop } // vista e punto del pannello
+const bare = key => key.split('|')[0] // senza i passi di «+N»
 let gazeKey = '' // ciò che si guarda, senza il modo in cui lo si guarda
 function mark(key) {
   /* da chiamare prima di spostare la vista: qui si ricorda quella che si lascia */
@@ -592,13 +668,13 @@ function mark(key) {
 let gaze = {key: ''}, telling = 0
 function tell(key, issue) {
   if (!D.live) return
-  gaze = {key, issue}
+  gaze = {key: bare(key), issue}
   if (!telling) telling = setTimeout(() => { telling = 0; post(JSON.stringify(seen())) }, 50) // dopo che il pannello è cambiato
 }
 const post = body => fetch('seen', {method: 'POST', body}).catch(() => {})
 function seen() {
   const {key, issue} = gaze, b = any.get(key), P = $('panel'), words = s => [...P.querySelectorAll(s)].map(x => x.textContent)
-  const o = {key, title: [...words('.kind').slice(0, 1), ...words('h2')].join(': ').slice(0, 400)}
+  const o = {key, page: ME, title: [...words('.kind').slice(0, 1), ...words('h2')].join(': ').slice(0, 400)}
   const put = (element, x) => { if (element) o.element = element; if (x?.file) { o.file = x.file; o.line = x.line } }
   if (b) put(home.get(b.concept ?? key), b)
   else if (E[key]) put(key, E[key])
@@ -611,17 +687,32 @@ function seen() {
   o.issues = D.gaps.filter(g => chosen.has(g)).map(card)
   return o
 }
+const ME = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('')
 if (D.live) {
+  /* `concept atlas --at` e l'AI portano qui: si conferma di essere vivi, poi ci si sposta; se il programma è cambiato si ricarica */
+  new EventSource('next/' + ME).onmessage = async e => {
+    const g = JSON.parse(e.data), m = g.look === 'all' ? '' : g.look ?? mode, h = (MODES[m] ?? '') + `testo:${g.file}:${g.line}`
+    await fetch('shown', {method: 'POST', body: JSON.stringify({n: g.n})}).catch(() => {})
+    if (g.stamp === D.stamp) return reopen(h)
+    leave(); history.pushState({i: step + 1}, '', '#' + encodeURIComponent(h)); location.reload()
+  }
   addEventListener('focus', () => tell(gaze.key, gaze.issue)) // con più pagine aperte vale quella davanti
   addEventListener('pagehide', () => navigator.sendBeacon('seen', '{}'))
 }
 function arrows() { $('back').disabled = step === 0; $('ahead').disabled = step >= last }
 function open(key) {
+  if (key.includes('|')) {
+    /* una vista allargata: si rifanno i suoi passi, che nella cronologia sono uno solo */
+    const [base, ...steps] = key.split('|'), was = quiet
+    mark(key); quiet = true; open(base); steps.forEach(widen); quiet = was
+    return
+  }
   if (key.startsWith('ex:') && example(key, true)) return
   if (key.startsWith('filo:') && world.querySelector(`[data-w="${CSS.escape(key.slice(5))}"]`)) return selectWire(key.slice(5))
   if (key.startsWith('compito:') && D.tasks[key.slice(8)]) return task(+key.slice(8))
   if (key.startsWith('cambia:') && E[key.slice(7).split('@')[0]]) return change(...key.slice(7).split('@'))
   if (key === 'rivedi') return review()
+  if (key === 'cambiato' && D.changes) return changed()
   if (key.startsWith('testo:') && text(key)) return
   if (any.has(key)) return select(key, true)
   if (E[key]) return E[key].to === key ? offmap(key) : open(E[key].to)
@@ -635,10 +726,10 @@ function reopen(h) {
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
   if (b.dataset.mode === mode) return
-  const wide = mode === 'near' || b.dataset.mode === 'near' // cambia anche che cosa si accende
+  const wide = [mode, b.dataset.mode].some(m => LOOK[m]) // cambia anche che cosa si accende
   setMode(b.dataset.mode)
   if (!sel) return
-  if (wide || shown && sel !== shown.of) return open(gazeKey)
+  if (wide || shown && sel !== shown.of) return open(bare(gazeKey))
   mark(gazeKey); apply(sel, lastOn); fly(bounds(sel), .95)
 })
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
@@ -743,14 +834,23 @@ function text(key) {
   /* il brano che contiene la riga citata: la mappa fa capire e porta al punto, il testo si scrive altrove */
   const cut = key.lastIndexOf(':'), file = key.slice(6, cut), line = +key.slice(cut + 1); if (!file || !line) return false
   mark(key)
-  const i = within(file, line), on = i && any.has(E[i].to) ? E[i].to : null
-  if (on) show(several([i]), on); else { current = null; clearLights() }
-  $('panel').innerHTML = `<div class="top"><div class="kind">${esc(file)}</div><h2>${TR('line', {n: line})}</h2>${i ? `<p>${TR('inside', {x: go(E[i].to)})}</p>` : `<p>${T.nowhere}</p>`}
-<div class="acts">${D.live ? `<button data-file="${esc(file)}">${icon('edit')}${T.openFile}</button>` : ''}${on ? spent : ''}</div><p id="said" class="kind" role="status">${D.live ? '' : T.howToOpen}</p></div>`
+  const i = within(file, line), x = i && exampleAt(i, file, line), t = i && !x && D.tasks[E[i].to.startsWith('compito:') ? E[i].to.slice(8) : -1]
+  const d = D.data.find(d => d.file === file && d.line === line), on = x ? x.part : d ? d.id : i && any.has(E[i].to) ? E[i].to : null
+  if (x) show(road(x, x.runs[0]), on)
+  else if (on) show((LOOK[mode] ?? pathOf)(on), on)
+  else if (t) show(roads(t))
+  else if (i && E[i].to === i && several(around(i)).n.size) show(several(around(i)))
+  else { current = null; clearLights() }
+  $('panel').innerHTML = `<div class="top"><div class="kind">${esc(file)}</div><h2>${TR('line', {n: line})}</h2>${i ? `<p>${TR('inside', {x: go(E[i].to)})}${x ? `<small>${TR('exampleOf', {x: go(x.part)})}: <button class="go" data-ex="${EN(x, 0)}">${esc(x.name)}</button></small>` : ''}</p>` : `<p>${T.nowhere}</p>`}
+<div class="acts">${D.live ? `<button data-file="${esc(file)}">${icon('edit')}${T.openFile}</button>` : ''}${sel ? spent : ''}</div><p id="said" class="kind" role="status">${D.live ? '' : T.howToOpen}</p></div>`
     + (i ? `<pre class="file">${E[i].source.map((t, k) => `<div${E[i].line + k === line ? ' class="at"' : ''}><i>${E[i].line + k}</i><span>${esc(t) || ' '}</span></div>`).join('').replace(/(<div><i>\d+<\/i><span> <\/span><\/div>)+$/, '')}</pre>` : '')
   $('view').value = ''; $('panel').querySelector('.file .at')?.scrollIntoView({block: 'center'})
   return true
 }
+/* l'esempio in cui cade una riga: comincia dal suo titolo e finisce al titolo che segue */
+const exampleAt = (i, file, line) => EX.filter(x => x.file === file && x.line >= E[i].line && x.line <= line && !E[i].source.slice(x.line - E[i].line + 1, line - E[i].line + 1).some(t => t.startsWith('#')))[0]
+/* di un elemento che non è sullo schema: ciò che contiene, o chi lo usa */
+const inside = i => i.startsWith('Module:') ? Object.keys(E).filter(x => x !== i && E[x].module === E[i].name) : [], around = i => { const a = inside(i); return a.length ? a : E[i].usedBy }
 const several = (a, id, data) => { const L = lit(); a.map(place).filter(i => any.has(i)).forEach(i => { L.n.add(i); (any.get(i).parts ?? []).forEach(p => L.n.add(p)) }); if (id) for (const w of W.slice(0, NC)) if (data && w.data !== data) continue; else if (w.from === id && L.n.has(w.to) || w.to === id && L.n.has(w.from)) { L.w.add(w.n); if (w.data) L.n.add(w.data) }; return L }
 const show = (L, on) => { current = null; if (on && any.has(on)) L.n.add(on); apply(L, on); fly([...L.n].some(i => any.has(i)) ? bounds(L) : ALL, .95) }
 const spent = `<button data-clear>${icon('close')}${T.clear}</button>`
@@ -770,14 +870,32 @@ function change(i, line) {
 function offmap(i) {
   /* moduli, procedimenti, messaggi, profili: non hanno un posto sullo schema; si accende chi li usa, o ciò che contengono */
   mark(i)
-  const e = E[i], inner = i.startsWith('Module:') ? Object.keys(E).filter(x => x !== i && E[x].module === e.name) : [], src = e.source.join('\n').trim()
-  show(several(inner.length ? inner : e.usedBy))
+  const e = E[i], inner = inside(i), src = e.source.join('\n').trim()
+  show(several(around(i)))
   $('panel').innerHTML = `<div class="kind">${esc(e.kind)}, ${T.offMap}</div><h2>${esc(e.name)}</h2>${e.text ? `<p>${esc(e.text)}</p>` : ''}${at(e)}
 <div class="acts">${e.usedBy.length || e.rules.length ? `<button data-go="cambia:${esc(i)}">${icon('edit')}${T.ifChanged}</button>` : ''}${spent}</div>`
-    + mend(i) + sect(T.contains, inner.map(elli)) + sect(T.users, e.usedBy.map(elli)) + sect(T.needs, e.uses.map(elli))
+    + mend(i) + news(i) + sect(T.contains, inner.map(elli)) + sect(T.users, e.usedBy.map(elli)) + sect(T.needs, e.uses.map(elli))
     + `<h3>${T.source}</h3><pre>${esc(src)}</pre>`
   $('panel').scrollTop = 0; $('view').value = ''
 }
+/* un cambiamento: che cosa è entrato e uscito, clausola per clausola, e chi va rivisto */
+const less = t => `<small class="minus">− ${esc(t)}</small>`, more = t => `<small class="plus">+ ${esc(t)}</small>`
+const novelty = p => `<small><b>${esc(p.label)}</b></small>` + p.removed.map(less).join('') + p.changed.map(([a, b]) => a === b ? `<small>~ ${esc(a)}</small>` : less(a) + more(b)).join('') + p.added.map(more).join('') + (p.reordered ? `<small>${T.reordered}</small>` : '')
+function newsli(c, bare) {
+  const users = c.impact.filter(i => E[i]), here = c.kind !== 'removed' && E[c.element]
+  return `<li class="change">${bare ? '' : `${here ? go(c.element) : `<b>${esc(c.name)}</b>`}<small>${esc(c.what)}</small>`}${c.was ? `<small>${TR('was', {x: esc(c.was)})}</small>` : ''}${c.movedFrom ? `<small>${TR('movedFrom', {x: esc(c.movedFrom)})}</small>` : ''}${here && !bare ? at(c) : ''}${c.kind === 'added' && bare ? `<small class="plus">+ ${T.newHere}</small>` : ''}${c.props.map(novelty).join('')}`
+    + (users.length ? `<details><summary>${TR('usersToo', {n: users.length})}</summary><ul>${users.map(elli).join('')}</ul></details>` : '') + '</li>'
+}
+const news = i => NEWS.has(i) ? sect(TR('since', {ref: esc(D.since)}), NEWS.get(i).map(c => newsli(c, true))) : ''
+function changed() {
+  mark('cambiato')
+  const real = D.changes.filter(c => !c.reading), of = k => real.filter(c => c.kind === k).map(c => newsli(c)), here = real.filter(c => c.kind !== 'removed' && E[c.element]).map(c => c.element)
+  here.length ? show(several(here)) : (current = null, clearLights())
+  $('panel').innerHTML = `<div class="kind">${TR('since', {ref: esc(D.since)})}</div><h2>${T.changes}</h2>` + (D.changes.length ? `<div class="acts">${spent}</div>` : `<p>${T.noChanges}</p>`)
+    + Object.entries(T.changeKinds).map(([k, t]) => sect(t, of(k))).join('') + sect(T.readingOnly, D.changes.filter(c => c.reading).map(c => newsli(c)))
+  $('panel').scrollTop = 0; $('view').value = ''
+}
+if (D.changes) { $('changes').hidden = false; $('changes').lastElementChild.textContent = TR('changesN', {n: D.changes.length}); $('changes').onclick = changed }
 const KINDS = [[T.errors, isErr], [T.warnings, g => ['WRN', 'INT'].includes(codeOf(g)?.[1])], [T.unreachable, g => g.kind === 'schermata'], [T.notShown, g => g.kind === 'esempio'], [T.format, g => codeOf(g)?.[1] === 'FMT']]
 function review() {
   mark('rivedi')
@@ -789,16 +907,16 @@ function review() {
 $('gaps').lastElementChild.textContent = TR('reviewN', {n: D.gaps.length}); $('gaps').classList.toggle('some', D.gaps.length > 0); $('gaps').classList.toggle('err', D.gaps.some(isErr)); $('gaps').onclick = review
 function select(id, move) {
   mark(id)
-  const b = any.get(id), L = mode === 'near' ? near(id) : pathOf(id); current = {id, b}
+  const b = any.get(id), L = (LOOK[mode] ?? pathOf)(id); current = {id, b}
   apply(L, id); if (move || shown) fly(bounds(L), .95)
   const mine = b.parts ? [] : W, inn = mine.filter(w => w.to === id), out = mine.filter(w => w.from === id)
   let routes = []
   if (b.col === 'part') for (const s of new Set([...ins(id, 'cmd').map(w => w.from), ...outs(id, 'show').map(w => w.to)])) routes.push(...waysTo(s, b.who).map(p => [p[0].from, ...p.map(x => x.to)]))
   if (b.kind === 'schermata') routes = waysTo(id).map(p => [p[0].from, ...p.map(x => x.to)])
-  const wrote = [...L.w].some(i => W[i].kind === 'write') && b.col !== 'info' && b.col !== 'datum' && b.col !== 'actor'
+  const wrote = mode !== 'up' && [...L.w].some(i => W[i].kind === 'write') && b.col !== 'info' && b.col !== 'datum' && b.col !== 'actor'
   $('panel').innerHTML = `<div class="kind">${esc(K(b.kind))}</div><h2>${esc(b.name)}</h2>${b.text ? `<p>${esc(b.text)}</p>` : ''}${at(b)}
 <div class="acts"><button data-near>${icon('search')}${T.closer}</button><button data-path>${icon('path')}${T.wholePath}</button>${wrote ? `<button data-on>${icon('next')}${T.further}</button>` : ''}${changes(b) ? `<button data-go="${esc(changes(b))}">${icon('edit')}${T.ifChanged}</button>` : ''}<button data-clear>${icon('close')}${T.clear}</button></div>`
-    + mend(id)
+    + mend(id) + news(id)
     + sect(T.contains, (b.parts ?? []).map(p => `<li>${go(p)}<small>${K(N.get(p).kind)}</small></li>`))
     + sect(T.reach, routes.map(r => `<li>${r.map(go).join(' → ')}</li>`))
     + (b.col === 'info' ? sect(T.data, rowsOf(id).map(d => `<li>${go(d.id)}<small>${esc(d.text)}</small></li>`)) : '')
@@ -869,9 +987,13 @@ $('view').onchange = e => {
   if (!v) { clear(); return flyAll() }
   if (v.startsWith('task')) task(+v.slice(4)); else { select(v, true); $('view').value = v }
 }
+function roads(t) {
+  const L = lit(); t.parts.filter(p => N.has(p)).forEach(p => p[0] === 'r' ? (before(L, p), after(L, p)) : circuit(L, p, t.actor ? [t.actor] : undefined))
+  return L
+}
 function task(i) {
   mark('compito:' + i)
-  const t = D.tasks[i], L = lit(); t.parts.filter(p => N.has(p)).forEach(p => p[0] === 'r' ? (before(L, p), after(L, p)) : circuit(L, p, t.actor ? [t.actor] : undefined))
+  const t = D.tasks[i], L = roads(t)
   current = null; apply(L); fly(bounds(L), .95)
   $('panel').innerHTML = `<div class="kind">${TR('taskOf', {x: esc(t.actor)})}</div><h2>${esc(t.name)}</h2><p>${esc(t.text)}</p>` + sect(T.passesBy, t.parts.filter(p => N.has(p)).map(p => `<li>${go(p)}<small>${K(N.get(p).kind)}</small>${N.get(p).clauses.filter(c => c.side).map(c => `<small><b>${esc(c.head)}</b> ${c.items.map(esc).join('; ')}</small>`).join('')}</li>`)) + `<div class="acts">${spent}</div>`
   $('panel').scrollTop = 0; $('view').value = 'task' + i

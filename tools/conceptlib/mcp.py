@@ -22,7 +22,8 @@ INSTRUCTIONS = (
     'The person often looks at the same program in Atlas, a map in the browser. When they say "this", "this error" or '
     '"what I am looking at" or "the issues I picked", call `current_selection` first. When they name a code (ERR07, WRN02...), use `check` '
     'to find where it occurs and `explain` for its meaning. Before changing an element call `impact`; after '
-    'editing files call `check`. These tools never write files.')
+    'editing files call `check`. When they ask where something is, or to see it, call `show`: it moves their open Atlas there. '
+    'These tools never write files.')
 
 
 class Problem(Exception):
@@ -242,7 +243,8 @@ def _chosen(p, title, now, gone):
     return out
 
 
-def selection(project, base):
+def _lit(project, base):
+    """La mappa accesa di cui si parla."""
     lit = live.lit_maps()
     if project:
         root = find_project(project, base)
@@ -253,11 +255,59 @@ def selection(project, base):
                           for x in lit) else []
         lit = under or lit
     if not lit:
-        raise Problem('Atlas non è acceso: non so che cosa sta guardando la persona. Può accenderlo con '
-                      '`concept atlas <progetto> --open`; intanto chiedile a che cosa si riferisce.')
+        raise Problem('Atlas non è acceso. La persona può accenderlo con `concept atlas <progetto> --open`; '
+                      'intanto indica file e riga, o chiedi a che cosa si riferisce.')
     if len(lit) > 1:
         raise Problem('Atlas è acceso su più progetti: indica il progetto in `project`.\n' + '\n'.join('- ' + x['project'] for x in lit))
-    s, root = lit[0]['seen'], lit[0]['project']
+    return lit[0]
+
+
+def show(p, element=None, rule=None, example=None, file=None, line=None, view=None):
+    """Porta la pagina aperta a un elemento, a un termine, a un esempio o a una riga."""
+    if view and view not in live.LOOKS:
+        raise Problem('`view` può essere: %s.' % ', '.join(live.LOOKS))
+    i = p.find(element) if element else None
+    if example:
+        if not p.page:
+            raise Problem('Gli esempi non si possono mostrare adesso: correggi prima gli errori che dà `check`.')
+        low = example.strip().lower()
+        mine = [x for x in p.page['examples'] if not i or p.page['elements'][i]['to'] == x['part']]
+        found = [x for x in mine if x['name'].lower() == low]
+        if len(found) != 1:
+            raise Problem('%s\n%s' % ('Più esempi si chiamano «%s»: indica anche `element`.' % example if found else
+                                      'Nessun esempio si chiama «%s». Esempi:' % example,
+                                      '\n'.join('- %s (%s)' % (x['name'], _place(x)) for x in found or mine)))
+        file, line, what = found[0]['file'], found[0]['line'], 'esempio «%s»' % found[0]['name']
+    elif i:
+        e, what = p.elements[i], p.label(i)
+        file, line = e['file'], e['line']
+        rules = p.page['elements'][i]['rules'] if rule and p.page else []
+        if rule:
+            r = next((r for r in rules if rule.strip().lower() in (r['term'].lower(), str(r['line']))), None)
+            if not r:
+                raise Problem('Nessuna regola «%s» in %s. Regole: %s.' % (rule, what, ', '.join('%s (riga %d)' % (r['term'], r['line']) for r in rules) or 'nessuna'))
+            line, what = r['line'], '«%s» in %s' % (r['term'], what)
+        elif element != i and e['name'].lower() != element.strip().lower():  # un termine: la riga che lo definisce
+            file, line = next((d['file'], d['line']) for t, x in p.index['terms'].items() if t.lower() == element.strip().lower()
+                              for d in x['definedBy'] if d['element'] == i)
+            what = '«%s» in %s' % (element, what)
+    elif file and line:
+        file, what = file.replace('\\', '/'), 'la riga'
+        if not line.isdecimal() or not int(line) or file not in {f for f, _ in model.find_files(p.root)}:
+            raise Problem('Non è una riga del programma: %s:%s.' % (file, line))
+        line = int(line)
+    else:
+        raise Problem('Che cosa mostro? Indica `element`, `example`, oppure `file` e `line`.')
+    url, moved = live.show(p.root, file, line, view)
+    if not moved:
+        raise Problem('Atlas è acceso, ma nessuna pagina ha risposto: la persona può riaprirla da %s' % live.spot(url, file, line)
+                      if url else 'Atlas non è acceso. La persona può aprirlo lì con `concept atlas --at %s:%d`.' % (os.path.join(p.root, *file.split('/')), line))
+    return 'Atlas ora mostra %s, %s:%d.' % (what, file, line)
+
+
+def selection(project, base):
+    lit = _lit(project, base)
+    s, root = lit['seen'], lit['project']
     out = ['Progetto: %s' % root]
     if not s:
         return '\n'.join(out + ['Atlas è acceso, ma nessuna pagina è aperta nel browser.'])
@@ -313,6 +363,11 @@ TOOLS = {t['spec']['name']: t for t in [
           since='Older git revision (default HEAD)', until='Newer git revision (default: the files as they are now)'),
     _tool('current_selection', 'Che cosa sto guardando', 'What the person has selected in Atlas (`concept atlas --open`): the '
           'element, and the issues they picked for you to work on, one or many. Call it when they say "this" or "these issues".', None),
+    _tool('show', 'Mostra in Atlas', 'Move the Atlas page the person has open to an element, an example or a line, to show them where '
+          'something is or how it works. An example shows its road and the check that stops it.', None,
+          element='Name, identifier or a term it defines', rule='Only this rule of `element`: its term or its line number', example='Name of an example', file='File, e.g. orders.concept.md (with `line`)',
+          line='Line number in `file`', view='What stays visible around it: all, path, up (where it comes from), down (what it affects), '
+          'near. Omit it to keep the view the person chose'),
 ]}
 
 
@@ -322,6 +377,8 @@ def call(name, args, base):
     if name == 'current_selection':
         return selection(args.get('project'), base)
     args = dict(args)
+    if name == 'show':
+        return show(Project(_lit(args.pop('project', None), base)['project']), **args)
     return TOOLS[name]['run'](Project(find_project(args.pop('project', None), base)), **args)
 
 

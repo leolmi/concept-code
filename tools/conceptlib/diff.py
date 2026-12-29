@@ -271,19 +271,36 @@ def at(project, ref):
     """Cartella temporanea con il progetto alla revisione `ref`; `None` = la copia di lavoro."""
     if ref is None:
         return None, os.path.abspath(project)
+    if not ref or ref.startswith('-'):  # git la leggerebbe come un'opzione
+        raise RuntimeError('revisione git non valida: «%s»' % ref)
     tmp = tempfile.TemporaryDirectory(prefix='concept-diff-')
-    return tmp, checkout(project, ref, tmp.name)
+    try:
+        return tmp, checkout(project, ref, tmp.name)
+    except Exception:
+        tmp.cleanup()
+        raise
 
 
 # ---------------------------------------------------------------- vista testuale
 
-def as_markdown(d, lex):
+def namer(lex):
+    """Le parole del programma per una classe e per una clausola cambiata."""
     names = lex.get('names', {})
     decl = {v['class']: k for k, v in lex.get('declarations', {}).items()}
     labels = {}
     for cls, entry in lex.get('classes', {}).items():
         for c in entry.get('clauses', []) + entry.get('subsections', []):
             labels.setdefault((cls, c['property']), c['label'])
+
+    def clause(cls, prop):
+        prop, _, var = prop.partition(':')
+        return (labels.get((cls, prop)) or labels.get(('Example', prop)) or prop) + (' ' + var if var else '')
+    return lambda cls: decl.get(cls) or names.get(cls, cls), clause
+
+
+def as_markdown(d, lex):
+    names = lex.get('names', {})
+    kind_of, clause = namer(lex)
     word = {'added': 'aggiunto', 'removed': 'tolto', 'renamed': 'rinominato', 'changed': 'cambiato'}
     f, t = d['from'], d['to']
     out = ['# Differenze: %s %s → %s %s' % (f['name'] or f['project'], f['version'] or '',
@@ -294,7 +311,7 @@ def as_markdown(d, lex):
     if d['changes'] and all(c.get('normative') is False for c in d['changes']):
         out += ['Nessuna modifica riguarda le release: cambia solo come si legge il programma.', '']
     for c in d['changes']:
-        cls = decl.get(c['class']) or names.get(c['class'], c['class'])
+        cls = kind_of(c['class'])
         head = '## %s **%s** — %s' % (cls, c['name'], word[c['kind']])
         if c['kind'] == 'renamed':
             head += ' (era %s)' % c['from'].split(':', 1)[1]
@@ -307,11 +324,7 @@ def as_markdown(d, lex):
             where += ' — non riguarda le release'
         out += [where, '']
         for p in c.get('properties', []):
-            prop, _, var = p['property'].partition(':')
-            label = labels.get((c['class'], prop)) or labels.get(('Example', prop)) or prop
-            if var:
-                label += ' ' + var
-            out.append('- %s' % label)
+            out.append('- %s' % clause(c['class'], p['property']))
             for x in p.get('removed', []):
                 out.append('  - tolto: %s' % _short(x))
             for x in p.get('added', []):
