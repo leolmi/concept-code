@@ -17,7 +17,7 @@ class Forms:
         g = lambda *ids: alt([w for i in ids for w in words('Grammar', i)])  # noqa: E731
         art, same = r'(?:(?:%s|%s)\s*)?' % (F['def'], F['indef']), g('same')
         self.prep = r'%s\s*(?:%s\s*)?' % (F['ofArt'], F['indef'])
-        self.of = re.compile(r'(?:\s+[a-zà-ù]+){0,3}?\s+' + self.prep)
+        self.of = re.compile(r'(?:\s+[a-zà-ÿ]+){0,3}?\s+' + self.prep)
         self.join = re.compile(r'(?:\s*,\s*|\s+(?=%s\s))(?:%s\s*)?%s' % (g('join'), g('join'), art))
         self.with_ = re.compile(r'\s+%s\s*%s' % (F['with'], art))
         self.has = re.compile(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
@@ -30,9 +30,9 @@ class Forms:
         self.new = r'(?:%s\s+)?' % F['new']
         copula = alt(words('Rule', 'copula'))
         self.is_ = r'\s%s[\s,]' % copula
-        self.between = r'(?:\s+%s[A-Z]\w+)*(?:\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula)
+        self.between = r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula)
         # `con Nome …, Cognome … e Data …`: i valori di ciò che si crea.
-        self.values = r',\s*|\s%s\s(?=[A-Z])' % F['and']
+        self.values = r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and']
         self.data = BL + alt(words('Input', 'data'))
         self.data_of = self.data + r'\s+' + F['ofArt']
         self.result = BL + alt(words('Screen', 'result'))

@@ -114,7 +114,7 @@ def use_lexicon(lex):
     F['effects'] = [(ident[0].upper() + ident[1:], alt(ws)) for ident, ws in _CTX['values'].get('Effect', {}).items()]
     F['outcomes'] = re.escape(_label(lex, 'Capability', 'outcomes') or 'outcomes:')
     F['anyone'] = re.compile('^' + alt(words('Action', 'anyone')))
-    F['let'] = re.compile(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ù]+ [A-ZÀ-Ý]\S*)*)' % (
+    F['let'] = re.compile(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ÿ]+ [A-ZÀ-Ý]\S*)*)' % (
         alt(words('Procedure', 'let')), F['def']))
     F['schedule'] = re.compile(r'^%s\s+(?:%s|\d+)' % (F['every'], alt(words('Reaction', 'scheduleUnit'))))
     F['navigate'] = re.compile(r'^%s\s+(.+?)(?:[,;.]|$)' % alt(words('Screen', 'navigate')))

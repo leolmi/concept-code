@@ -34,7 +34,7 @@ def dump(m):
 
 class LexiconTest(unittest.TestCase):
     def test_every_language_covers_the_ontology(self):
-        self.assertLessEqual({'italiano', 'english'}, set(lexicon.LANGUAGES))
+        self.assertLessEqual({'italiano', 'english', 'español'}, set(lexicon.LANGUAGES))
         for code in lexicon.LANGUAGES.values():
             with self.subTest(language=code):
                 self.assertEqual(lexicon.problems(code), [])
@@ -142,8 +142,19 @@ class EnglishTest(unittest.TestCase):
                 found = [[(f['code'], f['file'], f['line']) for f in check.check(m, lexicon.load(m['language']))] for m in (it, en)]
                 self.assertEqual(*found)
 
+    def test_same_program_in_spanish(self):
+        examples, fixtures = os.path.join(REPO, 'examples'), os.path.join(TOOLS, 'tests', 'fixtures')
+        for a, b in ((os.path.join(examples, 'hello'), os.path.join(examples, 'hello-es')),
+                     (os.path.join(fixtures, 'english'), os.path.join(fixtures, 'spanish'))):
+            with self.subTest(program=b):
+                one, es = model.parse_project(a), model.parse_project(b)
+                self.assertEqual(es['lexicon'], 'es')
+                self.assertEqual(shape(one), shape(es))
+
     def test_no_findings(self):
-        for path in (os.path.join(TOOLS, 'tests', 'fixtures', 'english'), os.path.join(REPO, 'examples', 'hello-en')):
+        fixtures, examples = os.path.join(TOOLS, 'tests', 'fixtures'), os.path.join(REPO, 'examples')
+        for path in (os.path.join(fixtures, 'english'), os.path.join(examples, 'hello-en'),
+                     os.path.join(fixtures, 'spanish'), os.path.join(examples, 'hello-es')):
             m = model.parse_project(path)
             self.assertEqual(check.check(m, lexicon.load(m['language'])), [])
 
@@ -167,6 +178,8 @@ class EnglishTest(unittest.TestCase):
         for language, term, yes, no in (
                 ('english', 'Loan', ('Loan', 'Loans'), ('Loaned',)), ('english', 'Category', ('Categories',), ('Categor',)),
                 ('english', 'Status', ('Status', 'Statuses'), ('Statu',)), ('english', 'Title', ('Titles',), ('Titli',)),
+                ('español', 'vencido', ('vencida', 'vencidos', 'vencidas'), ('vencimiento',)),
+                ('español', 'Devolución', ('Devoluciones',), ('Devoluto',)), ('español', 'Orden', ('Órdenes',), ('Ordenador',)),
                 ('italiano', 'Figlio', ('Figlio', 'Figli'), ('Figliolo',)), ('italiano', 'aperta', ('aperto', 'aperte'), ('apert\u00f9ra',)),
                 ('italiano', 'Banca', ('Banca', 'Banche'), ('Banco di prova',))):
             model.use_lexicon(lexicon.load(language))
@@ -184,6 +197,21 @@ class EnglishTest(unittest.TestCase):
                 self.assertEqual(model.term_key(one), model.term_key(many), one)
                 self.assertTrue(model.same_name(one, many), one)
             for a, b in (('Party', 'Part'), ('Store', 'Story'), ('Status', 'State')):
+                self.assertNotEqual(model.term_key(a), model.term_key(b), a)
+        finally:
+            model.use_lexicon(lexicon.load('italiano'))
+
+    def test_plurals_in_spanish(self):
+        model.use_lexicon(lexicon.load('español'))
+        try:
+            for one, many in (('Libro', 'Libros'), ('Autor', 'Autores'), ('Clase', 'Clases'), ('Mes', 'Meses'), ('País', 'Países'),
+                              ('Vez', 'Veces'), ('Enlace', 'Enlaces'), ('Devolución', 'Devoluciones'), ('Almacén', 'Almacenes'),
+                              ('Imagen', 'Imágenes'), ('Orden', 'Órdenes'), ('Origen', 'Orígenes'), ('Interés', 'Intereses'),
+                              ('Autobús', 'Autobuses'), ('Menú', 'Menús'), ('Carácter', 'Caracteres'), ('Ley', 'Leyes')):
+                self.assertEqual(model.term_key(one), model.term_key(many), one)
+                self.assertTrue(model.same_name(one, many), one)
+                self.assertTrue(model.loose(one).fullmatch(many), one)
+            for a, b in (('Mes', 'Mesa'), ('Orden', 'Ordenador'), ('Cuenta', 'Cuento de hadas'), ('Préstamo', 'Prestado')):
                 self.assertNotEqual(model.term_key(a), model.term_key(b), a)
         finally:
             model.use_lexicon(lexicon.load('italiano'))

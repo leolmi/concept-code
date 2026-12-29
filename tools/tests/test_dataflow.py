@@ -12,6 +12,7 @@ from conceptlib.lexicon import read_text  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
+SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
 
 
 class Flow:
@@ -208,6 +209,18 @@ class EnglishFlowTest(unittest.TestCase):
         self.assertEqual(f.by('r:Daily reminder', 'sceglie'), {'Loan#overdue'})
         self.assertEqual(f.by('r:Daily reminder', 'manda'), {'Tool#Title', 'Loan#Start date'})
         self.assertEqual(f.by('Screen:Return desk', 'mostra'), {'Loan#Due date'})
+
+
+class SpanishFlowTest(unittest.TestCase):
+    def test_citations(self):
+        c = Flow(SPANISH).cited
+        self.assertEqual(c('el Título y la Nota de la Herramienta del Préstamo'),
+                         ['Herramienta#Título', 'Herramienta#Nota', 'Préstamo#Herramienta'])
+        self.assertEqual(c('los Préstamos vencidos del Vecino'), ['Préstamo#Vecino', 'Préstamo#vencido'])
+        self.assertEqual(c('el Préstamo no está vencido'), ['Préstamo#vencido'])
+        self.assertEqual(c('una Herramienta que está disponible'), ['Herramienta#Estado'])
+        self.assertEqual(c('la Nota indicada', 'Herramienta'), [])  # la da el actor
+        self.assertEqual(c('el Título común de la Herramienta'), ['Herramienta#Título'])
 
 
 if __name__ == '__main__':
