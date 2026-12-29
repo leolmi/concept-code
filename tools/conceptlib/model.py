@@ -91,7 +91,7 @@ def know(m):
     """I nomi del programma, stati compresi: dove non ci sono spazi, dicono dove finisce una parola."""
     F['known'] = {t['text'] for t in m['terms']} | {s for e in m['elements'] for s in e.get('states', [])}
     F['things'] = {e['name'] for e in m['elements'] if e.get('class') in ('Concept', 'Value') and e.get('name')}
-    F['loose'], names = {}, {t['text'] for t in m['terms']}
+    F['loose'], F['stems'], names = {}, {}, {t['text'] for t in m['terms']}
     # Uno stato che contiene un termine non parla di lui: `貸出` in `貸出中`.
     states = [] if F['spaces'] else sorted((x for x in F['known'] - names if any(n in x for n in names)), key=lambda x: (-len(x), x))
     F['states'] = re.compile('|'.join(map(re.escape, states))) if states else None
@@ -195,7 +195,7 @@ def use_lexicon(lex):
     # `ies>y`: una desinenza da sostituire (vale la più lunga); le altre sono lettere da togliere.
     F['swaps'] = sorted((tuple(x.split('>', 1)) for x in ends if '>' in x), key=lambda p: -len(p[0]))
     F['endings'] = ''.join(x for x in ends if '>' not in x)
-    F['loose'], F['known'] = {}, set()  # termine -> regex, per `loose`; i nomi del programma, da `know`
+    F['loose'], F['stems'], F['known'] = {}, {}, set()  # termine -> regex, per `loose`; i nomi del programma, da `know`
     F['things'], F['states'] = set(), None  # i concetti e i valori; gli stati che contengono un termine
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
@@ -675,7 +675,20 @@ def loose(term):
     return F['loose'][term]
 
 
+def stem_of(term):
+    """Un pezzo di testo che c'è in ogni flessione del termine. Cercarlo costa molto meno della regex di `loose`: dove
+    manca, il termine non c'è. È vuoto se le forme non hanno un inizio in comune (`Orden`, `Órdenes`)."""
+    if term not in F['stems']:
+        F['stems'][term] = max((os.path.commonprefix(_forms(w)) for w in term.split()), key=len, default='')
+    return F['stems'][term]
+
+
 def _inflected(w):
+    return '(?:%s)' % '|'.join(_forms(w, True))
+
+
+def _forms(w, pattern=False):
+    """Le forme di una parola; con `pattern` come pezzi di regex, altrimenti come testo e senza le desinenze libere."""
     ends = F['endings']
     # Dove i sostantivi sono maiuscoli, una parola minuscola si declina come un aggettivo: `aktiv`, `aktiven`.
     adjective = {w[:len(w) - len(s)] + p for s, p in F['adjectives'] if w.endswith(s)} if w.islower() or F['capitals'] == 'none' else ()
@@ -686,7 +699,7 @@ def _inflected(w):
     forms.update(adjective)
     whole = re.escape(stem) + ('[%s]?' % re.escape(ends) if ends else '')
     more = sorted((x for x in forms if not re.fullmatch(whole, x)), key=lambda x: (-len(x), x))
-    return '(?:%s)' % '|'.join([re.escape(x) for x in more] + [whole])
+    return [re.escape(x) for x in more] + [whole] if pattern else more + [stem]
 
 
 def _effect_marker(text):

@@ -7,7 +7,7 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 import re
 
 from .map import _items
-from .model import BL, F, NL, _re, after, alt, condition_name, coordinated, effect_parts, head_of, know, loose, named, rejection, adapt, without_names, words
+from .model import BL, F, NL, _re, after, alt, condition_name, coordinated, effect_parts, head_of, know, loose, named, rejection, stem_of, adapt, without_names, words
 
 
 class Forms:
@@ -151,7 +151,7 @@ class Data:
         text = self.unnamed(text)
         hits, taken = [], []
         for n in self.names:
-            for h in loose(n).finditer(text):
+            for h in () if stem_of(n) not in text else loose(n).finditer(text):
                 if not any(a < h.end() and h.start() < b for a, b in taken):
                     taken.append(h.span())
                     hits.append((h.start(), h.end(), n))
@@ -206,6 +206,8 @@ class Data:
                     if hits[p][2] == owner and has(hits[p - 1][2], n) and f.join.fullmatch(text[hits[p - 1][1]:hits[p][0]]):
                         out.append((start, (hits[p - 1][2], n)))
         for subject, term, key in self.conditions:
+            if stem_of(term) not in text:
+                continue
             who, what = loose(subject).pattern, '(%s)' % loose(term).pattern
             # `il Prestito è scaduto`, oppure `an overdue Loan`. Dove il proprietario precede, anche `工具的状态是可借`.
             its = '(?:%s%s)?' % (F['ofAfter'], loose(key[1]).pattern) if f.owned and key[1] != term else ''

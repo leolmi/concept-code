@@ -114,6 +114,43 @@ def changes(m, root, lex, since):
                         'reordered': bool(p.get('reordered'))} for p in c.get('properties', [])]} for c in found]
 
 
+def _modules(d, order, nodes, features, wires):
+    """I moduli sopra le funzionalità: di ognuno, le funzionalità, le informazioni e le schermate che raccoglie.
+
+    Una funzionalità sta nel modulo che la dichiara, se il programma le dichiara in più moduli; altrimenti in quello
+    che ha più suoi componenti. Una schermata sta con i componenti che avvia, o che mostra; a parità, prima chi viene
+    prima nel programma."""
+    of = lambda i: d['elements'].get(i, {}).get('module')  # noqa: E731
+    element = {n: next(c + ':' + n[2:] for c, p in PREFIX.items() if n.startswith(p)) for n in nodes if nodes[n]['col'] == 'part'}
+    rank = {n: k for k, n in enumerate(order)}
+    most = lambda names: max(sorted(set(names), key=lambda n: rank[n]), key=names.count, default=None)  # noqa: E731
+    known = lambda names: [n for n in names if n in rank]  # noqa: E731
+    features = [f for f in features if f['parts']]
+    split = d['declared'] and len({of(f['element']) for f in features if f['element']}) > 1
+    place, out = {}, {n: {'name': n, 'element': 'Module:' + n, 'features': [], 'infos': [], 'screens': []} for n in order}
+
+    def put(kind, i, module):
+        if module in out:
+            out[module][kind].append(i)
+
+    for f in features:
+        own = f['name'] if not d['declared'] else of(f['element']) if split else None
+        home = own if own in rank else most(known([of(element[p]) for p in f['parts']])) if f['element'] else None
+        place.update((p, home) for p in f['parts'])
+        put('features', f['id'], home)
+        for p in f['parts']:
+            if home and of(element[p]) not in (home, None):
+                nodes[p]['written'] = of(element[p])  # sta qui, ma è scritto in un altro modulo
+    for i in d['concepts']:
+        put('infos', i, of(i))
+    for s in d['screens'].values():
+        near = lambda kind, a, b: known([place.get(w[b]) for w in wires if w['kind'] == kind and w[a] == s['id']])  # noqa: E731,B023
+        put('screens', s['id'], most(near('cmd', 'from', 'to') or near('show', 'to', 'from')
+                                     or known([of(w['from']) for w in wires if w['kind'] == 'direct' and w['to'] == s['id']])))
+    out = [x for x in out.values() if x['features'] or x['infos'] or x['screens']]
+    return out if len(out) > 1 else []
+
+
 def build(m, root, lex, since=None):
     d = conceptmap.build(m, root, lex)
     tell = lambda key: say(lex, 'map', key)  # noqa: E731
@@ -264,6 +301,8 @@ def build(m, root, lex, since=None):
             if not wires[k]['how']:
                 del wires[k]
 
+    modules = _modules(d, [x['name'] for x in d['program']['modules'] or [] if 'Module:' + x['name'] in els], nodes, features,
+                       list(wires.values()))
     tasks = [{'name': t['name'], 'element': t['id'], 'actor': t['actor'], 'text': t['result'],
               'parts': ['a:' + x for x in t['actions']] + ['q:' + x for x in t['queries']] + ['r:' + x for x in t['reactions']]}
              for t in d['tasks']]
@@ -272,7 +311,7 @@ def build(m, root, lex, since=None):
             'profiles': d['program']['knownProfiles'] or [], 'declared': d['declared'], 'gaps': d['gaps'],
             'elements': _elements(d, nodes, features, tasks),
             'nodes': list(nodes.values()), 'wires': list(wires.values()), 'features': [f for f in features if f['parts']],
-            'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes),
+            'modules': modules, 'tasks': tasks, 'data': data, 'examples': _examples(m, d, nodes),
             'since': since, 'changes': changes(m, root, lex, since) if since is not None else None}
 
 

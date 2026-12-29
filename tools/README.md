@@ -76,9 +76,22 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
 
 - **Zoom**: funzionalità, poi componenti, poi clausole, infine il testo del programma.
 - **Inizio raccolto**: uno schema troppo alto per leggerlo intero parte con le funzionalità chiuse e le informazioni
-  senza i loro dati. Un clic su una funzionalità la apre, uno su «+N dati» li mostra; la casa richiude tutto. Una scelta
-  apre da sola le funzionalità che attraversa, se sono poche.
-- **Percorsi**: un clic su un elemento, un dato o un filo accende ciò che lo riguarda. Il pannello dice da dove
+  senza i loro dati. Un clic sul titolo di una funzionalità la apre (⊕) e la richiude (⊖) senza perdere la scelta; per
+  scegliere una funzionalità aperta si clicca sul suo bordo. «+N dati» mostra i dati di un'informazione, il suo ⊖ li
+  toglie; la casa richiude tutto. Una scelta apre da sola le funzionalità che attraversa, se sono poche.
+- **Moduli**: nella vista raccolta una cornice con il nome del modulo tiene insieme le sue funzionalità, e nelle altre
+  colonne le sue informazioni e le sue schermate; dove il modulo ha una cosa sola non c'è cornice. Il titolo apre e chiude
+  tutte le cornici di quel modulo. Con più di 16 funzionalità i moduli partono chiusi, altrimenti aperti. Una scelta apre
+  quelli che attraversa, se sono pochi. Una funzionalità sta nel modulo che ha più suoi componenti, e un componente scritto in
+  un altro modulo ne porta il nome; se però il programma dichiara le funzionalità in più moduli, ognuna sta nel suo: così
+  l'autore decide come raggrupparle. Una schermata sta con i componenti che avvia, o di cui mostra il risultato. Un clic sul bordo di una
+  cornice aperta porta al modulo.
+- **Fili da mostrare**: i colori in alto sono i tipi di filo del programma (comando, lettura, mostrato in una schermata,
+  scrittura, uscita, navigazione, calcolo). Un clic spegne o riaccende un tipo, un doppio clic lascia solo quello. I fili
+  spenti spariscono e il resto non si muove; percorsi, numeri e pannello li contano ancora. La scelta resta quando la
+  pagina si ricarica, non in una scheda nuova.
+- **Percorsi**: un clic su un elemento, un dato o un filo accende ciò che lo riguarda. Ogni filo acceso tiene il suo
+  tratto: i tratteggiati scorrono, sui continui scorrono dei punti chiari. Il pannello dice da dove
   viene e dove va e che cosa vogliono dire le condizioni con un nome. Un clic su `file:riga` mostra il brano con
   la riga evidenziata.
 - **Tutto, Percorso, Monte, Valle, Vicini**: per i programmi grandi. Con «Tutto» il resto si attenua; con «Percorso» resta solo ciò

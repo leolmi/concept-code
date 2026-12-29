@@ -4,6 +4,7 @@ I lessici sono quello inglese con poche parole cambiate: provano il riconoscimen
 """
 import copy
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -159,6 +160,19 @@ class EveryNounHasACapitalTest(unittest.TestCase):
 
 
 class WritingTest(unittest.TestCase):
+    def test_the_stem_is_in_every_form(self):
+        """`stem_of` evita ricerche: se mancasse in una forma, quella citazione andrebbe persa senza dirlo.
+        Può essere vuota (`Orden`, `Órdenes`): allora si cerca sempre."""
+        words = {'italiano': ['Prestito', 'aperta', 'Copia', 'Data di scadenza', 'Parco'], 'english': ['Loan', 'Category', 'due date', 'Box'],
+                 'deutsch': ['Buch', 'aktiv', 'Datum', 'Vertrag', 'offene Ausleihe'], 'español': ['Lápiz', 'Orden', 'Socio', 'abierta'],
+                 '日本語': ['貸出', '返却日'], '简体中文': ['借用记录', '工具']}
+        for language, terms in words.items():
+            model.use_lexicon(lexicon.load(language))
+            for term in terms:
+                for w in term.split():
+                    self.assertTrue(all(re.fullmatch(model._inflected(w), x) for x in model._forms(w)), (language, w))
+                self.assertTrue(any(all(model.stem_of(term) in x for x in model._forms(w)) for w in term.split()), (language, term))
+
     def test_only_languages_without_spaces_change_punctuation(self):
         self.assertEqual(structure.plain('是：「好，"的"」。', CHINESE), '是: "好，\\"的\\"". ')
         self.assertEqual(structure.plain('a：b', lexicon.load()), 'a：b')

@@ -12,6 +12,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 from conceptlib import check, lexicon, mappage, model  # noqa: E402
+from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 LIBRARY = os.path.join(EXAMPLES, 'library')
@@ -54,6 +55,45 @@ class MapPageTest(unittest.TestCase):
             for w in d['wires']:
                 self.assertLessEqual({w['from'], w['to']}, nodes)
                 self.assertIn(w.get('data', d['data'][0]['id']), data)
+
+    def test_modules_gather_features_information_and_screens(self):
+        of = lambda d, kind: {m['name']: m[kind] for m in d['modules'] if m[kind]}  # noqa: E731
+        name = {f['id']: f['name'] for f in self.library['features']}
+        self.assertEqual({k: [name[i] for i in v] for k, v in of(self.library, 'features').items()}, {
+            'Catalogo': ['Consultazione del catalogo', 'Gestione dei libri e delle copie'], 'Soci': ['Gestione dei soci'],
+            'Prestiti': ['Prestito e restituzione', 'Controllo delle scadenze']})
+        self.assertEqual(of(self.library, 'infos')['Prestiti'], ['Concept:Prestito'])
+        for d in (self.library, self.carpool):
+            for kind, all_ in (('features', [f['id'] for f in d['features']]), ('infos', [n['id'] for n in d['nodes'] if n['col'] == 'info']),
+                               ('screens', [n['id'] for n in d['nodes'] if n['kind'] == 'schermata'])):
+                put = [i for m in d['modules'] for i in m[kind]]
+                self.assertEqual(len(put), len(set(put)))  # ognuno in un modulo solo
+                self.assertEqual(set(put) - set(all_), set())
+                if kind != 'screens':
+                    self.assertEqual(set(put), set(all_))
+
+    def test_a_component_written_in_another_module_says_so(self):
+        # Programmazione settimanale sta in Allenamenti, con tre azioni scritte in Viaggi.
+        f = next(f for f in self.carpool['features'] if f['name'] == 'Programmazione settimanale dei trasporti')
+        self.assertIn(f['id'], next(m for m in self.carpool['modules'] if m['name'] == 'Allenamenti')['features'])
+        self.assertEqual(sorted(n['written'] for n in self.carpool['nodes'] if n['id'] in f['parts'] and 'written' in n), ['Viaggi'] * 3)
+
+    def test_features_declared_in_more_modules_stay_there(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = os.path.join(tmp, 'p')
+            shutil.copytree(LIBRARY, root)
+            path, other = (os.path.join(root, x) for x in ('features.concept.md', 'members.concept.md'))
+            text = read_text(path)
+            start = text.index('# Funzionalità: Prestito e restituzione')
+            end = text.index('\n# ', start) + 1
+            write_text(path, text[:start] + text[end:])
+            write_text(other, read_text(other).rstrip() + '\n\n' + text[start:end])
+            d = build(root)
+            name = {f['id']: f['name'] for f in d['features']}
+            self.assertIn('Prestito e restituzione', [name[i] for i in next(m for m in d['modules'] if m['name'] == 'Soci')['features']])
+
+    def test_one_module_alone_is_not_a_level(self):
+        self.assertEqual(build(os.path.join(EXAMPLES, 'hello'))['modules'], [])
 
     def test_navigation_written_in_full(self):
         # `andare a Scheda socio del Socio di ciascun Prestito`

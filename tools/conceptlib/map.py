@@ -9,7 +9,7 @@ from . import check, index
 from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text, say
 from .model import (BL, F, READING, after, alt, classify_rule, condition_name, effect_parts, head_of, know, loose, named, parse_attribute,
-                    rejection, adapt, use_lexicon, without_names, words)
+                    rejection, adapt, stem_of, use_lexicon, without_names, words)
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
@@ -157,21 +157,32 @@ def build(m, root, lex):
             if x.get('kind') == 'NamedCondition':
                 term = condition_name(x['term'])
                 conditions.append({'term': term, 'text': x['text'], 'file': e['file'], 'line': x['line'],
-                                   'element': e['id'], 'words': [loose(w) for w in (x['subject'], term)]})
+                                   'element': e['id'], 'words': [loose(w) for w in (x['subject'], term)], 'stem': stem_of(term)})
     for t in m['terms']:
         for d in t['definedBy']:
             src = next((it for it in _items(by_id.get(d['owner'], {}), 'rules') if it['line'] == d['line']), None)
             if d.get('derived') and src:
                 conditions.append({'term': t['text'], 'text': src['text'], 'file': d['file'], 'line': d['line'],
-                                   'element': d['owner'], 'words': [loose(t['text'])]})
+                                   'element': d['owner'], 'words': [loose(t['text'])], 'stem': stem_of(t['text'])})
+
+    by_stem, heard = {}, {}
+    for k, c in enumerate(conditions):
+        by_stem.setdefault(c.pop('stem'), []).append((k, c))
+
+    def told(text):
+        """Le condizioni con un nome che il testo cita. Lo stesso testo si chiede molte volte."""
+        if text not in heard:
+            said = unnamed(text)
+            some = sorted((x for r, cs in by_stem.items() if r in said for x in cs), key=lambda x: x[0])
+            heard[text] = [c for _, c in some if all(w.search(said) for w in c['words'])]
+        return heard[text]
 
     def meanings(texts):
         """Le definizioni che servono a capire quei testi, comprese quelle citate dalle definizioni."""
         out, todo = [], list(texts)
         while todo:
-            text = unnamed(todo.pop(0))
-            for c in conditions:
-                if c not in out and all(w.search(text) for w in c['words']):
+            for c in told(todo.pop(0)):
+                if c not in out:
                     out.append(c)
                     todo.append(c['text'])
         return [{k: v for k, v in c.items() if k != 'words'} for c in out]
@@ -220,11 +231,15 @@ def build(m, root, lex):
         nouns.append((loose(e['name']), made))
     outside = [(loose(e['name']), [e['id']]) for e in of('ExternalSystem')]
 
+    cites = {}  # testo -> elementi, per `mentions`: lo stesso testo si chiede molte volte
+
     def mentions(text, among=nouns):
         # I sistemi esterni si cercano proprio per nome.
-        text = re.sub(r'"[^"]*"', '""', unnamed(text) if among is nouns else text)
-        hits = [(h.start(), i) for rx, ids in among for h in [rx.search(text)] if h for i in ids]
-        return list(dict.fromkeys(i for _, i in sorted(hits)))
+        if (text, among is nouns) not in cites:
+            said = re.sub(r'"[^"]*"', '""', unnamed(text) if among is nouns else text)
+            hits = [(h.start(), i) for rx, ids in among for h in [rx.search(said)] if h for i in ids]
+            cites[text, among is nouns] = list(dict.fromkeys(i for _, i in sorted(hits)))
+        return list(cites[text, among is nouns])
 
     def chief(text):
         """Il concetto di cui il testo parla: `the Neighbor of the Loan`, `借用记录的邻居`."""
