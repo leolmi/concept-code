@@ -22,8 +22,9 @@
 - [x] Termini riconosciuti senza contare su maiuscole e spazi (`writing` in `tools/lexicon/`).
 - [x] Tedesco: `tools/lexicon/de.json`, `examples/hello-de/`, `tools/tests/fixtures/german/`; il verbo diviso o in fondo alla
       frase si scrive nel lessico con i puntini (`wird … erstellt`, `… ausführt`).
-- [ ] Cinese semplificato, giapponese. In cinese e giapponese il proprietario precede il dato, al contrario di
-      `Titolo del Libro`: va aggiunto a `conceptlib/dataflow.py`. Testi (anche spagnoli e tedeschi) riletti da un madrelingua.
+- [x] Cinese semplificato: `tools/lexicon/zh.json`, `examples/hello-zh/`, `tools/tests/fixtures/chinese/`; il proprietario che
+      precede il dato (`工具的名称`) si scrive nel lessico con i puntini (`… 的`).
+- [ ] Giapponese. Testi delle altre lingue (spagnolo, tedesco, cinese) riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
       (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:

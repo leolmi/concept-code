@@ -78,7 +78,7 @@ Opzioni: maiuscola + vocabolario (il controllo conosce i termini); marcatura esp
 Proposta: maiuscola + vocabolario; marcatura solo quando serve.
 Nelle lingue in cui la maiuscola non basta (tedesco, cinese, giapponese) vale il solo vocabolario (`writing` nel lessico).
 Resta aperto: lì un termine scritto male non dà ERR10, e senza spazi un termine si riconosce anche dentro una parola
-più lunga non dichiarata. La marcatura esplicita risolverebbe entrambi.
+più lunga non dichiarata (dentro un nome dichiarato no: `工具` non è in `工具架`). La marcatura esplicita risolverebbe entrambi.
 
 ### B2 — Lingua naturale: una o tante? · `proposta`
 Parole chiave localizzate (come Gherkin) e forma canonica unica.
@@ -86,7 +86,7 @@ Dubbi: le regole grammaticali (articoli, genere, plurali) cambiano tra lingue; i
 deterministico va scritto per ogni lingua. Iniziare con **italiano e inglese**.
 **Provata** (2026-12-29): ogni lingua è un file (`tools/lexicon/`), l'ontologia non contiene parole di
 nessuna. Parser, controllo e Atlas leggono l'inglese: `hello-en/` e `library-en/` (in `examples/`) danno la stessa struttura di
-`hello/` e `library/`; in spagnolo e in tedesco ci sono `hello-es/` e `hello-de/`. Atlas e le segnalazioni parlano la lingua del programma. Restano in italiano la riga di comando, l'indice, il diff,
+`hello/` e `library/`; in spagnolo, tedesco e cinese ci sono `hello-es/`, `hello-de/` e `hello-zh/`. Atlas e le segnalazioni parlano la lingua del programma. Restano in italiano la riga di comando, l'indice, il diff,
 le risposte del server MCP e le skill.
 Idea: un programma scritto in italiano può essere **tradotto automaticamente** in inglese
 verificando che la forma canonica non cambi.

@@ -161,4 +161,5 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')  # i nomi e i messaggi possono essere in qualunque lingua
     sys.exit(main(sys.argv[1:]))

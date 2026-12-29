@@ -76,9 +76,35 @@ def tokens(text):
     return F['word'].findall(text)
 
 
+def apart(word, longer):
+    """Dove gli spazi non separano le parole: la condizione, all'inizio di `word`, che lì non ci sia una delle parole più
+    lunghe che la contengono (`工具` dentro `工具架`)."""
+    out = ''
+    for x in sorted(longer) if not F['spaces'] else ():
+        for k in range(len(x) - len(word) + 1) if x != word else ():
+            if x.startswith(word, k):
+                out += '(?!%s%s)' % ('(?<=%s)' % re.escape(x[:k]) if k else '', re.escape(x[k:]))
+    return out
+
+
+def know(m):
+    """I nomi del programma, stati compresi: dove non ci sono spazi, dicono dove finisce una parola."""
+    F['known'] = {t['text'] for t in m['terms']} | {s for e in m['elements'] for s in e.get('states', [])}
+    F['loose'] = {}
+
+
 def named(name):
     """Regex di un nome così com'è scritto, non dentro una parola più lunga."""
-    return adapt(BL + re.escape(name) + NL)
+    return adapt(BL) + apart(name, F['known']) + re.escape(name) + adapt(NL)
+
+
+def head_of(text, hits):
+    """Fra i nomi trovati, in ordine, `(inizio, fine, …)`: quello di cui si parla. È il primo (`the Loan of the
+    Neighbor`); dove il proprietario precede, l'ultimo della sua catena (`邻居的借用记录`)."""
+    k = 0
+    while F['owned'] and k + 1 < len(hits) and F['owned'].fullmatch(text[hits[k][1]:hits[k + 1][0]]):
+        k += 1
+    return hits[k] if hits else None
 
 
 def is_name(text):
@@ -111,7 +137,8 @@ def _split_forms(ws):
     for w in ws:
         a, gap, b = (x.strip() for x in w.partition('…'))
         if a and gap and b:
-            out.append(_re('%s(%s)%s' % (alt([a]), GAP, BL + alt([b]))))
+            out.append(_re(r'%s\s*(%s)\s*%s' % (alt([a]), GAP, BL + alt([b]))) if not F['spaces'] else
+                       _re('%s(%s)%s' % (alt([a]), GAP, BL + alt([b]))))
     return out
 
 
@@ -151,7 +178,7 @@ def use_lexicon(lex):
     # `ies>y`: una desinenza da sostituire (vale la più lunga); le altre sono lettere da togliere.
     F['swaps'] = sorted((tuple(x.split('>', 1)) for x in ends if '>' in x), key=lambda p: -len(p[0]))
     F['endings'] = ''.join(x for x in ends if '>' not in x)
-    F['loose'] = {}  # termine -> regex, per `loose`
+    F['loose'], F['known'] = {}, set()  # termine -> regex, per `loose`; i nomi del programma, da `know`
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
     F['adjectives'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'adjectiveEnding')]
@@ -160,6 +187,7 @@ def use_lexicon(lex):
     F['article'] = _re(r'^(?:(?P<card>%s)\s*|(?P<range>%s)\s*|(?P<one>%s)\s*)' % (
         alt(F['card']), '|'.join(F['range']) or '(?!)', F['indef']))
     F['quals'] = [(q, _re(alt(words('Attribute', q)))) for q in QUALIFIERS]
+    F['uniqueIn'] = _split_forms(words('Attribute', 'unique'))
     F['plural'] = _re(alt(words('Attribute', 'plural')) + r'\s*([^,)]+)')
     F['inputAlias'] = _re(BL + alt(words('Input', 'alias')) + r'\s+([A-ZÀ-Ý][^,.;]*)')
     F['rejection'] = _re(r',?\s*%s\s*(%s)\.?\s*$' % (alt(words('Precondition', 'otherwise')), STR), re.S)
@@ -172,6 +200,13 @@ def use_lexicon(lex):
         F['indef'], F['copula'], r('when')), re.S)
     F['derived'] = _re(r'^%s\s*(.+?)\s+%s\s*(?:(?:%s|%s|%s)\s*)*[A-ZÀ-Ý]\S*\s+%s' % (
         F['def'], F['ofArt'], F['indef'], F['every'], F['new'], F['copula']))
+    # `借用记录的到期日期`: la parola che lega i due segue il proprietario, e il dato viene dopo.
+    F['ofAfter'], F['owned'] = after(words('Grammar', 'ofArticle')), None
+    if any(w.startswith('…') for w in words('Grammar', 'ofArticle')):
+        F['owned'] = _re(r'(?:\s*"[^"]*")?\s*%s\s*(?:(?!%s)\w){0,6}\s*' % (F['ofAfter'], g('join')))
+        F['derived'] = _re(r'^(?:%s\s*)?(?:%s\s*)?[^,;:"]+%s\s*([^,;:"]+?)\s*%s' % (F['def'], F['indef'], F['ofAfter'], F['copula']))
+        F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s*%s\s*(?P<term>.+?)(?:%s)?,?\s*%s\s*(?P<cond>.+)$' % (
+            F['indef'], F['copula'], F['ofAfter'], r('when')), re.S)
     F['effects'] = [(ident[0].upper() + ident[1:], alt([w for w in ws if '…' not in w]), _split_forms(ws))
                     for ident, ws in _CTX['values'].get('Effect', {}).items()]
     F['outcomes'] = re.escape(_label(lex, 'Capability', 'outcomes') or 'outcomes:')
@@ -390,7 +425,10 @@ class Terms:
                 i += skip
             for size in range(0 if hit else min(self.maxlen, len(toks) - i), 0, -1):
                 key = tuple(word_key(t[0]) for t in toks[i:i + size])
-                if self.visible(key, scope) and self._joined(clean, toks[i:i + size]):
+                if self.visible(key, scope) and self._joined(clean, toks[i:i + size]) and not (
+                        # `发送消息收据`: il tipo e il nome (`消息收据`) valgono più di `发送消息`, che li taglia.
+                        not F['spaces'] and any(sum(q[2:]) > i + size - k for k in range(i + 1, i + size)
+                                                for q in [self._qualified(text, toks, k)] if q)):
                     hit = (key, size)
                     break
             if hit:
@@ -510,7 +548,8 @@ def parse_attribute(text):
             card = {'1': '0..1', '1..*': '0..*'}.get(card, card)
             a['optional'] = True
         elif kind == 'unique':
-            a['unique'] = val or True
+            within = next((m.group(1).strip() for rx in F['uniqueIn'] for m in [rx.match(q)] if m), '')
+            a['unique'] = within or val or True
         elif kind in ('assignedBySystem', 'partOf'):
             a[kind] = True
         elif kind == 'format':
@@ -564,8 +603,8 @@ def condition_name(term):
 def loose(term):
     """Regex di un termine in ogni sua flessione, con le desinenze del lessico: `aperta`, `aperte`; `Figlio`, `Figli`."""
     if term not in F['loose']:
-        before, end = APART if F['capitals'] == 'nouns' else ('', '')
-        F['loose'][term] = _re(before + r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b' + end)
+        before, end = APART if F['capitals'] == 'nouns' else (apart(term, F['known']), '')
+        F['loose'][term] = re.compile(before + adapt(r'\b' + r'\s+'.join(map(_inflected, term.split())) + r'\b') + end)
     return F['loose'][term]
 
 
@@ -587,6 +626,12 @@ def _effect_marker(text):
     """La sottoclasse dell'effetto, con il testo prima e dopo la parola che la dice: prima le parole che aprono la
     frase, poi quelle al suo interno. Di una forma spezzata (`wird … erstellt`) ciò che sta in mezzo viene dopo."""
     found, bare = [], QUOTED.sub(lambda q: ' ' * len(q.group()), text)  # un verbo tra virgolette non è l'effetto
+    if F['known'] and not F['spaces']:
+        # Nemmeno uno dentro un nome (`记录` in `借用记录`), se fuori dai nomi ce n'è un altro.
+        names = re.compile('|'.join(map(re.escape, sorted(F['known'], key=lambda x: (-len(x), x)))))
+        outside = names.sub(lambda n: ' ' * len(n.group()), bare)
+        if any(re.search(adapt(BL + form), outside) for _, form, _ in F['effects']):
+            bare = outside
     for kind, form, split in F['effects']:
         m = re.match(form, text)
         if m:
@@ -596,7 +641,7 @@ def _effect_marker(text):
     if not found:
         return None, text, ''
     m, kind, middle = found[0]
-    if any(split for _, _, split in F['effects']):
+    if not F['spaces'] or any(split for _, _, split in F['effects']):
         # Conta la forma che si chiude prima: in `wird auf X gesetzt, wenn … erstellt wird` è `gesetzt`.
         m, kind, middle = min(found, key=lambda x: x[0].end())
     return kind, text[:m.start()], middle.rstrip() + text[m.end():]
@@ -645,7 +690,7 @@ def classify_effect(text, terms):
                     e['system'] = refs[0][0]
                 cm = re.search(adapt(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with'])), rest)
                 if cm:
-                    e['capability'] = cm.group(1).strip().rstrip('.')
+                    e['capability'] = cm.group(1).strip().rstrip(' .,')
     return e
 
 
@@ -844,9 +889,11 @@ def parse_project(root, lex=None):
     elements = [_element(d) for d in decls]
     _define_terms(elements, terms)
     terms.clashes()
+    know({'terms': list(terms.defs.values()), 'elements': []})
     for el, d in zip(elements, decls):
         _semantics(el, d, terms)
     _collect_refs(elements, terms)
+    know({'terms': list(terms.defs.values()), 'elements': elements})
     program = next((e for e in elements if e['class'] == 'Program'), None)
     return {
         'project': os.path.basename(root),

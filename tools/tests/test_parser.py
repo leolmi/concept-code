@@ -34,7 +34,7 @@ def dump(m):
 
 class LexiconTest(unittest.TestCase):
     def test_every_language_covers_the_ontology(self):
-        self.assertLessEqual({'italiano', 'english', 'español', 'deutsch'}, set(lexicon.LANGUAGES))
+        self.assertLessEqual({'italiano', 'english', 'español', 'deutsch', '简体中文'}, set(lexicon.LANGUAGES))
         for code in lexicon.LANGUAGES.values():
             with self.subTest(language=code):
                 self.assertEqual(lexicon.problems(code), [])
@@ -111,6 +111,14 @@ class LexiconTest(unittest.TestCase):
             model.use_lexicon(lexicon.load('italiano'))
 
 
+def without_kinds(m):
+    """`shape` senza la classe dei riferimenti: `die Nachricht Quittung`, `消息收据` la dicono, `the message Receipt` no."""
+    for e in m['elements']:
+        for r in e['refs']:
+            r.pop('class', None)
+    return shape(m)
+
+
 def shape(x, key=None):
     """Un modello senza nomi e testi: resta ciò che due programmi uguali in lingue diverse hanno in comune.
 
@@ -153,25 +161,28 @@ class EnglishTest(unittest.TestCase):
 
     def test_same_program_in_german(self):
         examples, fixtures = os.path.join(REPO, 'examples'), os.path.join(TOOLS, 'tests', 'fixtures')
-
-        def unnamed_kinds(m):
-            # `die Nachricht Quittung`: il tipo ha la maiuscola, quindi il riferimento dice anche la classe.
-            for e in m['elements']:
-                for r in e['refs']:
-                    r.pop('class', None)
-            return shape(m)
         for a, b in ((os.path.join(examples, 'hello'), os.path.join(examples, 'hello-de')),
                      (os.path.join(fixtures, 'english'), os.path.join(fixtures, 'german'))):
             with self.subTest(program=b):
                 one, de = model.parse_project(a), model.parse_project(b)
                 self.assertEqual(de['lexicon'], 'de')
-                self.assertEqual(unnamed_kinds(one), unnamed_kinds(de))
+                self.assertEqual(without_kinds(one), without_kinds(de))
+
+    def test_same_program_in_chinese(self):
+        examples, fixtures = os.path.join(REPO, 'examples'), os.path.join(TOOLS, 'tests', 'fixtures')
+        for a, b in ((os.path.join(examples, 'hello'), os.path.join(examples, 'hello-zh')),
+                     (os.path.join(fixtures, 'english'), os.path.join(fixtures, 'chinese'))):
+            with self.subTest(program=b):
+                one, zh = model.parse_project(a), model.parse_project(b)
+                self.assertEqual(zh['lexicon'], 'zh')
+                self.assertEqual(without_kinds(one), without_kinds(zh))
 
     def test_no_findings(self):
         fixtures, examples = os.path.join(TOOLS, 'tests', 'fixtures'), os.path.join(REPO, 'examples')
         for path in (os.path.join(fixtures, 'english'), os.path.join(examples, 'hello-en'),
                      os.path.join(fixtures, 'spanish'), os.path.join(examples, 'hello-es'),
-                     os.path.join(fixtures, 'german'), os.path.join(examples, 'hello-de')):
+                     os.path.join(fixtures, 'german'), os.path.join(examples, 'hello-de'),
+                     os.path.join(fixtures, 'chinese'), os.path.join(examples, 'hello-zh')):
             m = model.parse_project(path)
             self.assertEqual(check.check(m, lexicon.load(m['language'])), [])
 
@@ -254,6 +265,17 @@ class EnglishTest(unittest.TestCase):
             model.use_lexicon(lexicon.load('italiano'))
 
 
+class RangeTest(unittest.TestCase):
+    def test_bounds_said_or_not(self):
+        lex = lexicon.load('english')
+        model.use_lexicon(lex)
+        self.addCleanup(model.use_lexicon, lexicon.load('italiano'))
+        w = check.Words(lex)
+        for text, found in (('between 100 and 500', True), ('between 100 and 500, or more', True),
+                            ('between 100 and 500 (inclusive)', False), ('between 1 and 5 (exclusive)', False)):
+            self.assertEqual(bool(w.range.search(text)), found, text)
+
+
 class GermanVerbTest(unittest.TestCase):
     """In tedesco il verbo si divide, o sta in fondo alla frase."""
 
@@ -293,6 +315,67 @@ class GermanVerbTest(unittest.TestCase):
         terms.define('E-Mail', 'Attribute', 'x', 'f', 1)
         self.assertEqual([t for t, _ in terms.find('die E-Mail und die E-Mail-Adresse')[0]], ['E-Mail'])
         self.assertFalse(model.loose('E-Mail').search('die E-Mail-Adresse'))
+
+
+class ChineseTest(unittest.TestCase):
+    """Senza spazi né maiuscole, e con il proprietario davanti al dato."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.addClassCleanup(model.use_lexicon, lexicon.load('italiano'))
+        cls.m = model.parse_project(os.path.join(TOOLS, 'tests', 'fixtures', 'chinese'))
+        cls.e = {e['id']: e for e in cls.m['elements']}
+
+    def setUp(self):
+        model.use_lexicon(lexicon.load('简体中文'))
+        model.know(self.m)
+
+    def test_values(self):
+        loan, status, ask = self.e['Action:借用工具']['effects']
+        self.assertEqual([x['kind'] for x in (loan, status, ask)], ['Create', 'Set', 'Request'])
+        self.assertTrue(loan['subject'].startswith('借用记录'))
+        self.assertEqual((status['value'], ask['system'], ask['capability']), ('已借出', '邮件服务', '发送消息'))
+        self.assertEqual(facts.trigger_of(self.e['Reaction:借用通知']), ('Create', '借用记录'))
+        active, late, due, _, fixed = self.e['Concept:借用记录']['rules']
+        self.assertEqual((active['term'], late['term'], late['subject']), ('有效', '逾期', '借用记录'))
+        self.assertEqual((due['kind'], fixed['constraintKind']), ('Derivation', 'change'))
+        self.assertEqual([t['text'] for t in self.m['terms'] for d in t['definedBy'] if d.get('derived')], ['到期日期'])
+
+    def test_effects(self):
+        terms = model.Terms()
+        for name in ('借用记录', '发送消息', '创建通知'):
+            terms.define(name, 'Attribute', name, 'f', 1)
+        model.know({'terms': list(terms.defs.values()), 'elements': []})
+        for text, kind, parts in (
+                ('创建一个借用记录，其中工具为该工具', 'Create', ('', '借用记录，其中工具为该工具')),
+                ('一个借用记录被创建时', 'Create', ('', '借用记录时')),
+                ('借用记录的状态变为有效', 'Set', ('借用记录的状态', '有效')),
+                # Un verbo dentro un nome non è l'effetto, se fuori ce n'è un altro.
+                ('借用记录的次数增加1', 'Increase', ('借用记录的次数', '1')),
+                ('将创建通知发送给邻居', 'Send', ('将创建通知', '给邻居')),
+                ('删除借用记录', 'Delete', ('', '借用记录'))):
+            with self.subTest(text=text):
+                self.assertEqual(model.classify_effect(text, terms)['kind'], kind)
+                self.assertEqual(model.effect_parts(text), parts)
+
+    def test_a_name_inside_a_longer_one(self):
+        model.know({'terms': [{'text': x} for x in ('工具', '工具架', '添加工具', '借用工具记录')], 'elements': [{'states': ['不可用', '可用']}]})
+        rx = model.loose('工具')
+        self.assertEqual([m.start() for m in rx.finditer('工具架和工具，添加工具，借用工具记录，工具')], [4, 19])
+        self.assertFalse(model.loose('可用').search('不可用'))
+        self.assertTrue(model.loose('可用').search('工具可用'))
+
+    def test_unique_within(self):
+        self.assertEqual(model.parse_attribute('一个名称 (文本), 在类别内唯一')['unique'], '类别')
+        self.assertIs(model.parse_attribute('一个名称 (文本), 唯一')['unique'], True)
+
+    def test_words_of_the_check(self):
+        w = check.Words(lexicon.load('简体中文'))
+        self.assertEqual([m.group(1) for m in w.pronoun.finditer('其他工具, 其中它的名称')], ['它'])
+        self.assertTrue(w.day_unit.search('14天'))
+        self.assertFalse(w.day_unit.search('今天'))
+        self.assertTrue(w.range.search('介于100和500之间'))
+        self.assertFalse(w.range.search('介于100和500之间 (含两端)'))
 
 
 class ExpectedTest(unittest.TestCase):

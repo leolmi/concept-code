@@ -7,7 +7,7 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 import re
 
 from .map import _items
-from .model import BL, F, NL, _re, after, alt, condition_name, effect_parts, loose, named, rejection, adapt, without_names, words
+from .model import BL, F, NL, _re, after, alt, condition_name, effect_parts, head_of, know, loose, named, rejection, adapt, without_names, words
 
 
 class Forms:
@@ -18,7 +18,9 @@ class Forms:
         art, same = r'(?:(?:%s|%s)\s*)?' % (F['def'], F['indef']), g('same')
         self.prep = r'%s\s*(?:%s\s*)?' % (F['ofArt'], F['indef'])
         # `der Titel und der Name`: l'articolo dopo una congiunzione non è un genitivo.
-        self.of = _re(r'(?:\s+(?!%s)[a-zà-ÿ]+){0,3}?\s+%s' % (g('join'), self.prep))
+        # Dove il proprietario precede il dato (`工具的名称`), ciò che sta fra i due.
+        self.owned = F['owned']
+        self.of = self.owned or _re(r'(?:\s+(?!%s)[a-zà-ÿ]+){0,3}?\s+%s' % (g('join'), self.prep))
         self.join = _re(r'(?:\s*,\s*|\s+(?=%s\s))(?:%s\s*)?%s' % (g('join'), g('join'), art))
         self.with_ = _re(r'\s+%s\s*%s' % (F['with'], art))
         self.has = _re(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
@@ -27,7 +29,7 @@ class Forms:
         self.near = _re(r'(?:,\s+%s\s)?(?:(?!%s%s)[^,;:])*' % (g('aside'), BL, g('join')))
         self.has_one = _re(r'%s%s\s+%s\s*$' % (BL, g('has'), F['indef']))
         # `una Fermata in un Viaggio`, `due Esoneri per la stessa Corsa`: vale solo fra due concetti che un attributo tiene insieme.
-        self.in_ = _re(r'\s+%s\s*%s(?:%s\s+)?' % (g('in'), art, same))
+        self.in_ = _re(r'\s+(?:%s|%s)\s*%s(?:%s\s+)?' % (g('in'), after(words('Grammar', 'in')), art, same))
         self.same = _re(r'\s+%s\s+.*%s%s\s+' % (g('has'), BL, same))
         self.given_after = _re(r'\s+' + g('given'))
         self.given_before = _re(r'%s%s\s+$' % (BL, g('given')))
@@ -38,12 +40,13 @@ class Forms:
         # `con Nome …, Cognome … e Data …`: i valori di ciò che si crea.
         self.values = adapt(r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and'])
         self.data = adapt(BL + alt(words('Input', 'data')))
-        self.data_of = adapt(self.data + r'\s+' + F['ofArt'])
-        self.result = adapt(BL + alt(words('Screen', 'result')))
+        self.data_of = adapt(F['ofAfter'] + r'\s*') + self.data if self.owned else adapt(self.data + r'\s+' + F['ofArt'])
+        self.result = adapt(BL + '(?:%s|%s)' % (alt(words('Screen', 'result')), after(words('Screen', 'result'))))
 
 
 class Data:
     def __init__(self, m):
+        know(m)
         self.f = f = Forms()
         self.prog = [e for e in m['elements'] if e['area'] == 'program']
         self.unnamed = without_names(m['elements'])
@@ -75,9 +78,18 @@ class Data:
                 src = next((i['text'] for i in _items(e, 'rules') if i['line'] == d['line']), None)
                 if not d.get('derived') or not src:
                     continue
-                head = re.match(adapt(r'.*?%s\s+%s%s' % (loose(t['text']).pattern, f.prep, f.new)), src)
-                subject = self._starts(src[head.end():]) if head else e['name'] if e['name'] in self.owners else None
-                body = re.split(f.is_, src, maxsplit=1)
+                if f.owned:
+                    name = loose(t['text']).search(src)
+                    owner = self._names(src[:name.start()]) if name else []
+                    head = owner and f.owned.fullmatch(src[owner[-1][1]:name.start()])
+                    subject = owner[-1][2] if head else None
+                    body = re.split(f.is_, src[name.end():], maxsplit=1) if name else []
+                else:
+                    head = re.match(adapt(r'.*?%s\s+%s%s' % (loose(t['text']).pattern, f.prep, f.new)), src)
+                    subject = self._starts(src[head.end():]) if head else None
+                    body = re.split(f.is_, src, maxsplit=1)
+                if not head and e['name'] in self.owners:
+                    subject = e['name']
                 if subject and len(body) > 1 and (subject, t['text']) not in self.data:
                     self._add(subject, t['text'], src, e, d['line'], derived=True)
                     todo.append(((subject, t['text']), body[1]))
@@ -101,6 +113,15 @@ class Data:
     def _starts(self, text):
         """Il concetto con cui comincia il testo: il nome più lungo."""
         return max((n for n in self.owners if loose(n).match(text)), key=len, default=None)
+
+    def _names(self, text):
+        """I concetti citati, ognuno la prima volta: `(inizio, fine, nome)`, in ordine."""
+        return sorted((h.start(), h.end(), n) for n in self.owners for h in [loose(n).search(text)] if h)
+
+    def first(self, text):
+        """Il concetto di cui il testo parla."""
+        hit = head_of(text, self._names(text))
+        return hit and hit[2]
 
     def _add(self, owner, name, text, e, line, derived=False, **more):
         self.data.setdefault((owner, name), dict({'text': text, 'file': e['file'], 'line': line, 'derived': derived,
@@ -144,11 +165,12 @@ class Data:
                 if ctx and f.has_one.search(before):
                     out.append((start, self._relation(n, ctx)))
                 continue
-            # `il Nome e il Cognome del Socio`: il proprietario è quello in fondo all'elenco.
-            j = i
-            while j + 1 < len(hits) and hits[j + 1][2] not in self.owners and f.join.fullmatch(text[hits[j][1]:hits[j + 1][0]]):
-                j += 1
-            owner = hits[j + 1][2] if j + 1 < len(hits) and f.of.fullmatch(text[hits[j][1]:hits[j + 1][0]]) else None
+            # `il Nome e il Cognome del Socio`: il proprietario è quello in fondo all'elenco; o quello in testa, se precede.
+            j, way = i, -1 if f.owned else 1
+            between = lambda a, b: text[hits[min(a, b)][1]:hits[max(a, b)][0]]  # noqa: E731
+            while 0 <= j + way < len(hits) and hits[j + way][2] not in self.owners and f.join.fullmatch(between(j, j + way)):
+                j += way
+            owner = hits[j + way][2] if 0 <= j + way < len(hits) and f.of.fullmatch(between(j, j + way)) else None
             if f.given_after.match(text, end) or f.given_before.search(text[:start]):
                 continue  # il valore dato dall'attore
             if owner and not has(owner, n):
@@ -158,7 +180,7 @@ class Data:
                 if n in inputs and not f.same.fullmatch(before):
                     continue
                 chain = []
-                if i and f.with_.fullmatch(before):
+                if i and not f.owned and f.with_.fullmatch(before):
                     # `un Annullamento dell'Allenamento della Corsa con Data`: conta il primo della catena che ce l'ha.
                     p = i - 1
                     while p and f.of.fullmatch(text[hits[p - 1][1]:hits[p][0]]):
@@ -177,8 +199,10 @@ class Data:
                         out.append((start, (hits[p - 1][2], n)))
         for subject, term, key in self.conditions:
             who, what = loose(subject).pattern, '(%s)' % loose(term).pattern
-            # `il Prestito è scaduto`, oppure `an overdue Loan`.
-            found = re.search(who + f.between + what, text) or re.search(adapt(what + r'\s+' + who), text)
+            # `il Prestito è scaduto`, oppure `an overdue Loan`. Dove il proprietario precede, anche `工具的状态是可借`.
+            its = '(?:%s%s)?' % (F['ofAfter'], loose(key[1]).pattern) if f.owned and key[1] != term else ''
+            found = re.search(who + its + f.between + what, text) or re.search(
+                what + ('(?:%s)?' % F['ofAfter'] if f.owned else '') + adapt(r'\s+') + who, text)
             if not found and len({c[2] for c in self.conditions if c[1] == term}) == 1 and loose(subject).search(text):
                 found = loose(term).search(text)
             if found:
@@ -221,7 +245,7 @@ def build(m, d):
     procedures = {e['name']: e for e in D.prog if e['class'] == 'Procedure'}
     messages = [e for e in D.prog if e['class'] == 'Message']
     systems = [e for e in D.prog if e['class'] == 'ExternalSystem']
-    first = lambda text: next((n for _, n in sorted((h.start(), n) for n in D.owners for h in [loose(n).search(text)] if h)), None)  # noqa: E731
+    first = D.first
 
     def called(text, seen=()):
         """I dati che leggono i procedimenti citati."""
@@ -239,7 +263,7 @@ def build(m, d):
             before, after = effect_parts(text)
             tell = lambda keys, role, src=(): use(part, keys, role, text, e['id'], x['line'], src)  # noqa: E731
             if kind == 'Set':
-                goal, *way = D.cited(before, ctx) or [None]
+                goal, *way = (D.cited(before, ctx) or [None])[::-1 if D.f.owned else 1]
                 src = D.cited(after, ctx, inputs) + called(after)
                 src = [k for k in src if k != goal or k[1] not in inputs]
                 tell(src, 'calcola')

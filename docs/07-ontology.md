@@ -739,7 +739,11 @@ Il lessico dice anche come la lingua si scrive (`writing`): `capitals`, che cosa
 termine; `nouns`: è un sostantivo, forse un termine; `none`: non ci sono maiuscole), e `spaces`, se gli spazi separano
 le parole. Senza spazi vale anche la punteggiatura a larghezza intera.
 
-I puntini in una parola dicono dove sta ciò che regge: `wird … erstellt` lo racchiude, `… ausführt` lo segue.
+I puntini in una parola dicono dove sta ciò che regge: `wird … erstellt` lo racchiude, `… ausführt` lo segue. In
+`ofArticle` dicono che il proprietario precede il dato: `… 的`, come in `工具的名称`.
+
+Nelle parole della diagnostica, `!` davanti a una parola più lunga dice che lì dentro quella cercata non conta: `他` è un
+pronome, `!其他` no.
 
 | Valore | Note |
 |---|---|

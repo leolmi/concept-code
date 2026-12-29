@@ -11,7 +11,7 @@ import re
 
 from . import dataflow, map as conceptmap
 from .lexicon import LANGUAGES, read_text, say
-from .model import BL, NL, alt, loose, named, rejected_message, adapt, words
+from .model import BL, NL, after, alt, loose, named, rejected_message, adapt, words
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
@@ -147,6 +147,7 @@ def build(m, root, lex):
 
     names = sorted(d['screens'], key=len, reverse=True)
     scope, result = adapt(BL + alt(words('Screen', 'scope'))), adapt(BL + alt(words('Screen', 'result')) + r'\s+(.+)')
+    result_after = adapt(r'^(.+?)\s*' + after(words('Screen', 'result')))  # `我的借用的结果`
     for n, s in d['screens'].items():
         e = by_id[s['id']]
         if s['initial']:
@@ -167,10 +168,11 @@ def build(m, root, lex):
                             wire(s['id'], p + t, 'cmd', a['text'], s['id'], a['line'])
         named = [(loose(els[i]['name']), i) for i in d['concepts']]
         for it in conceptmap._items(e, 'shows'):
-            res = re.search(result, it['text'])
-            if res:
+            res, last = re.search(result, it['text']), re.search(result_after, it['text'])
+            if res or last:
                 for p in ('a:', 'q:'):
-                    hit = max((x for x in nodes if x.startswith(p) and res.group(1).startswith(x[2:])), key=len, default=None)
+                    hit = max((x for x in nodes if x.startswith(p) and (res and res.group(1).startswith(x[2:])
+                                                                        or last and last.group(1).endswith(x[2:]))), key=len, default=None)
                     if hit:
                         wire(hit, s['id'], 'show', it['text'], s['id'], it['line'])
                         break

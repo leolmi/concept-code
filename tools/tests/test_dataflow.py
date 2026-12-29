@@ -14,6 +14,7 @@ EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
 ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
 GERMAN = os.path.join(TOOLS, 'tests', 'fixtures', 'german')
+CHINESE = os.path.join(TOOLS, 'tests', 'fixtures', 'chinese')
 
 
 class Flow:
@@ -235,6 +236,36 @@ class GermanFlowTest(unittest.TestCase):
         self.assertEqual(c('ein Nachbar, der 3 Ausleihen hat'), ['Ausleihe#Nachbar'])  # il verbo in fondo
         self.assertEqual(c('die Ausleihe und der Nachbar'), [])  # `der` qui non è un genitivo
         self.assertEqual(c('die angegebene Notiz', 'Werkzeug'), [])  # la dà l'attore
+
+
+class ChineseFlowTest(unittest.TestCase):
+    """Il proprietario precede il dato: `工具的名称` è il Nome dell'Attrezzo."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.f = Flow(CHINESE)
+
+    def test_citations(self):
+        c = self.f.cited
+        self.assertEqual(c('借用记录的工具的名称和备注'), ['借用记录#工具', '工具#名称', '工具#备注'])
+        self.assertEqual(c('类别的名称和工具的名称'), ['类别#名称', '工具#名称'])  # non quello in fondo
+        self.assertEqual(c('邻居的逾期的借用记录'), ['借用记录#邻居', '借用记录#逾期'])
+        self.assertEqual(c('借用记录尚未逾期'), ['借用记录#逾期'])
+        self.assertEqual(c('一个可借的工具'), ['工具#状态'])
+        self.assertEqual(c('工具的状态是已借出'), ['工具#状态'])
+        self.assertEqual(c('邻居有3个借用记录'), ['借用记录#邻居'])
+        self.assertEqual(c('借用记录和邻居'), [])
+        self.assertEqual(c('给定的备注', '工具'), [])  # lo dà l'attore
+
+    def test_the_concept_spoken_of(self):
+        first = self.f.names.first
+        self.assertEqual(first('邻居的借用记录'), '借用记录')
+        self.assertEqual(first('借用记录的工具的名称'), '工具')
+        self.assertEqual(first('借用记录，其中邻居为会员'), '借用记录')
+
+    def test_changes(self):
+        self.assertEqual(self.f.by('a:归还', 'cambia'), {'借用记录#归还日期', '工具#状态'})
+        self.assertEqual(self.f.deps['借用记录#到期日期'], {'借用记录#开始日期'})
 
 
 if __name__ == '__main__':

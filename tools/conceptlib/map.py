@@ -8,8 +8,8 @@ import re
 from . import check, index
 from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text, say
-from .model import (BL, F, READING, alt, classify_rule, condition_name, effect_parts, loose, named, parse_attribute, rejection, adapt,
-                    use_lexicon, without_names, words)
+from .model import (BL, F, READING, after, alt, classify_rule, condition_name, effect_parts, head_of, know, loose, named, parse_attribute,
+                    rejection, adapt, use_lexicon, without_names, words)
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
@@ -40,13 +40,13 @@ def _works(ex):
 
 def _screens(prog, queries, lex):
     out = {}
-    said_of = BL + alt(words('Screen', 'result') + [lex['names']['Query']])
+    said_of, said_after = BL + alt(words('Screen', 'result') + [lex['names']['Query']]), after(words('Screen', 'result'))
     for e in prog:
         if e['class'] != 'Screen':
             continue
         # Solo `il risultato dell'interrogazione X`: X da solo può essere una condizione con lo stesso nome.
         said = ' '.join(it['text'] for it in _items(e, 'shows'))
-        shown = {q for q in queries if re.search(adapt(r'%s\s+%s\b' % (said_of, re.escape(q))), said)}
+        shown = {q for q in queries if re.search(adapt(said_of + r'\s+') + named(q), said) or re.search(named(q) + adapt(r'\s+' + said_after), said)}
         out[e['name']] = {
             'id': e['id'], 'initial': bool(e.get('initial')),
             'who': [w['actor'] for w in e.get('who', []) if w.get('actor')],
@@ -87,6 +87,7 @@ def _ways(screens, actor, name, query=False):
 
 def build(m, root, lex):
     use_lexicon(lex)
+    know(m)
     tell = lambda key, **values: say(lex, 'map', key, **values)  # noqa: E731
     why = lambda code: say(lex, 'why', code)  # noqa: E731
     root = os.path.abspath(root)
@@ -225,6 +226,12 @@ def build(m, root, lex):
         hits = [(h.start(), i) for rx, ids in among for h in [rx.search(text)] if h for i in ids]
         return list(dict.fromkeys(i for _, i in sorted(hits)))
 
+    def chief(text):
+        """Il concetto di cui il testo parla: `the Neighbor of the Loan`, `借用记录的邻居`."""
+        text = re.sub(r'"[^"]*"', lambda q: '"%s"' % (' ' * (len(q.group()) - 2)), unnamed(text))
+        hits = sorted(((h.start(), h.end(), ids) for rx, ids in nouns if ids for h in [rx.search(text)] if h), key=lambda h: h[0])
+        return head_of(text, hits)[2][:1] if hits else []
+
     messages = of('Message')
 
     def message_data(e):
@@ -265,14 +272,14 @@ def build(m, root, lex):
             if x.get('kind') in ('Create', 'Delete'):
                 ids = ['Concept:%s' % object_of(e, x, 'effects')]
             elif x.get('kind') == 'Set':
-                ids = mentions(x['text'][:len(x['text']) - len(x.get('value', ''))])[:1]
+                ids = chief(x['text'][:len(x['text']) - len(x.get('value', ''))])
             out += [{'id': i, 'how': HOW[x['kind']], 'auto': auto, 'line': x['line'], 'element': e['id']}
                     for i in ids if i in by_id]
             out += [{'id': i, 'how': 'usa', 'auto': auto, 'line': x['line'], 'element': e['id']}
                     for i in mentions(x['text'], outside)]
             if x.get('kind') == 'Send':
                 # `si invia al Socio del Prestito`: il destinatario è il primo concetto dopo il verbo, se è un attore.
-                to = (mentions(effect_parts(x['text'])[1]) or mentions(x['text']))[:1]
+                to = chief(effect_parts(x['text'])[1]) or chief(x['text'])
                 out += [{'id': 'Actor:' + a, 'how': 'avvisa', 'auto': auto, 'line': x['line'], 'element': e['id']}
                         for a, same in identity.items() if same & set(to)]
         return out
