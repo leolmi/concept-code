@@ -81,6 +81,9 @@ Proposta: maiuscola + vocabolario; marcatura solo quando serve.
 Parole chiave localizzate (come Gherkin) e forma canonica unica.
 Dubbi: le regole grammaticali (articoli, genere, plurali) cambiano tra lingue; il controllo
 deterministico va scritto per ogni lingua. Iniziare con **italiano e inglese**.
+**Provata** (2026-12-29): ogni lingua è un file (`tools/lexicon/`), l'ontologia non contiene parole di
+nessuna. Parser e controllo leggono l'inglese: `examples/hello-en/` dà la stessa struttura di
+`examples/hello/`. Restano in italiano il flusso dei dati di Atlas, i messaggi e le skill.
 Idea: un programma scritto in italiano può essere **tradotto automaticamente** in inglese
 verificando che la forma canonica non cambi.
 

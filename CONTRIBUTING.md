@@ -51,8 +51,10 @@ python -I tools/concept.py check examples/library
 
 Some things to know before you start:
 
-- **`tools/lexicon/it.json` is generated.** Edit the tables in
-  [the ontology](docs/07-ontology.md), then run `python -I tools/concept.py lexicon`.
+- **One file per language, written by hand**: `tools/lexicon/<code>.json` holds keywords, sentence forms and
+  word endings, tied to the identifiers of [the ontology](docs/07-ontology.md), which contains no language.
+  To add a language, copy `en.json` and translate it; `python -I tools/concept.py lexicon` says what is
+  missing. An identifier added to the ontology must be added to every language.
 - **No natural-language word in the parser or checker logic.** Words come from the lexicon; only
   the messages are written in the code, in Italian for now.
 - **Every diagnostic code has its defect** in `tools/tests/fixtures/defects`. A new code needs one.

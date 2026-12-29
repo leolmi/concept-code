@@ -14,7 +14,11 @@
 - [x] Atlas, la mappa nuova: tutto il programma come uno schema, con i dati, la strada degli esempi e che cosa rivedere.
 - [ ] Le navigazioni scritte per esteso (`andare a Scheda socio del Socio di ciascun Prestito`) non danno un
       cammino in `conceptlib/map.py`, che può segnalare irraggiungibile un'azione che non lo è; lo schema le riconosce già.
+- [x] Un file per lingua (`tools/lexicon/`), ontologia senza parole di nessuna lingua, lessico inglese, `examples/hello-en/`.
 - [ ] Forme delle frasi di `conceptlib/dataflow.py` nel lessico: oggi sono solo italiane.
+- [ ] Biblioteca in inglese, con la stessa struttura dell'italiana; poi Atlas e segnalazioni in inglese.
+- [ ] Altre lingue: spagnolo; poi il riconoscimento dei termini senza contare su maiuscole e spazi
+      (`conceptlib/model.py`), che serve a tedesco, cinese semplificato e giapponese. Testi riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
       (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:

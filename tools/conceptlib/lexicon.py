@@ -1,10 +1,20 @@
-"""Lessico: il ponte tra le parole chiave di una lingua e gli identificatori dell'ontologia.
+"""Lessico: il ponte tra le parole di una lingua e gli identificatori dell'ontologia.
 
-Il lessico non si scrive a mano: si ricava dalle tabelle di `docs/07-ontology.md`, che sono la
-fonte (colonna "Parola chiave (it)" e, per regole ed effetti, colonna "Forma (it)").
-`build()` produce il dizionario salvato in `tools/lexicon/<codice>.json`; il test
-`test_lexicon_in_sync` controlla che il file salvato coincida con l'ontologia.
+Ogni lingua è un file solo, `tools/lexicon/<codice>.json`, scritto a mano:
+- `language`: il nome della lingua, come si scrive in `Lingua:`;
+- `declarations`: la parola che dichiara ogni classe (`# Azione: …`);
+- `names`: il nome di ogni classe dentro una frase;
+- `labels`: le etichette delle clausole (`Chi:`), delle sezioni (`## Esempi`) e quelle con una parte
+  variabile (`Per ogni …:`);
+- `words`: le parole degli insiemi chiusi, le forme delle frasi (`Effect`, `Rule`…), le parole di
+  raccordo e le flessioni (`Grammar`), quelle della diagnostica (`Diagnostic`);
+- `forms`: come si scrivono le frasi, per chi legge: gli strumenti non le usano.
+
+L'ontologia (`docs/07-ontology.md`) dice quali identificatori esistono e non contiene parole di nessuna
+lingua; `problems()` controlla che ogni lingua li copra tutti e non ne inventi. Per aggiungere una
+lingua basta aggiungere il suo file.
 """
+import functools
 import json
 import os
 import re
@@ -15,8 +25,7 @@ REPO = os.path.dirname(TOOLS)
 ONTOLOGY = os.path.join(REPO, 'docs', '07-ontology.md')
 LEXICON_DIR = os.path.join(TOOLS, 'lexicon')
 
-# Nome della lingua come si scrive in `Lingua:` -> codice del file di lessico.
-LANGUAGES = {'italiano': 'it'}
+UNNAMED = {'GuaranteeBlock'}  # si dichiarano senza un nome: `# Garanzie`
 
 
 def read_text(path):
@@ -29,29 +38,9 @@ def write_text(path, text):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
 
+
 TICK = re.compile(r'`([^`]+)`')
 CLASS_HEAD = re.compile(r'^### (\w+)(?: — (.*))?$')
-
-
-def _cells(line):
-    return [c.strip() for c in line.strip().strip('|').split('|')]
-
-
-def _classify(span):
-    """Tipo di una parola chiave scritta tra apici inversi nella tabella."""
-    if span.startswith('### ') or span == ':':
-        return None  # il nome di un esempio, gestito dal parser; `:` è solo un separatore
-    if span.startswith('…'):
-        return 'phrase'
-    if span.startswith('## '):
-        return 'subsection'
-    if span.startswith('# '):
-        return 'declaration'
-    if span.endswith(':') and ('<' in span or '…' in span):
-        return 'pattern'
-    if span.endswith(':') and not span.startswith('…'):
-        return 'clause'
-    return 'phrase'
 
 
 def pattern_regex(label):
@@ -63,115 +52,113 @@ def pattern_regex(label):
     return out + re.escape(label[i:]) + '$'
 
 
-def build(path=ONTOLOGY):
-    lines = read_text(path).split('\n')
-    declarations = {}
-    classes = {}
-    forms = {}
-    values = {}
-    names = {}
-    current = None
-    header = None
-    for raw in lines:
-        line = raw.rstrip()
-        m = CLASS_HEAD.match(line)
-        if m:
-            current, header = m.group(1), None
-            if m.group(2):
-                # `### Attribute — attributo o relazione`: il nome della classe nella lingua del lessico.
-                names[current] = re.sub(r'\s*\(.*?\)|,.*$', '', m.group(2)).strip()
-            continue
-        if line.startswith('## '):
-            current, header = None, None
-            continue
-        if not line.startswith('|'):
-            header = None if not line.strip() else header
-            continue
-        cells = _cells(line)
-        if header is None:
-            header = cells
-            continue
-        if set(''.join(cells)) <= set('-: '):
-            continue
-        # Tabella delle dichiarazioni (§2): coppie classe | parola chiave.
-        if header[:2] == ['Classe', 'Dichiarazione (it)']:
-            for k in range(0, len(cells) - 1, 2):
-                cls, kw = TICK.findall(cells[k]), TICK.findall(cells[k + 1])
-                if cls and kw:
-                    word = kw[0][2:].rstrip(':').strip()
-                    declarations[word] = {'class': cls[0], 'named': kw[0].endswith(':')}
-            continue
-        if current is None:
-            continue
-        if header[0] == 'Sottoclasse':
-            sub, spans = TICK.findall(cells[0]), TICK.findall(cells[1])
-            for k, name in enumerate(sub):
-                # `Increase` / `Decrease` | `aumenta di`, `diminuisce di`: si accoppiano per posizione.
-                own = [spans[k]] if len(sub) > 1 and len(sub) == len(spans) else spans
-                forms.setdefault(current, {})[name] = own
-            continue
-        if header[0] == 'Valore':
-            # Insieme chiuso: identificatore | parole della lingua.
-            ident = TICK.findall(cells[0])
-            if ident:
-                values.setdefault(current, {})[ident[0]] = TICK.findall(cells[1])
-            continue
-        if header[0] != 'Proprietà':
-            continue
-        prop = TICK.findall(cells[0])
-        if not prop:
-            continue
-        entry = classes.setdefault(current, {'clauses': [], 'subsections': [], 'patterns': [], 'phrases': []})
-        card = cells[2] if len(cells) > 2 else ''
-        typ = cells[3] if len(cells) > 3 else ''
-        for span in TICK.findall(cells[1]):
-            kind = _classify(span)
-            if kind is None or kind == 'declaration':
-                continue
-            label = span
-            if kind == 'phrase' and re.match(r'^[A-ZÈ][^:]*: ', span):
-                # `Dato: come in "<nome>"`: un'etichetta seguita da una forma fissa.
-                label, rest = span.split(': ', 1)
-                entry['phrases'].append({'text': rest, 'property': prop[0], 'after': label + ':'})
-                if not any(c['label'] == label + ':' for c in entry['clauses']):
-                    entry['clauses'].append({'label': label + ':', 'property': prop[0], 'card': card, 'type': typ})
-                continue
-            item = {'label': label, 'property': prop[0], 'card': card, 'type': typ}
-            if kind == 'clause':
-                entry['clauses'].append(item)
-            elif kind == 'subsection':
-                entry['subsections'].append(item)
-            elif kind == 'pattern':
-                item['regex'] = pattern_regex(label)
-                entry['patterns'].append(item)
-            else:
-                entry['phrases'].append({'text': span, 'property': prop[0]})
-    return {
-        'language': 'italiano',
-        'source': 'docs/07-ontology.md',
-        'declarations': dict(sorted(declarations.items())),
-        'classes': dict(sorted(classes.items())),
-        'forms': dict(sorted(forms.items())),
-        'values': dict(sorted(values.items())),
-        'names': dict(sorted(names.items())),
-    }
-
-
-def dumps(lex):
-    return json.dumps(lex, ensure_ascii=False, indent=1, sort_keys=False) + '\n'
+def label_kind(label):
+    """La specie di un'etichetta, con i nomi che usa la colonna "Nel testo" dell'ontologia."""
+    if label.startswith('## '):
+        return 'sezione'
+    return 'etichetta variabile' if re.search(r'<[^>]+>|…', label) else 'clausola'
 
 
 def path_for(code):
     return os.path.join(LEXICON_DIR, code + '.json')
 
 
-def load(language='italiano'):
-    code = LANGUAGES.get(language.strip().lower())
-    if not code:
-        raise ValueError('lingua senza lessico: %s' % language)
+def source(code):
+    """Il file di una lingua, com'è scritto."""
     return json.loads(read_text(path_for(code)))
 
 
-def write(code='it'):
-    os.makedirs(LEXICON_DIR, exist_ok=True)
-    write_text(path_for(code), dumps(build()))
+def _languages():
+    codes = sorted(f[:-5] for f in os.listdir(LEXICON_DIR) if f.endswith('.json'))
+    return {source(c)['language']: c for c in codes}
+
+
+# Nome della lingua come si scrive in `Lingua:` -> codice del suo file.
+LANGUAGES = _languages()
+
+
+def expand(src):
+    """Il file di una lingua nella forma che usano parser e controllo: dalla parola all'identificatore."""
+    classes = {}
+    for cls, labels in src['labels'].items():
+        entry = classes.setdefault(cls, {'clauses': [], 'subsections': [], 'patterns': []})
+        for prop, label in labels.items():
+            item, kind = {'label': label, 'property': prop}, label_kind(label)
+            if kind == 'etichetta variabile':
+                item['regex'] = pattern_regex(label)
+            entry[{'clausola': 'clauses', 'sezione': 'subsections'}.get(kind, 'patterns')].append(item)
+    return {'language': src['language'],
+            'declarations': {w: {'class': c, 'named': c not in UNNAMED} for c, w in src['declarations'].items()},
+            'names': src['names'], 'classes': classes, 'values': src['words']}
+
+
+@functools.lru_cache(maxsize=None)
+def _load(code):
+    return expand(source(code))
+
+
+def load(language='italiano'):
+    code = LANGUAGES.get(language.strip().lower())
+    if not code:
+        raise ValueError('lingua senza lessico: %s (ci sono: %s)' % (language, ', '.join(LANGUAGES)))
+    return _load(code)
+
+
+# ---------------------------------------------------------------- lingue e ontologia
+
+
+def ontology(path=ONTOLOGY):
+    """Gli identificatori che una lingua deve coprire: dichiarazioni, etichette (con la specie), parole."""
+    out = {'declarations': set(), 'labels': {}, 'words': {}}
+    current, header = None, None
+    for line in read_text(path).split('\n'):
+        m = CLASS_HEAD.match(line)
+        if m or line.startswith('## '):
+            current, header = m.group(1) if m else None, None
+            continue
+        if not line.startswith('|'):
+            header = None
+            continue
+        cells = [c.strip() for c in line.strip()[1:-1].split('|')]
+        if header is None:
+            header = cells
+            continue
+        ident = TICK.findall(cells[0])
+        if not ident:
+            continue
+        if header[0] == 'Classe che si dichiara':
+            out['declarations'].add(ident[0])
+        elif header[0] == 'Valore':
+            out['words'].setdefault(current, set()).add(ident[0])
+        elif header[0] == 'Proprietà' and 'Nel testo' in header:
+            kind = cells[header.index('Nel testo')]
+            if kind in ('clausola', 'sezione', 'etichetta variabile'):
+                out['labels'].setdefault(current, {})[ident[0]] = kind
+    return out
+
+
+def problems(code, path=ONTOLOGY):
+    """Che cosa manca, avanza o si confonde nel file di una lingua, rispetto all'ontologia."""
+    src, onto, out = source(code), ontology(path), []
+
+    def same(where, have, want):
+        out.extend('%s: manca `%s`' % (where, x) for x in sorted(set(want) - set(have)))
+        out.extend('%s: `%s` non è nell\'ontologia' % (where, x) for x in sorted(set(have) - set(want)))
+    same('declarations', src['declarations'], onto['declarations'])
+    out += ['names: manca `%s`' % c for c in sorted(onto['declarations'] - set(src['names']))]
+    for part in ('labels', 'words'):
+        same(part, src[part], onto[part])
+        for cls in sorted(set(src[part]) & set(onto[part])):
+            same('%s.%s' % (part, cls), src[part][cls], onto[part][cls])
+    for cls, labels in src['labels'].items():
+        said = {}
+        for prop, label in labels.items():
+            want = onto['labels'].get(cls, {}).get(prop)
+            if want and label_kind(label) != want:
+                out.append('labels.%s.%s: `%s` non è una %s' % (cls, prop, label, want))
+            if label in said:
+                out.append('labels.%s: `%s` vale sia per `%s` sia per `%s`' % (cls, label, said[label], prop))
+            said[label] = prop
+    if len(set(src['declarations'].values())) < len(src['declarations']):
+        out.append('declarations: la stessa parola dichiara due classi')
+    return out

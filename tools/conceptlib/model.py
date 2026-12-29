@@ -37,7 +37,7 @@ NOT_NORMATIVE = {'version', 'languageVersion', 'language', 'conventions', 'known
 _CTX = {'examples': set(), 'intent': set(), 'values': {}, 'kinds': {}}
 
 
-# Le forme delle frasi si compilano dal lessico (tabelle Valore dell'ontologia): qui non c'è
+# Le forme delle frasi si compilano dal lessico: qui non c'è
 # nessuna parola della lingua del programma, solo la struttura delle forme.
 F = {}
 NL = r"(?![\wÀ-ÿ])"   # fine di parola
@@ -87,7 +87,10 @@ def use_lexicon(lex):
     F.update({k: g(v) for k, v in (('indef', 'indefiniteArticle'), ('def', 'definiteArticle'), ('of', 'of'),
                                    ('ofArt', 'ofArticle'), ('to', 'toArticle'), ('and', 'and'), ('with', 'with'),
                                    ('every', 'every'), ('new', 'new'), ('as', 'as'), ('yes', 'yes'))})
-    F['endings'] = ''.join(words('Grammar', 'inflectionEnding'))
+    ends = words('Grammar', 'inflectionEnding')
+    # `ies>y`: una desinenza da sostituire (vale la più lunga); le altre sono lettere da togliere.
+    F['swaps'] = sorted((tuple(x.split('>', 1)) for x in ends if '>' in x), key=lambda p: -len(p[0]))
+    F['endings'] = ''.join(x for x in ends if '>' not in x)
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
     F['card'] = {w.lower(): ident for ident in CARDS for w in words('Attribute', ident)}
@@ -146,7 +149,11 @@ DECL_ORDER = ['Program', 'Module', 'Concept', 'Value', 'Actor', 'Action', 'React
 
 def word_key(w):
     """Chiave di confronto di una parola: minuscola, senza le desinenze del lessico (Socio/Soci, Copia/Copie)."""
-    k = w.lower().rstrip(F['endings'])
+    k = w.lower()
+    end = next((p for p in F['swaps'] if k.endswith(p[0])), None)
+    if end:
+        k = k[:-len(end[0])] + end[1]
+    k = k.rstrip(F['endings'])
     if k.endswith(F['stemDrop']):
         k = k[:-1]
     return k or w.lower()
@@ -476,11 +483,19 @@ def classify_effect(text, terms):
                 cm = re.match(r'\s*%s\s*(.+)$' % F['indef'], rest)
                 if cm:
                     e['subject'] = cm.group(1).strip().rstrip('.')
+                else:
+                    # `a Loan is created with …`: il concetto sta prima della parola che dice l'effetto.
+                    cm = re.search(r'(?:^|[,:;]\s*)%s\s*([^,:;]+?)\s*$' % F['indef'], text[:m.start()])
+                    if cm:
+                        e['subject'] = (cm.group(1) + rest).strip().rstrip('.')
             elif kind == 'Set':
                 e['value'] = rest.strip().rstrip('.')
             elif kind == 'Request':
                 rest = re.sub(r'^\s*%s\s*' % F['to'], '', rest)
                 refs, _ = terms.find(rest)
+                if re.match(r'\s*%s\s+[A-ZÀ-Ý]' % F['of'], rest):
+                    # `the Mail is asked to Send …`: dopo c'è già la capacità, il sistema sta prima.
+                    refs = terms.find(text[:m.start()])[0][-1:] or refs
                 if refs:
                     e['system'] = refs[0][0]
                 cm = re.search(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with']), rest)
@@ -678,7 +693,7 @@ def parse_project(root, lex=None):
     return {
         'project': os.path.basename(root),
         'language': language,
-        'lexicon': lexmod.LANGUAGES.get(language, '?'),
+        'lexicon': lexmod.LANGUAGES.get(language.lower(), '?'),
         'files': files,
         'program': _program(program) if program else None,
         'elements': elements,

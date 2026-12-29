@@ -18,7 +18,8 @@ sviluppa lì, non nel codice.
 
 Riferimenti normativi, nella radice del plugin (`${CLAUDE_PLUGIN_ROOT}`):
 - il linguaggio: `docs/03-language.md` (costrutti, forme delle frasi, diagnostica al §12);
-- l'ontologia: `docs/07-ontology.md` (classi, proprietà, parole chiave di ogni lingua);
+- l'ontologia: `docs/07-ontology.md` (classi, proprietà, vincoli);
+- le parole di ogni lingua (parole chiave, forme delle frasi): `tools/lexicon/<codice>.json`;
 - la struttura dei progetti: `docs/02-architecture.md`;
 - un esempio completo: `examples/library/`;
 - la forma di ogni frase e l'ordine delle dichiarazioni:

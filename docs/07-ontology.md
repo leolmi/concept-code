@@ -26,9 +26,12 @@ Regole:
 
 - **Un programma è scritto in una sola lingua**, parole chiave e termini. Gli identificatori
   non compaiono mai nel testo di un programma.
-- **Il ponte è il lessico**, non la traduzione: la colonna "Parola chiave (it)" delle tabelle
-  qui sotto è il lessico italiano. Un'altra lingua aggiunge la propria colonna; nessuna
-  parola chiave si traduce a sentimento.
+- **Il ponte è il lessico**, non la traduzione: un file per lingua, `tools/lexicon/<codice>.json`,
+  scritto a mano. Lega agli identificatori di queste tabelle le tre cose che una lingua mette di suo:
+  parole chiave, forme delle frasi, flessioni. Aggiungere una lingua vuol dire aggiungere un file.
+- **Questo file non contiene le parole di nessuna lingua.** Gli esempi nelle note sono in italiano, come
+  il resto della documentazione. `concept.py lexicon` controlla che ogni lingua copra tutti gli
+  identificatori e non ne inventi.
 - **I termini di dominio non si traducono**, nemmeno nella forma canonica:
   `Concept "Prestito"`, non `Concept "Loan"`. Tradurli introdurrebbe una seconda lingua
   proprio dove l'ambiguità costa di più.
@@ -46,24 +49,37 @@ Regole:
 - Tabella **Valore**: gli identificatori di un insieme chiuso (in `camelCase`, inglese) con le
   loro parole nel lessico; uno strumento confronta sempre gli identificatori, mai le parole.
 - *Astratta*: classe che non si dichiara direttamente, solo attraverso le sottoclassi.
+- Colonna **Nel testo**: come la proprietà compare in un programma. `clausola` è un'etichetta con i due
+  punti, `sezione` un titolo `##`, `etichetta variabile` un'etichetta con una parte libera (`Per ogni …:`):
+  per queste ogni lingua ha la propria etichetta. Negli altri casi dice dove sta, o quale valore la introduce.
 - `Vincoli:` dice quali regole valgono sulle istanze e quale codice di diagnostica le
   controlla.
 
-Parole chiave delle dichiarazioni (lessico italiano):
+Le classi che si dichiarano in un programma, `# <parola della lingua>: <nome>`:
 
-| Classe | Dichiarazione (it) | Classe | Dichiarazione (it) |
-|---|---|---|---|
-| `Program` | `# Programma:` (in `concept.md`) | `Actor` | `# Attore:` |
-| `Module` | `# Modulo:` | `Screen` | `# Schermata:` |
-| `Concept` | `# Concetto:` | `Path` | `# Percorso:` |
-| `Value` | `# Valore:` | `ExposedService` | `# Servizio esposto:` |
-| `Action` | `# Azione:` | `Message` | `# Messaggio:` |
-| `Reaction` | `# Reazione:` | `ExternalSystem` | `# Sistema esterno:` |
-| `Procedure` | `# Procedimento:` | `GuaranteeBlock` | `# Garanzie` (senza nome) |
-| `Query` | `# Interrogazione:` | `Layout` | `# Layout:` |
-| `Profile` | `# Profilo:` | `Window` | `# Finestra:` |
-| `Feature` | `# Funzionalità:` | `Style` | `# Stile:` |
-| `Task` | `# Compito:` | | |
+| Classe che si dichiara | Note |
+|---|---|
+| `Program` | in `concept.md` |
+| `Module` | |
+| `Feature` | |
+| `Task` | |
+| `Concept` | |
+| `Value` | |
+| `Actor` | |
+| `Action` | |
+| `Reaction` | |
+| `Procedure` | |
+| `Query` | |
+| `Message` | |
+| `ExternalSystem` | |
+| `ExposedService` | |
+| `Screen` | |
+| `Path` | |
+| `GuaranteeBlock` | senza nome |
+| `Layout` | fuori dal programma |
+| `Window` | nei layout |
+| `Style` | nei layout |
+| `Profile` | fuori dal programma |
 
 ## 3. Progetto e programma
 
@@ -72,42 +88,47 @@ Parole chiave delle dichiarazioni (lessico italiano):
 La cartella che contiene il programma con i suoi layout e profili. Non ha parola chiave: lo
 identifica `concept.md`.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
 | `program` | — | 1 | → Program | |
-| `layouts` | — (cartella `layouts/`) | 0..* | → Layout | |
-| `profiles` | — (cartella `profiles/`) | 0..* | → Profile | |
-| `contracts` | — (cartella `contracts/`) | 0..* | → ContractFile | |
-| `releases` | — (progetti `<nome>-<specifica>/`) | 0..* | → Release | inversa di `Release.project` |
+| `layouts` | cartella `layouts/` | 0..* | → Layout | |
+| `profiles` | cartella `profiles/` | 0..* | → Profile | |
+| `contracts` | cartella `contracts/` | 0..* | → ContractFile | |
+| `releases` | progetti `<nome>-<specifica>/` | 0..* | → Release | inversa di `Release.project` |
 
 ### Program — programma, in `concept.md`
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | `# Programma:` | 1 | testo | |
-| `description` | prosa sotto `# Programma:` | 0..1 | descrizione | la sintesi, in una frase; non normativa |
-| `version` | `Versione:` | 1 | testo | |
-| `languageVersion` | `Versione linguaggio:` | 1 | testo | |
-| `language` | `Lingua:` | 1 | testo | sceglie il lessico |
-| `intent` | `## Intento` | 1 | descrizione | non normativo |
-| `outOfScope` | `Fuori perimetro:` | 0..* | testo | normativo |
-| `modules` | `Moduli:` (in `## Lettura`) | 1..* | → Module | ordinati |
-| `knownLayouts` | `Layout noti:` | 0..* | → Layout | solo indicazione di lettura |
-| `knownProfiles` | `Profili noti:` | 0..* | → Profile | solo indicazione di lettura |
-| `conventions` | `Convenzioni:` (in `## Regole di progetto`) | 0..* | → Convention | |
-| `guarantees` | `Garanzie:` | 0..* | → Guarantee | |
+| `name` | intestazione | 1 | testo | |
+| `description` | prosa sotto l'intestazione | 0..1 | descrizione | la sintesi, in una frase; non normativa |
+| `version` | clausola | 1 | testo | |
+| `languageVersion` | clausola | 1 | testo | |
+| `language` | clausola | 1 | testo | sceglie il lessico |
+| `intent` | sezione | 1 | descrizione | non normativo |
+| `outOfScope` | clausola | 0..* | testo | normativo |
+| `modules` | clausola | 1..* | → Module | ordinati |
+| `knownLayouts` | clausola | 0..* | → Layout | solo indicazione di lettura |
+| `knownProfiles` | clausola | 0..* | → Profile | solo indicazione di lettura |
+| `conventions` | clausola | 0..* | → Convention | |
+| `guarantees` | clausola | 0..* | → Guarantee | |
+
+| Valore | Note |
+|---|---|
+| `readingSection` | la sezione che contiene `modules` |
+| `rulesSection` | la sezione che contiene `conventions` |
 
 Vincoli: ogni file `.concept.md` è citato (ERR13); le convenzioni obbligatorie ci sono (ERR12).
 
 ### Module — modulo
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | `# Modulo:` | 1 | testo | |
+| `name` | intestazione | 1 | testo | |
 | `file` | — | 1 | nome di file | in inglese |
-| `uses` | `Usa:` | 0..* | → Module | |
-| `rules` | `Regole:` | 0..* | → Rule | regole su più concetti, o su un valore, che non ha regole proprie |
-| `examples` | `## Esempi` | 0..* | → Example | esempi delle regole |
+| `uses` | clausola | 0..* | → Module | |
+| `rules` | clausola | 0..* | → Rule | regole su più concetti, o su un valore, che non ha regole proprie |
+| `examples` | sezione | 0..* | → Example | esempi delle regole |
 | `declarations` | — | 0..* | → Declaration | le dichiarazioni del file |
 
 Vincoli: le dipendenze non formano cicli (ERR14); un modulo vede solo i termini dei moduli
@@ -117,12 +138,12 @@ che usa.
 
 Che cosa fa il sistema (03 §11.4). Organizza la lettura: nessun valore sul comportamento.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `queries` | `Consulta:` | 0..* | → Query | la stessa può stare in più Feature |
-| `actions` | `Azioni:` | 0..* | → Action | in una sola Feature (ERR21) |
-| `reactions` | `Reazioni:` | 0..* | → Reaction | in una sola Feature (ERR21); quelle che nessuna azione provoca |
-| `services` | `Servizi:` | 0..* | → ExposedService | in una sola Feature (ERR21) |
+| `queries` | clausola | 0..* | → Query | la stessa può stare in più Feature |
+| `actions` | clausola | 0..* | → Action | in una sola Feature (ERR21) |
+| `reactions` | clausola | 0..* | → Reaction | in una sola Feature (ERR21); quelle che nessuna azione provoca |
+| `services` | clausola | 0..* | → ExposedService | in una sola Feature (ERR21) |
 
 Vincoli: cita almeno un elemento (ERR20), e solo elementi dichiarati (ERR10). Se il programma ha
 almeno una Feature, ogni azione, interrogazione, servizio esposto e reazione che nessuna azione
@@ -132,13 +153,13 @@ provoca sta in una (WRN12).
 
 Che cosa ottiene un attore (03 §11.4). Come Feature, nessun valore sul comportamento.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `for` | `Per:` | 1 | → Actor | |
-| `result` | `Risultato:` | 1 | testo | che cosa è vero quando ha finito |
-| `queries` | `Consulta:` | 0..* | → Query | |
-| `actions` | `Azioni:` | 0..* | → Action | |
-| `reactions` | `Reazioni:` | 0..* | → Reaction | fanno una parte del lavoro al posto dell'attore |
+| `for` | clausola | 1 | → Actor | |
+| `result` | clausola | 1 | testo | che cosa è vero quando ha finito |
+| `queries` | clausola | 0..* | → Query | |
+| `actions` | clausola | 0..* | → Action | |
+| `reactions` | clausola | 0..* | → Reaction | fanno una parte del lavoro al posto dell'attore |
 
 Vincoli: ha `for` e `result` e cita almeno un elemento (ERR20), e solo elementi dichiarati
 (ERR10). Non cita schermate.
@@ -149,48 +170,48 @@ Ogni `# Tipo: Nome`. Sottoclassi: Concept, Value, Action, Reaction, Procedure, Q
 Actor, Screen, Path, ExposedService, Message, ExternalSystem, GuaranteeBlock, Feature, Task; nei
 layout Layout, Window, Style; fuori dal programma Profile.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | il `Nome` dopo `# Tipo:` | 0..1 | → Term | assente solo in `# Garanzie`; in Feature e Task è un titolo, non un termine |
+| `name` | intestazione, dopo la parola che dichiara la classe | 0..1 | → Term | assente solo in `# Garanzie`; in Feature e Task è un titolo, non un termine |
 | `description` | prosa senza etichetta | 0..1 | descrizione | non normativa (WRN06 se sembra una regola) |
-| `notes` | `> Nota:` | 0..* | descrizione | non normativa |
+| `notes` | nota (`>`) | 0..* | descrizione | non normativa |
 
 ### Term — termine definito
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
 | `text` | iniziale maiuscola | 1 | testo | anche più parole |
-| `plural` | `(plurale: …)` | 0..1 | testo | solo i plurali irregolari |
-| `aliases` | `detto anche` | 0..* | testo | |
+| `plural` | fra parentesi: `Attribute.plural` | 0..1 | testo | solo i plurali irregolari |
+| `aliases` | `Attribute.aliases` | 0..* | testo | |
 | `definedBy` | — | 1..* | → Declaration, Attribute, NamedCondition, State | al più una dichiarazione per tipo; con più tipi decide il contesto o il tipo premesso (`la Schermata Catalogo`), altrimenti ERR09 |
 
 Vincoli: ogni termine usato è definito (ERR10); un termine per concetto (ERR02).
 
 ### Convention — convenzione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `kind` | voce di `Convenzioni:` | 1 | {Convention} | il testo prima di `:` |
+| `kind` | voce di `Program.conventions` | 1 | {Convention} | il testo prima di `:` |
 | `value` | testo dopo `:` | 1 | testo | |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `timeZone` | `Fuso orario` | obbligatoria sempre |
-| `calendar` | `Calendario` | obbligatoria se il programma usa durate in giorni |
-| `currency` | `Valuta` | obbligatoria se il programma usa importi |
-| `amountRounding` | `Arrotondamento importi` | obbligatoria se il programma usa importi |
-| `defaultTextLength` | `Testi senza lunghezza dichiarata` | obbligatoria sempre |
-| `textComparison` | `Confronto testi` | obbligatoria sempre |
-| `unavailableActions` | `Azioni non eseguibili nelle schermate` | obbligatoria se il programma ha schermate |
-| `interfaceLanguages` | `Lingue dell'interfaccia` | obbligatoria se i testi si mostrano in più lingue |
-| `unsavedChanges` | `Uscita con modifiche non salvate` | obbligatoria se il programma ha schermate che modificano dati |
-| `alwaysAvailableCommands` | `Comandi sempre disponibili` | facoltativa |
+| Valore | Note |
+|---|---|
+| `timeZone` | obbligatoria sempre |
+| `calendar` | obbligatoria se il programma usa durate in giorni |
+| `currency` | obbligatoria se il programma usa importi |
+| `amountRounding` | obbligatoria se il programma usa importi |
+| `defaultTextLength` | obbligatoria sempre |
+| `textComparison` | obbligatoria sempre |
+| `unavailableActions` | obbligatoria se il programma ha schermate |
+| `interfaceLanguages` | obbligatoria se i testi si mostrano in più lingue |
+| `unsavedChanges` | obbligatoria se il programma ha schermate che modificano dati |
+| `alwaysAvailableCommands` | facoltativa |
 
 ### Guarantee — garanzia
 
 Voce di `Garanzie:` in `concept.md` o di un blocco `# Garanzie` (GuaranteeBlock) di un modulo.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
 | `statement` | voce dell'elenco | 1 | testo | normativo |
 
@@ -200,19 +221,19 @@ Voce di `Garanzie:` in `concept.md` o di un blocco `# Garanzie` (GuaranteeBlock)
 
 Cosa del dominio con identità.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `attributes` | `Ha:` | 0..* | → Attribute | anche le relazioni |
-| `identifiedBy` | `Identificato da:` | 0..* | → Attribute | identità per le persone |
-| `specializes` | `È un:` | 0..1 | → Concept | con `Ha anche:` per gli attributi in più |
-| `rules` | `Regole:` | 0..* | → Rule | |
-| `states` | `Stati:` | 0..* | → State | |
-| `initialState` | `Stato iniziale:` | 0..1 | → State | richiesto se ci sono stati |
-| `finalStates` | `Stati finali:` | 0..* | → State | |
-| `history` | `Storico:` | 0..1 | → History | |
-| `custodian` | `Custodito da:` | 0..1 | → ExternalSystem | |
-| `properties` | `Proprietà:` | 0..* | → Property | |
-| `examples` | `## Esempi` | 0..* | → Example | esempi delle regole |
+| `attributes` | clausola | 0..* | → Attribute | anche le relazioni |
+| `identifiedBy` | clausola | 0..* | → Attribute | identità per le persone |
+| `specializes` | clausola | 0..1 | → Concept | con `Ha anche:` per gli attributi in più |
+| `rules` | clausola | 0..* | → Rule | |
+| `states` | clausola | 0..* | → State | |
+| `initialState` | clausola | 0..1 | → State | richiesto se ci sono stati |
+| `finalStates` | clausola | 0..* | → State | |
+| `history` | clausola | 0..1 | → History | |
+| `custodian` | clausola | 0..1 | → ExternalSystem | |
+| `properties` | clausola | 0..* | → Property | |
+| `examples` | sezione | 0..* | → Example | esempi delle regole |
 
 Vincoli: ogni stato raggiungibile e niente uscite dagli stati finali (WRN03); qualche
 azione crea il concetto, salvo che sia custodito (WRN04).
@@ -221,61 +242,61 @@ azione crea il concetto, salvo che sia custodito (WRN04).
 
 Dato composto senza identità.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `attributes` | `Ha:` | 1..* | → Attribute | |
+| `attributes` | clausola | 1..* | → Attribute | |
 
 ### Attribute — attributo o relazione
 
 Una voce di `Ha:`.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
 | `name` | il termine della voce | 1 | → Term | |
-| `type` | `(tipo)` o il termine stesso | 1 | → ValueType, Concept, Value | se il nome è un concetto, il tipo si omette |
-| `cardinality` | `un`, `facoltativo`, `al più un`, `uno o più`, `zero o più`, `da N a M` | 1 | cardinalità | obbligatorio salvo `facoltativo` |
-| `unique` | `unico`, `unico per X` | 0..1 | sì / → Attribute | ambito dell'unicità |
-| `rejectionMessage` | `, altrimenti "…"` in fondo alla riga | 0..1 | testo | messaggio per un valore non valido (03 §4.1) |
-| `assignedBySystem` | `assegnato dal sistema` | 0..1 | sì/no | richiede una regola di assegnazione o un'attesa (WRN07) |
-| `format` | `formato "…"` | 0..1 | testo | |
-| `partOf` | `che fanno parte del X` | 0..1 | sì/no | composizione: si elimina con il contenitore |
+| `type` | fra parentesi, o il termine stesso | 1 | → ValueType, Concept, Value | se il nome è un concetto, il tipo si omette |
+| `cardinality` | parole che aprono la voce, oppure `optional` | 1 | cardinalità | obbligatorio salvo `facoltativo` |
+| `unique` | parola, con l'ambito se c'è | 0..1 | sì / → Attribute | ambito dell'unicità |
+| `rejectionMessage` | `Precondition.otherwise` in fondo alla riga | 0..1 | testo | messaggio per un valore non valido (03 §4.1) |
+| `assignedBySystem` | parola | 0..1 | sì/no | richiede una regola di assegnazione o un'attesa (WRN07) |
+| `format` | parola, seguita da un testo | 0..1 | testo | |
+| `partOf` | parola, seguita dal contenitore | 0..1 | sì/no | composizione: si elimina con il contenitore |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `atMostOne` | `al più un`, `al più uno`, `al più una`, `al più un'` | cardinalità 0..1 (senza articolo: 1, con l'articolo indeterminativo) |
-| `oneOrMore` | `uno o più`, `una o più` | 1..* |
-| `zeroOrMore` | `zero o più` | 0..* |
-| `twoOrMore` | `due o più` | 2..* |
-| `range` | `da <N> a <M>` | N..M |
-| `optional` | `facoltativo`, `facoltativa`, `facoltativi`, `facoltative` | 1 → 0..1, 1..* → 0..* |
-| `unique` | `unico`, `unica`, `unici`, `uniche` | seguito dall'ambito, se c'è |
-| `assignedBySystem` | `assegnato dal sistema`, `assegnata dal sistema`, `assegnati dal sistema`, `assegnate dal sistema` | |
-| `format` | `formato` | |
-| `partOf` | `che fanno parte`, `che fa parte` | |
-| `aliases` | `detto anche`, `detta anche`, `detti anche`, `dette anche` | |
-| `plural` | `plurale:` | |
+| Valore | Note |
+|---|---|
+| `atMostOne` | cardinalità 0..1 (senza articolo: 1, con l'articolo indeterminativo) |
+| `oneOrMore` | 1..* |
+| `zeroOrMore` | 0..* |
+| `twoOrMore` | 2..* |
+| `range` | N..M |
+| `optional` | 1 → 0..1, 1..* → 0..* |
+| `unique` | seguito dall'ambito, se c'è |
+| `assignedBySystem` | |
+| `format` | |
+| `partOf` | |
+| `aliases` | |
+| `plural` | |
 
 La relazione inversa è implicita ("i Prestiti della Copia").
 
 ### ValueType — tipo di valore
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `text` | `testo` | su una riga: con un a capo all'interno non è valido |
-| `longText` | `testo lungo` | può andare a capo |
-| `integer` | `numero intero` | |
-| `decimal` | `numero decimale` | |
-| `amount` | `importo` | richiede le convenzioni Valuta e Arrotondamento importi |
-| `percentage` | `percentuale` | |
-| `quantity` | `quantità in <unità>` | |
-| `date` | `data` | |
-| `time` | `ora` | |
-| `instant` | `momento` | |
-| `duration` | `durata` | in giorni richiede la convenzione Calendario |
-| `boolean` | `sì/no` | |
-| `document` | `documento` | |
-| `image` | `immagine` | |
-| `choice` | `uno tra: …` | |
+| Valore | Note |
+|---|---|
+| `text` | su una riga: con un a capo all'interno non è valido |
+| `longText` | può andare a capo |
+| `integer` | |
+| `decimal` | |
+| `amount` | richiede le convenzioni Valuta e Arrotondamento importi |
+| `percentage` | |
+| `quantity` | |
+| `date` | |
+| `time` | |
+| `instant` | |
+| `duration` | in giorni richiede la convenzione Calendario |
+| `boolean` | |
+| `document` | |
+| `image` | |
+| `choice` | |
 
 Più i tipi standard di dominio (`indirizzo email`, `codice fiscale`, `IBAN`, …). Ognuno con
 i propri limiti facoltativi (`di al più N caratteri`, `da N a M`, `con 2 decimali`, `di tipo
@@ -288,174 +309,178 @@ dichiarano: sono gli effetti `diventa` delle azioni.
 
 ### History — storico
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `recorded` | `con …` | 0..* | → Attribute | registrati per ogni versione |
+| `recorded` | dopo `Grammar.with` | 0..* | → Attribute | registrati per ogni versione |
 
 Espressioni che introduce: `versions` (le versioni del Y), `currentVersion` (la versione
 corrente), `versionAt` (la versione in vigore il …), `active` (attivo: non eliminato).
 
 ### Rule — regola (astratta)
 
-| Sottoclasse | Forma (it) | Proprietà |
-|---|---|---|
-| `Derivation` | `X è <espressione>` | `target` → Attribute; `expression` |
-| `NamedCondition` | `un X è <aggettivo> quando <condizione>` | `term` → Term (l'aggettivo); `condition` |
-| `Constraint` | `X deve …` / `X non può …`; `… non può cambiare dopo la creazione` | `condition`; `rejectionMessage` (`, altrimenti "…"`, 0..1); `kind` {`invariant`, `change`}: sempre vero, oppure sul cambiamento di un valore |
-| `Expectation` | `Si attende che …` | `statement`; `decidedBy` → ExternalSystem (il custode) |
+| Sottoclasse | Proprietà |
+|---|---|
+| `Derivation` | `target` → Attribute; `expression` |
+| `NamedCondition` | `term` → Term (l'aggettivo); `condition` |
+| `Constraint` | `condition`; `rejectionMessage` (`, altrimenti "…"`, 0..1); `kind` {`invariant`, `change`}: sempre vero, oppure sul cambiamento di un valore |
+| `Expectation` | `statement`; `decidedBy` → ExternalSystem (il custode) |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `copula` | `è`, `sono` | Derivation, NamedCondition |
-| `when` | `quando` | NamedCondition |
-| `constraint` | `deve`, `devono`, `non può`, `non possono`, `non è mai`, `non sono mai`, `sempre` | Constraint |
-| `change` | `cambia`, `cambiare` | Constraint di tipo `change` |
-| `expectation` | `si attende che` | Expectation |
+| Valore | Note |
+|---|---|
+| `copula` | Derivation, NamedCondition |
+| `when` | NamedCondition |
+| `constraint` | Constraint |
+| `change` | Constraint di tipo `change` |
+| `expectation` | Expectation |
 
 Un vincolo vale per tutte le azioni, in qualunque modulo sia scritto. Un'attesa non rifiuta
 nessuna azione.
 
 ### Property — proprietà
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `statement` | voce di `Proprietà:` | 1 | testo | si verifica, non si impone (WRN05) |
+| `statement` | voce di `Concept.properties` | 1 | testo | si verifica, non si impone (WRN05) |
 
 ## 5. Comportamento
 
 ### Action — azione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `who` | `Chi:` | 1..* | → Actor, con condizione | fonte di verità dei permessi; `chiunque` |
-| `requires` | `Richiede:` | 0..* | → Input | |
-| `when` | `Quando:` | 0..* | → Precondition | ordinate: vale il primo rifiuto |
-| `effects` | `Effetto:` | 0..* | → Effect | atomici: tutti o nessuno; senza effetti serve `returns` (ERR19) |
-| `returns` | `Restituisce:` | 0..1 | testo con `{segnaposto}` | un elemento, un valore o un testo composto (`il testo "Ciao, {Nome}!"`) |
-| `examples` | `## Esempi` | 0..* | → Example | WRN01 se mancano |
+| `who` | clausola | 1..* | → Actor, con condizione | fonte di verità dei permessi; `chiunque` |
+| `requires` | clausola | 0..* | → Input | |
+| `when` | clausola | 0..* | → Precondition | ordinate: vale il primo rifiuto |
+| `effects` | clausola | 0..* | → Effect | atomici: tutti o nessuno; senza effetti serve `returns` (ERR19) |
+| `returns` | clausola | 0..1 | testo con `{segnaposto}` | un elemento, un valore o un testo composto (`il testo "Ciao, {Nome}!"`) |
+| `examples` | sezione | 0..* | → Example | WRN01 se mancano |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `anyone` | `chiunque` | in `Chi:`: ogni attore |
-| `performer` | `che esegue` | dopo il nome di un attore: l'elemento che corrisponde a chi esegue |
+| Valore | Note |
+|---|---|
+| `anyone` | in `Chi:`: ogni attore |
+| `performer` | dopo il nome di un attore: l'elemento che corrisponde a chi esegue |
 
 ### Input — ingresso
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `type` | voce di `Richiede:` / `Riceve:` | 1 | → Concept, Value, ValueType | `i dati di un Y` = gli attributi non assegnati di Y |
+| `type` | voce di `requires` o `receives` | 1 | → Concept, Value, ValueType | `i dati di un Y` = gli attributi non assegnati di Y |
 | `cardinality` | come negli attributi | 1 | cardinalità | |
-| `alias` | `detto X` | 0..1 | → Term | obbligatorio con due ingressi dello stesso tipo |
-| `rejectionMessage` | `, altrimenti "…"` | 0..1 | testo | rifiuto per ingresso mancante o non valido (uno solo per i due casi); un testo vale senza spazi iniziali e finali, e vuoto è mancante |
+| `alias` | parola, seguita dal nome | 0..1 | → Term | obbligatorio con due ingressi dello stesso tipo |
+| `rejectionMessage` | `Precondition.otherwise` | 0..1 | testo | rifiuto per ingresso mancante o non valido (uno solo per i due casi); un testo vale senza spazi iniziali e finali, e vuoto è mancante |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `alias` | `detto`, `detta`, `detti`, `dette` | seguito dal nome dell'ingresso |
+| Valore | Note |
+|---|---|
+| `alias` | seguito dal nome dell'ingresso |
 
 ### Precondition — precondizione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `condition` | voce di `Quando:` | 1 | testo | |
-| `rejectionMessage` | `, altrimenti "…"` | 0..1 | testo | WRN02 se manca |
+| `condition` | voce di `Action.when` | 1 | testo | |
+| `rejectionMessage` | `otherwise` | 0..1 | testo | WRN02 se manca |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `otherwise` | `altrimenti` | introduce il messaggio di rifiuto, anche nei vincoli e negli attributi |
+| Valore | Note |
+|---|---|
+| `otherwise` | introduce il messaggio di rifiuto, anche nei vincoli e negli attributi |
 
 ### Effect — effetto (astratta)
 
-| Sottoclasse | Forma (it) |
+| Sottoclasse | Che cosa accade |
 |---|---|
-| `Create` | `si crea un X con …` |
-| `Delete` | `si elimina …` |
-| `Set` | `il X del Y diventa …` |
-| `Increase` / `Decrease` | `aumenta di`, `diminuisce di` |
-| `Add` / `Remove` | `si aggiunge a`, `si toglie da` |
-| `Send` | `si invia a <destinatario>, tramite <Sistema esterno>, il messaggio M` |
-| `Record` | `si registra …` |
-| `Request` | `si chiede al <Sistema esterno> di <capacità> con …` |
-| `Expect` | `si attende che …` (esito atteso di una richiesta) |
+| `Create` | nasce un elemento di un concetto, con i valori dei suoi attributi |
+| `Delete` | un elemento smette di esistere |
+| `Set` | un attributo prende un valore |
+| `Increase` / `Decrease` | un valore numerico cresce o cala di una quantità |
+| `Add` / `Remove` | un elemento entra in un insieme, o ne esce |
+| `Send` | un messaggio parte verso un destinatario, attraverso un sistema esterno |
+| `Record` | si conserva un fatto |
+| `Request` | si chiede una capacità a un sistema esterno |
+| `Expect` | esito atteso di una richiesta |
 
 
 Le parole che riconoscono la sottoclasse; quelle che aprono la frase si cercano prima.
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `request` | `si chiede` | `Request`, seguito da `toArticle`, `ofArticle` e `with` (Grammar) |
-| `expect` | `si attende che` | `Expect` |
-| `create` | `si crea` | `Create`, seguito da un articolo indeterminativo e dal concetto |
-| `delete` | `si elimina` | `Delete` |
-| `send` | `si invia` | `Send` |
-| `record` | `si registra` | `Record` |
-| `add` | `si aggiunge` | `Add` |
-| `remove` | `si toglie` | `Remove` |
-| `set` | `diventa` | `Set`, seguito dal valore |
-| `increase` | `aumenta di` | `Increase` |
-| `decrease` | `diminuisce di` | `Decrease` |
+| Valore | Note |
+|---|---|
+| `request` | `Request`; il sistema sta dopo (`si chiede al …`) o prima (`the Mail is asked to …`); con `toArticle`, `ofArticle` e `with` (Grammar) |
+| `expect` | `Expect` |
+| `create` | `Create`; il concetto, con l'articolo indeterminativo, sta dopo (`si crea un Prestito con …`) o prima (`a Loan is created with …`) |
+| `delete` | `Delete` |
+| `send` | `Send` |
+| `record` | `Record` |
+| `add` | `Add` |
+| `remove` | `Remove` |
+| `set` | `Set`, seguito dal valore |
+| `increase` | `Increase` |
+| `decrease` | `Decrease` |
 
 ### Reaction — reazione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `trigger` | `Quando:` | 0..1 | → Event | |
-| `schedule` | `Ogni giorno alle …`, `Ogni N minuti` | 0..1 | testo | una delle due |
-| `forEach` | `Per ogni …:` | 0..1 | testo | |
-| `effects` | `Effetto:` o l'elenco dopo `Per ogni` | 1..* | → Effect | |
+| `trigger` | clausola | 0..1 | → Event | |
+| `schedule` | frase: `Grammar.every` | 0..1 | testo | una delle due |
+| `forEach` | etichetta variabile | 0..1 | testo | |
+| `effects` | clausola | 1..* | → Effect | oppure l'elenco dopo `forEach` |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `scheduleUnit` | `giorno`, `settimana`, `mese` | dopo `every` (Grammar), o un numero |
+| Valore | Note |
+|---|---|
+| `scheduleUnit` | dopo `every` (Grammar), o un numero |
 
 `Event`: `{si crea un X, si elimina un X, lo Stato di un X diventa s, un attributo di un X
 cambia, una condizione diventa vera}`.
 
 ### Procedure — procedimento
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `receives` | `Riceve:` | 0..* | → Input | |
-| `returns` | `Restituisce:` | 1 | → ValueType, Concept, Value | |
-| `steps` | `Passi:` | 1..* | testo | `Sia` introduce nomi locali; nessun effetto |
+| `receives` | clausola | 0..* | → Input | |
+| `returns` | clausola | 1 | → ValueType, Concept, Value | |
+| `steps` | clausola | 1..* | testo | `Sia` introduce nomi locali; nessun effetto |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `let` | `Sia` | apre un passo che introduce un nome locale |
+| Valore | Note |
+|---|---|
+| `let` | apre un passo che introduce un nome locale |
 
 ### Query — interrogazione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `who` | `Chi:` | 1..* | → Actor | |
-| `receives` | `Riceve:` | 0..* | → Input | |
-| `lists` | `Elenca:` | 1 | testo | |
-| `orderedBy` | `Ordinati per:` / `senza ordine garantito` | 1 | testo | ERR08 se manca |
-| `forEach` | `Per ognuno:` | 0..* | testo, oppure → Query (`come <Interrogazione>`) | |
+| `who` | clausola | 1..* | → Actor | |
+| `receives` | clausola | 0..* | → Input | |
+| `lists` | clausola | 1 | testo | |
+| `orderedBy` | clausola | 1 | testo | ERR08 se manca |
+| `forEach` | clausola | 0..* | testo, oppure → Query (`come <Interrogazione>`) | |
+
+| Valore | Note |
+|---|---|
+| `unordered` | in `lists`, al posto di `orderedBy` |
 
 ## 6. Interazione
 
 ### Actor — attore
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `is` | `È:` | 0..1 | → Concept | l'attore è un elemento di quel concetto; serve per usarlo come dato (ERR17) |
-| `specializes` | `È un:` | 0..1 | → Actor | può e vede tutto ciò che può e vede l'attore esteso; eredita `is` |
-| `sees` | `Vede:` | 0..* | testo | visibilità dei dati |
+| `is` | clausola | 0..1 | → Concept | l'attore è un elemento di quel concetto; serve per usarlo come dato (ERR17) |
+| `specializes` | clausola | 0..1 | → Actor | può e vede tutto ciò che può e vede l'attore esteso; eredita `is` |
+| `sees` | clausola | 0..* | testo | visibilità dei dati |
 
 ### Screen — schermata
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `for` | `Per:` | 1..* | → Actor | |
-| `about` | `Riguarda:` | 0..1 | → Concept | |
-| `initial` | `Iniziale:` | 0..1 | sì/no | |
-| `shows` | `Mostra:` | 1..* | testo con `{segnaposto}` | `il risultato di <Azione>`: ciò che ha restituito l'ultima esecuzione da qui (WRN11) |
-| `allows` | `Permette:` | 0..* | → Action, Query, Navigation | con `(solo un X)`; con una Confirmation |
-| `remembers` | `Ricorda:` | 0..* | testo | che cosa si conserva e fino a quando |
+| `for` | clausola | 1..* | → Actor | |
+| `about` | clausola | 0..1 | → Concept | |
+| `initial` | clausola | 0..1 | sì/no | |
+| `shows` | clausola | 1..* | testo con `{segnaposto}` | `il risultato di <Azione>`: ciò che ha restituito l'ultima esecuzione da qui (WRN11) |
+| `allows` | clausola | 0..* | → Action, Query, Navigation | con `(solo un X)`; con una Confirmation |
+| `remembers` | clausola | 0..* | testo | che cosa si conserva e fino a quando |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `navigate` | `andare a`, `andare alla`, `tornare a`, `tornare alla` | `Navigation`, seguito dalla schermata |
+| Valore | Note |
+|---|---|
+| `navigate` | `Navigation`, seguito dalla schermata |
 
 `Navigation`: `andare a <Schermata>`. Vincoli: ogni attore ha una schermata iniziale e ogni
 schermata è raggiungibile (WRN08), contando anche la convenzione Comandi sempre disponibili.
@@ -465,47 +490,47 @@ L'aspetto non sta qui: sta nelle Window dei layout.
 
 Parte di una voce di `Permette:`.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `text` | `con conferma "…"` | 0..1 | testo con segnaposto | o `text` o `warnings` |
-| `condition` | `se …` dopo il testo | 0..1 | condizione | senza, la conferma si chiede sempre |
-| `warnings` | `con conferma degli avvisi:` | 0..* | → Warning | si chiede se almeno un avviso vale |
-| `choices` | `con le scelte "…" e "…"` | 0..2 | testo | senza, conferma e rinuncia nella lingua dell'interfaccia |
+| `text` | `withConfirmation` | 0..1 | testo con segnaposto | o `text` o `warnings` |
+| `condition` | `if`, dopo il testo | 0..1 | condizione | senza, la conferma si chiede sempre |
+| `warnings` | `withWarnings`, poi le voci | 0..* | → Warning | si chiede se almeno un avviso vale |
+| `choices` | `withChoices` | 0..2 | testo | senza, conferma e rinuncia nella lingua dell'interfaccia |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `withConfirmation` | `con conferma` | seguito dal testo tra virgolette |
-| `withWarnings` | `con conferma degli avvisi` | |
-| `withChoices` | `con le scelte` | |
-| `if` | `se` | condizione della conferma o di un avviso |
+| Valore | Note |
+|---|---|
+| `withConfirmation` | seguito dal testo tra virgolette |
+| `withWarnings` | |
+| `withChoices` | |
+| `if` | condizione della conferma o di un avviso |
 
 `Warning`: voce `"testo", se <condizione>`.
 
 ### Path — percorso
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `for` | `Per:` | 1..* | → Actor | |
-| `steps` | `Passi:` | 1..* | testo | |
-| `canGoBack` | `Si può tornare indietro:` | 0..1 | testo | |
-| `onAbandon` | `Se si abbandona:` | 0..1 | testo | |
-| `onComplete` | `Al termine:` | 0..1 | → Effect | |
+| `for` | clausola | 1..* | → Actor | |
+| `steps` | clausola | 1..* | testo | |
+| `canGoBack` | clausola | 0..1 | testo | |
+| `onAbandon` | clausola | 0..1 | testo | |
+| `onComplete` | clausola | 0..1 | → Effect | |
 
 ### ExposedService — servizio esposto
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `for` | `Per:` | 1..* | → Actor | |
-| `receives` | `Riceve:` | 0..* | → Input | |
-| `responds` | `Risponde:` | 1 | testo | |
-| `contract` | `Contratto: vincolato, secondo <file>` | 0..1 | → ContractFile | senza, la forma è libera |
+| `for` | clausola | 1..* | → Actor | |
+| `receives` | clausola | 0..* | → Input | |
+| `responds` | clausola | 1 | testo | |
+| `contract` | clausola | 0..1 | → ContractFile | senza, la forma è libera |
 
 ### Message — messaggio
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `subject` | `Oggetto:` | 0..1 | testo con `{segnaposto}` | |
-| `text` | `Testo:` | 1 | testo con `{segnaposto}` | |
+| `subject` | clausola | 0..1 | testo con `{segnaposto}` | |
+| `text` | clausola | 1 | testo con `{segnaposto}` | |
 
 ### ContractFile — contratto allegato
 
@@ -516,21 +541,21 @@ programma, come standard da rispettare.
 
 ### ExternalSystem — sistema esterno
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `capabilities` | `Sa fare:` | 1..* | → Capability | |
-| `onOutcome` | `Se <esito>:` | 0..* | esito → testo | che cosa accade con quell'esito |
-| `onNoResponse` | `Se non risponde:` | 0..1 | testo | nessun esito |
-| `contract` | `Contratto:` | 0..1 | → ContractFile | |
+| `capabilities` | clausola | 1..* | → Capability | |
+| `onOutcome` | etichetta variabile | 0..* | esito → testo | che cosa accade con quell'esito |
+| `onNoResponse` | clausola | 0..1 | testo | nessun esito |
+| `contract` | clausola | 0..1 | → ContractFile | |
 | `custodies` | — | 0..* | → Concept | inversa di `Concept.custodian` |
 
 ### Capability — capacità
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | voce di `Sa fare:` | 1 | testo | |
-| `inputs` | `con …` | 0..* | testo | |
-| `outcomes` | `Esiti:` | 0..* | testo | |
+| `name` | voce di `ExternalSystem.capabilities` | 1 | testo | |
+| `inputs` | dopo `Grammar.with` | 0..* | testo | |
+| `outcomes` | clausola | 0..* | testo | |
 
 Il sistema concreto che offre le capacità lo dice il profilo (`Collegamenti:`).
 
@@ -538,22 +563,22 @@ Il sistema concreto che offre le capacità lo dice il profilo (`Collegamenti:`).
 
 ### Example — esempio
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | `### <nome>` in `## Esempi` | 1 | testo | unico nel modulo (ERR16) |
-| `givenFrom` | `Dato: come in "<nome>"` | 0..1 | → Example | dello stesso modulo; lo stato si eredita (ERR16) |
-| `given` | `Dato:` (o `…, e inoltre:`) | 0..* | testo | mondo chiuso |
-| `when` | `Quando:` | 0..1 | testo | `esegue <Azione> con …` |
-| `then` | `Allora:` | 0..* | testo | anche `rifiutata con "…"`; assente con una tabella di casi |
+| `name` | titolo `###` nella sezione degli esempi | 1 | testo | unico nel modulo (ERR16) |
+| `givenFrom` | `sameAs`, in `given` | 0..1 | → Example | dello stesso modulo; lo stato si eredita (ERR16) |
+| `given` | clausola | 0..* | testo | mondo chiuso |
+| `when` | clausola | 0..1 | testo | `esegue <Azione> con …` |
+| `then` | clausola | 0..* | testo | anche `rifiutata con "…"`; assente con una tabella di casi |
 | `table` | tabella Markdown | 0..1 | tabella | di calcolo (senza `Quando:`); di risultato (dopo `Allora:`: l'elenco atteso); o di casi: segnaposto `<Colonna>` in `Dato:`/`Quando:` e colonna `Allora` (ERR15) |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `sameAs` | `come in` | `givenFrom` |
-| `andAlso` | `e inoltre:` | dopo `come in "<nome>"` |
-| `executes` | `esegue` | in `Quando:` |
-| `rejected` | `rifiutata`, `rifiutato` | in `Allora:`, seguito da `with` e dal messaggio |
-| `returned` | `restituisce` | in `Allora:`, seguito da ciò che l'azione restituisce (ERR19 se non restituisce niente) |
+| Valore | Note |
+|---|---|
+| `sameAs` | `givenFrom` |
+| `andAlso` | dopo `come in "<nome>"` |
+| `executes` | in `Quando:` |
+| `rejected` | in `Allora:`, seguito da `with` e dal messaggio |
+| `returned` | in `Allora:`, seguito da ciò che l'azione restituisce (ERR19 se non restituisce niente) |
 
 Le etichette tra virgolette (`un Socio "Mario Rossi"`) si confrontano con
 `Concept.identifiedBy`.
@@ -564,53 +589,69 @@ Fuori dal programma, nel progetto: `layouts/<nome>/`.
 
 ### Layout
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `name` | `# Layout:` | 1 | testo | il nome della cartella è in inglese |
-| `program` | `Programma:` | 1 | → Program, con versione | |
-| `intent` | `Intento:` | 0..1 | testo | |
-| `devices` | `Dispositivi:` | 0..* | testo | |
-| `style` | `Stile:` | 1 | → Style | file `style.concept.md` |
-| `windows` | `Finestre:` | 1..* | → Window | file `windows.concept.md` |
-| `materials` | `Materiali:` | 0..* | → Material | |
+| `name` | intestazione | 1 | testo | il nome della cartella è in inglese |
+| `program` | clausola | 1 | → Program, con versione | |
+| `intent` | clausola | 0..1 | testo | |
+| `devices` | clausola | 0..* | testo | |
+| `style` | clausola | 1 | → Style | file `style.concept.md` |
+| `windows` | clausola | 1..* | → Window | file `windows.concept.md` |
+| `materials` | clausola | 0..* | → Material | |
 
 ### Window — finestra
 
 Un tipo di finestra: dà l'impronta a tutte le schermate simili.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `appliesTo` | `Vale per:` | 1..* | → Screen, o un criterio | vale la Window più specifica |
-| `arrangement` | `Disposizione:` | 1..* | → Region | |
+| `appliesTo` | clausola | 1..* | → Screen, o un criterio | vale la Window più specifica |
+| `arrangement` | clausola | 1..* | → Region | |
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `allScreens` | `tutte le schermate` | criterio di `appliesTo` |
-| `screensWithAbout` | `le schermate con` | criterio di `appliesTo`, seguito dall'etichetta di `Screen.about` |
+| Valore | Note |
+|---|---|
+| `allScreens` | criterio di `appliesTo` |
+| `screensWithAbout` | criterio di `appliesTo`, seguito dall'etichetta di `Screen.about` |
 
 Vincoli: ogni schermata ricade in almeno una Window di ogni layout (WRN09); una Window non
 aggiunge contenuto alle schermate.
 
 ### Region — regione della disposizione
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `kind` | `intestazione`, `area principale`, `colonna laterale`, `piede`, `barra degli strumenti`, `barra di navigazione` | 1 | scelta | |
-| `proportion` | `metà`, `un terzo`, `due terzi`, `un quarto`, `tutta la larghezza` | 0..1 | scelta | |
+| `kind` | parola | 1 | scelta | |
+| `proportion` | parola | 0..1 | scelta | |
 | `content` | voci annidate | 1..* | testo | con presentazione, ordine, importanza |
-| `adaptation` | `su schermi stretti:`, `su schermi larghi:` | 0..* | testo | |
+| `adaptation` | parola | 0..* | testo | |
+
+| Valore | Note |
+|---|---|
+| `header` | `kind` |
+| `mainArea` | `kind` |
+| `sideColumn` | `kind` |
+| `footer` | `kind` |
+| `toolbar` | `kind` |
+| `navigationBar` | `kind` |
+| `half` | `proportion` |
+| `oneThird` | `proportion` |
+| `twoThirds` | `proportion` |
+| `oneQuarter` | `proportion` |
+| `fullWidth` | `proportion` |
+| `narrowScreens` | `adaptation`, seguito dalle voci |
+| `wideScreens` | `adaptation`, seguito dalle voci |
 
 ### Style — stile
 
-| Proprietà | Parola chiave (it) | Card. | Tipo | Note |
+| Proprietà | Nel testo | Card. | Tipo | Note |
 |---|---|---|---|---|
-| `colors` | `Colori:` | 0..* | testo | ruolo: valore |
-| `fonts` | `Caratteri:` | 0..* | testo | |
-| `shapes` | `Forme:` | 0..1 | testo | |
-| `density` | `Densità:` | 0..1 | testo | |
-| `icons` | `Icone:` | 0..1 | testo | |
-| `tone` | `Tono dei testi:` | 0..1 | testo | |
-| `accessibility` | `Accessibilità:` | 0..1 | testo | |
+| `colors` | clausola | 0..* | testo | ruolo: valore |
+| `fonts` | clausola | 0..* | testo | |
+| `shapes` | clausola | 0..1 | testo | |
+| `density` | clausola | 0..1 | testo | |
+| `icons` | clausola | 0..1 | testo | |
+| `tone` | clausola | 0..1 | testo | |
+| `accessibility` | clausola | 0..1 | testo | |
 
 ### Material — materiale
 
@@ -623,21 +664,21 @@ riferimento, mai normativo.
 
 Fuori dal programma: `profiles/<nome>.profile.concept.md`.
 
-| Proprietà | Parola chiave (it) | Card. | Tipo |
+| Proprietà | Nel testo | Card. | Tipo |
 |---|---|---|---|
-| `program` | `Programma:` | 1 | → Program, con versione |
-| `users` | `Utenti:` | 0..* | testo |
-| `data` | `Dati:` | 0..1 | testo |
-| `runsOn` | `Dove gira:` | 0..1 | testo |
-| `devices` | `Dispositivi:` | 0..* | testo |
-| `availability` | `Disponibilità:` | 0..1 | testo |
-| `responseTimes` | `Tempi di risposta:` | 0..1 | testo |
-| `constraints` | `Vincoli:` | 0..* | testo |
-| `imposedTechnologies` | `Tecnologie imposte:` | 0..* | testo |
-| `bindings` | `Collegamenti:` | 0..* | → ExternalSystem: sistema concreto |
-| `norms` | `Norme:` | 0..* | testo |
-| `priorities` | `Priorità:` | 0..1 | testo |
-| `maintenanceTeam` | `Team di manutenzione:` | 0..1 | testo |
+| `program` | clausola | 1 | → Program, con versione |
+| `users` | clausola | 0..* | testo |
+| `data` | clausola | 0..1 | testo |
+| `runsOn` | clausola | 0..1 | testo |
+| `devices` | clausola | 0..* | testo |
+| `availability` | clausola | 0..1 | testo |
+| `responseTimes` | clausola | 0..1 | testo |
+| `constraints` | clausola | 0..* | testo |
+| `imposedTechnologies` | clausola | 0..* | testo |
+| `bindings` | clausola | 0..* | → ExternalSystem: sistema concreto |
+| `norms` | clausola | 0..* | testo |
+| `priorities` | clausola | 0..1 | testo |
+| `maintenanceTeam` | clausola | 0..1 | testo |
 
 Nel profilo le stime ("circa") sono ammesse.
 
@@ -668,16 +709,16 @@ profilo o del layout. Forma da definire.
 Le parole di una lingua che il controllo deterministico cerca nel testo del programma (03
 §12). Non sono parole chiave: non si scrivono, si evitano o si riconoscono.
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `pronoun` | `esso`, `essa`, `essi`, `esse`, `suo`, `sua`, `suoi`, `sue` | ERR01, solo i pronomi che non possono essere articoli |
-| `vagueWord` | `spesso`, `rapidamente`, `circa`, `molti`, `molte`, `di solito`, `se possibile`, `eventualmente` | ERR07 |
-| `rangeStart` | `tra`, `fra` | ERR03: `tra X e Y` |
-| `rangeJoin` | `e` | ERR03 |
-| `rangeBound` | `(inclusi)`, `(esclusi)` | ERR03 |
-| `ruleVerb` | `deve`, `devono`, `non può`, `non possono` | WRN06, in una descrizione |
-| `dayUnit` | `giorni` | ERR12, convenzione `calendar` |
-| `amountWord` | `importo`, `importi` | ERR12, convenzioni `currency` e `amountRounding` |
+| Valore | Note |
+|---|---|
+| `pronoun` | ERR01, solo i pronomi che non possono essere articoli |
+| `vagueWord` | ERR07 |
+| `rangeStart` | ERR03: `tra X e Y` |
+| `rangeJoin` | ERR03 |
+| `rangeBound` | ERR03 |
+| `ruleVerb` | WRN06, in una descrizione |
+| `dayUnit` | ERR12, convenzione `calendar` |
+| `amountWord` | ERR12, convenzioni `currency` e `amountRounding` |
 
 ## 12. Grammatica
 
@@ -686,26 +727,26 @@ Le parole di una lingua che il controllo deterministico cerca nel testo del prog
 Le parole della lingua che le forme delle frasi usano attorno ai termini. Il parser le legge
 da qui: nessuna è scritta nel codice degli strumenti.
 
-| Valore | Parola chiave (it) | Note |
-|---|---|---|
-| `indefiniteArticle` | `un`, `uno`, `una`, `un'` | cardinalità 1 negli attributi |
-| `definiteArticle` | `il`, `lo`, `la`, `l'`, `i`, `gli`, `le` | |
-| `of` | `di` | `di <capacità>`, senza articolo |
-| `ofArticle` | `di`, `del`, `della`, `dello`, `dell'`, `dei`, `degli`, `delle` | |
-| `toArticle` | `al`, `alla`, `allo`, `all'`, `ai`, `agli`, `alle` | |
-| `and` | `e` | coordinazione di nomi |
-| `with` | `con` | |
-| `every` | `ogni` | anche le pianificazioni (`Ogni giorno …`) |
-| `new` | `nuovo`, `nuova` | |
-| `as` | `come` | `Per ognuno: come <Interrogazione>` |
-| `yes` | `sì` | valore sì/no |
-| `period` | `il periodo dal <A> al <B>` | periodo fra due momenti o date, fine esclusa (03 §2.4) |
-| `overlaps` | `si sovrappone a`, `si sovrappongono` | confronto fra periodi |
-| `contains` | `contiene` | confronto fra periodi |
-| `within` | `è nel periodo` | un momento dentro un periodo |
-| `inflectionEnding` | `a`, `e`, `i`, `o`, `u`, `à`, `è`, `é`, `ì`, `í`, `ò`, `ó`, `ù`, `ú` | si tolgono dalla fine di una parola per confrontarla: `Socio` e `Soci`, `Copia` e `Copie` hanno la stessa chiave |
-| `stemDrop` | `ch`, `gh` | dopo, se la parola finisce così, si toglie l'ultima lettera: `Banca` e `Banche` |
-| `pluralEnding` | `o>i`, `io>i`, `a>e`, `a>i`, `e>i`, `ca>che`, `ga>ghe`, `co>chi`, `go>ghi`, `cia>ce`, `gia>ge` | plurali regolari (singolare>plurale): due nomi con la stessa chiave sono lo stesso termine solo se ogni parola è uguale, è il plurale regolare dell'altra o è un plurale dichiarato; altrimenti è ERR18 (`Saluta` e `Saluto`) |
+| Valore | Note |
+|---|---|
+| `indefiniteArticle` | cardinalità 1 negli attributi |
+| `definiteArticle` | |
+| `of` | introduce la capacità in un effetto `Request`: `di <capacità>`, senza articolo |
+| `ofArticle` | |
+| `toArticle` | |
+| `and` | coordinazione di nomi |
+| `with` | |
+| `every` | anche le pianificazioni (`Ogni giorno …`) |
+| `new` | |
+| `as` | `Per ognuno: come <Interrogazione>` |
+| `yes` | valore sì/no |
+| `period` | periodo fra due momenti o date, fine esclusa (03 §2.4) |
+| `overlaps` | confronto fra periodi |
+| `contains` | confronto fra periodi |
+| `within` | un momento dentro un periodo |
+| `inflectionEnding` | lettere, oppure sostituzioni (`ies>y`: vale la più lunga); si tolgono dalla fine di una parola per confrontarla: `Socio` e `Soci`, `Copia` e `Copie` hanno la stessa chiave |
+| `stemDrop` | dopo, se la parola finisce così, si toglie l'ultima lettera: `Banca` e `Banche` |
+| `pluralEnding` | plurali regolari (singolare>plurale): due nomi con la stessa chiave sono lo stesso termine solo se ogni parola è uguale, è il plurale regolare dell'altra o è un plurale dichiarato; altrimenti è ERR18 (`Saluta` e `Saluto`) |
 
 ## 13. Da definire
 
@@ -713,4 +754,3 @@ da qui: nessuna è scritta nel codice degli strumenti.
 - La serializzazione dell'ontologia e della forma canonica (dubbio H3): le tabelle di questo
   file sono già leggibili da uno strumento, ma uno schema formale (JSON Schema o simile)
   andrà derivato da qui.
-- Il lessico di un'altra lingua (es. inglese), come colonna in più accanto a quella italiana.

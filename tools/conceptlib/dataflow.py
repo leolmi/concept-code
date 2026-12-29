@@ -26,6 +26,7 @@ class Data:
         self.by_id = {e['id']: e for e in m['elements']}
         self.owners = {e['name']: e for e in self.prog if e['class'] in ('Concept', 'Value')}
         self.data, self.alias, self.hidden = {}, {}, {}
+        self.state = {}  # concetto con stati -> attributo che tiene lo stato
         self.conditions = []  # (soggetto, termine, dato)
         for n, e in self.owners.items():
             for a in e.get('attributes', []):
@@ -37,8 +38,12 @@ class Data:
                 text = next((i['text'] for i in _items(e, 'attributes') if i['line'] == a['line']), '')
                 self._add(n, a['name'], text, e, a['line'], system=bool(a.get('assignedBySystem')), type=a.get('type', ''))
             if e.get('states'):
-                for s in e['states']:
-                    self.conditions.append((n, s, (n, 'Stato')))
+                # L'attributo che tiene lo stato è quello che elenca gli stati, comunque si chiami.
+                named = [a['name'] for a in e.get('attributes', [])
+                         if a.get('valueType') == 'choice' and all(s in a.get('type', '') for s in e['states'])]
+                self.state[n] = next(iter(named), 'Stato')
+                if (n, self.state[n]) in self.data:
+                    self.conditions += [(n, s, (n, self.state[n])) for s in e['states']]
         todo = []
         for t in m['terms']:
             for d in t['definedBy']:
@@ -200,9 +205,13 @@ def build(m, d):
     def effects(part, e, ctx, inputs, asked):
         for x in e.get('effects', []):
             text, kind = x['text'], x.get('kind')
+            # Le frasi qui sotto sono solo italiane: in un'altra lingua l'effetto resta senza i suoi dati.
+            cut = {'Set': r'\sdiventa\w*\s', 'Create': r'\bsi crea(?:no)?\s+'}.get(kind)
+            if cut and not re.search(cut, text):
+                continue
             tell = lambda keys, role, src=(): use(part, keys, role, text, e['id'], x['line'], src)  # noqa: E731
             if kind == 'Set':
-                left, right = re.split(r'\sdiventa\w*\s', text, maxsplit=1)
+                left, right = re.split(cut, text, maxsplit=1)
                 goal, *way = D.cited(left, ctx) or [None]
                 src = D.cited(right, ctx, inputs) + called(right)
                 src = [k for k in src if k != goal or k[1] not in inputs]
@@ -211,7 +220,7 @@ def build(m, d):
                 if goal:
                     tell([goal], 'cambia', src)
             elif kind == 'Create':
-                pre, subject = re.split(r'\bsi crea(?:no)?\s+', text, maxsplit=1)
+                pre, subject = re.split(cut, text, maxsplit=1)
                 made = first(subject)
                 tell(D.cited(pre, ctx, inputs), 'sceglie')
                 if D.owners.get(made, {}).get('class') != 'Concept':
@@ -227,13 +236,13 @@ def build(m, d):
                         whole = any(re.search(r'\bi dati d', t) for t in asked)
                         for a in mine:
                             info = D.data[(made, a)]
-                            if (whole and not info['system'] and a != 'Stato') or any(_loose(a).search(t) for t in asked):
+                            if (whole and not info['system'] and a != D.state.get(made)) or any(_loose(a).search(t) for t in asked):
                                 given.setdefault(a, [])
                 for a in mine:
                     if a in given:
                         tell(given[a], 'calcola')
                         tell([(made, a)], 'crea', given[a])
-                    elif D.data[(made, a)]['system'] or (a == 'Stato' and D.owners[made].get('states')):
+                    elif D.data[(made, a)]['system'] or a == D.state.get(made):
                         tell([(made, a)], 'crea')
             elif kind == 'Delete':
                 tell(D.cited(text, ctx, inputs), 'sceglie')

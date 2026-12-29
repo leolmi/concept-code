@@ -9,7 +9,7 @@ Codici del linguaggio (docs/03-language.md §12) controllati qui:
 Restano all'interpretazione assistita: ERR02, ERR04, ERR05, ERR09, WRN05 e la parte di WRN03
 sugli stati da cui non si esce.
 
-Il controllo confronta identificatori e prende dal lessico (tabelle Valore dell'ontologia) le parole
+Il controllo confronta identificatori e prende dal lessico le parole
 che cerca nel testo: qui non c'è nessuna parola della lingua del programma.
 
 Codice dello strumento, come avviso:
@@ -71,8 +71,7 @@ class Words:
         self.modules = _label(lex, 'Program', 'modules')
         self.uses = _label(lex, 'Module', 'uses')
         self.program = next((k for k, v in lex['declarations'].items() if v['class'] == 'Program'), 'Program')
-        self.ordered_phrases = [x['text'] for x in lex['classes'].get('Query', {}).get('phrases', [])
-                                if x['property'] == 'orderedBy']
+        self.unordered = lex.get('values', {}).get('Query', {}).get('unordered', [])
 
 
 def _class_name(self, cls):
@@ -192,7 +191,7 @@ def _queries(r, prog, w):
         if e['class'] != 'Query' or 'orderedBy' in e:
             continue
         lists = ' '.join(v.get('text', '') for v in e['clauses'].get('lists', []))
-        if any(p in lists for p in w.ordered_phrases):
+        if any(p in lists for p in w.unordered):
             continue
         r.add('ERR08', e['file'], e['line'], 'interrogazione senza ordinamento (`%s:`)' % w.ordered_by, e['id'])
 

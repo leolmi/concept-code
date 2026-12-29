@@ -61,7 +61,7 @@ conferma salvando il passo.
 | ERR07 parola vaga | testo preso da un manuale | sostituire con il valore o la condizione che il codice applica | togliere la parola solo se la frase resta vera senza; registro |
 | ERR08 ordinamento | interrogazione senza `Ordinati per:` | l'ordinamento predefinito dell'elenco (parametro della chiamata, ordinamento iniziale della griglia) | `Ordinati per: senza ordine garantito.`, registro |
 | ERR10 termine non definito | vedi K-06 | vedi K-06 | vedi K-06 |
-| ERR11 etichetta ignota | etichetta inventata o refuso | l'etichetta dell'ontologia (`docs/07-ontology.md`) per quella classe | il contenuto passa nella clausola nota più vicina; se nessuna lo esprime, K-07 |
+| ERR11 etichetta ignota | etichetta inventata o refuso | l'etichetta del lessico (`tools/lexicon/it.json`, `labels`) per quella classe | il contenuto passa nella clausola nota più vicina; se nessuna lo esprime, K-07 |
 | ERR12 convenzione mancante | convenzione mai cercata | il valore applicato dall'originale: configurazione, formati di date e numeri, lunghezze predefinite, comportamento dei comandi disattivati | il valore dell'ambiente dell'originale descritto in `origin.md`; decisione `skill`, registro |
 | ERR13 file non citato | modulo aggiunto dopo | citarlo in `Moduli:` nell'ordine di lettura (O-01…) | — |
 | ERR14 dipendenza circolare | regola messa nel modulo sbagliato | spostare la regola nel modulo più alto (vincolo dichiarato dove si conoscono entrambi i concetti) | — |

@@ -15,7 +15,7 @@
 | **Bozza** (`draft/`) | I materiali con cui l'autore ha descritto l'idea prima del programma (testi, schizzi, mockup) e i compiti raccontati nell'intervista (`tasks.md`): fonte dell'intento, non normativi. |
 | **Promozione** | Riportare nel layout (o nel programma) un dettaglio deciso in una release, perché valga per tutte. |
 | **Ontologia del linguaggio** | Il metamodello di Concept Code: classi, proprietà, vincoli, con identificatori in inglese e un lessico per ogni lingua ([07-ontology.md](07-ontology.md)). |
-| **Lessico** | La corrispondenza fra le parole chiave di una lingua e gli identificatori dell'ontologia. |
+| **Lessico** | Il file di una lingua (`tools/lexicon/<codice>.json`): parole chiave, forme delle frasi e flessioni, legate agli identificatori dell'ontologia. |
 | **Interpretazione / forma canonica** | La traduzione strutturata e non ambigua del programma, indipendente dalla lingua naturale. |
 | **`concept.lock`** | Il file che congela l'interpretazione, le convenzioni applicate e le risposte alle lacune. |
 | **Parafrasi canonica** | La riformulazione di una frase del programma ottenuta dalla forma canonica, usata per verificare che l'AI abbia capito. |

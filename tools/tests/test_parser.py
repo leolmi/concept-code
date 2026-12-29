@@ -11,11 +11,12 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import lexicon, model  # noqa: E402
+from conceptlib import check, facts, lexicon, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
@@ -31,10 +32,20 @@ def dump(m):
 
 
 class LexiconTest(unittest.TestCase):
-    def test_lexicon_in_sync(self):
-        saved = read_text(lexicon.path_for('it'))
-        self.assertEqual(saved, lexicon.dumps(lexicon.build()),
-                         'tools/lexicon/it.json non coincide con docs/07-ontology.md: python -I tools/concept.py lexicon')
+    def test_every_language_covers_the_ontology(self):
+        self.assertLessEqual({'italiano', 'english'}, set(lexicon.LANGUAGES))
+        for code in lexicon.LANGUAGES.values():
+            with self.subTest(language=code):
+                self.assertEqual(lexicon.problems(code), [])
+
+    def test_problems_of_a_language(self):
+        src = lexicon.source('en')
+        del src['words']['Effect']['create'], src['labels']['Action']['who']
+        src['words']['Grammar']['invented'] = ['x']
+        src['labels']['Screen']['about'] = src['labels']['Screen']['for']
+        with mock.patch.object(lexicon, 'source', return_value=src):
+            found = lexicon.problems('en')
+        self.assertEqual(len(found), 4, found)
 
     def test_declarations(self):
         lex = lexicon.load('italiano')
@@ -70,6 +81,67 @@ class LexiconTest(unittest.TestCase):
             a = model.parse_attribute('a Note (testo), optional')
             self.assertEqual((a['name'], a['cardinality'], a.get('optional')), ('Note', '0..1', True))
             self.assertIsNone(model.classify_effect('si crea un Prestito', model.Terms())['kind'])
+        finally:
+            model.use_lexicon(lexicon.load('italiano'))
+
+
+def shape(x, key=None):
+    """Un modello senza nomi e testi: resta ciò che due programmi uguali in lingue diverse hanno in comune.
+
+    Non i termini, né `as` nei riferimenti: quali parole siano forme dello stesso termine dipende dalla
+    lingua (in italiano `Saluti` e `Saluta` hanno la stessa chiave, `Greetings` e `Greet` no).
+    """
+    same = {'class', 'kind', 'in', 'cardinality', 'valueType', 'tableKind', 'area', 'constraintKind', 'file'}
+    if isinstance(x, dict):
+        return {k: shape(v, k) for k, v in x.items() if k not in ('language', 'lexicon', 'project', 'terms', 'as')}
+    if isinstance(x, list):
+        # L'ordine dei riferimenti segue quello delle parole nella frase.
+        out = [shape(v, key) for v in x]
+        return sorted(out, key=lambda v: json.dumps(v, sort_keys=True)) if key == 'refs' else out
+    return x if not isinstance(x, str) or key in same else '·'
+
+
+class EnglishTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = model.parse_project(os.path.join(TOOLS, 'tests', 'fixtures', 'english'))
+        cls.e = {e['id']: e for e in cls.m['elements']}
+
+    def test_same_program_in_two_languages(self):
+        it, en = (model.parse_project(os.path.join(REPO, 'examples', n)) for n in ('hello', 'hello-en'))
+        self.assertEqual((it['lexicon'], en['lexicon']), ('it', 'en'))
+        self.assertEqual(shape(it), shape(en))
+
+    def test_no_findings(self):
+        for path in (os.path.join(TOOLS, 'tests', 'fixtures', 'english'), os.path.join(REPO, 'examples', 'hello-en')):
+            m = model.parse_project(path)
+            self.assertEqual(check.check(m, lexicon.load(m['language'])), [])
+
+    def test_effects(self):
+        kinds = {i: [x['kind'] for x in e['effects']] for i, e in self.e.items() if e.get('effects')}
+        self.assertEqual(kinds['Action:Borrow'], ['Create', 'Set', 'Request'])
+        self.assertEqual(kinds['Reaction:Loan notice'], ['Send', 'Increase'])
+        loan, _, ask = self.e['Action:Borrow']['effects']
+        self.assertTrue(loan['subject'].startswith('Loan with Neighbor'))
+        self.assertEqual((ask['system'], ask['capability']), ('Mail', 'Send message'))
+
+    def test_a_created_concept_triggers_the_reaction(self):
+        self.assertEqual(facts.trigger_of(self.e['Reaction:Loan notice']), ('Create', 'Loan'))
+        self.assertIn(('Create', 'Loan'), facts.facts_of(self.e['Action:Borrow']))
+
+    def test_rules(self):
+        self.assertEqual([r['kind'] for r in self.e['Concept:Loan']['rules']],
+                         ['NamedCondition', 'NamedCondition', 'Derivation', 'Constraint', 'Constraint'])
+
+    def test_plurals(self):
+        model.use_lexicon(lexicon.load('english'))
+        try:
+            for one, many in (('Loan', 'Loans'), ('Category', 'Categories'), ('Class', 'Classes'), ('Box', 'Boxes'),
+                              ('Note', 'Notes'), ('Batch', 'Batches'), ('Day', 'Days')):
+                self.assertEqual(model.term_key(one), model.term_key(many), one)
+                self.assertTrue(model.same_name(one, many), one)
+            for a, b in (('Party', 'Part'), ('Store', 'Story'), ('Status', 'State')):
+                self.assertNotEqual(model.term_key(a), model.term_key(b), a)
         finally:
             model.use_lexicon(lexicon.load('italiano'))
 

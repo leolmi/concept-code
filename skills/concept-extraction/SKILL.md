@@ -19,6 +19,7 @@ comportamento osservabile, **sempre uguale a parità di sorgenti e di decisioni*
 Riferimenti normativi, nella radice del plugin (`${CLAUDE_PLUGIN_ROOT}`, il repository `concept`):
 - definizione del linguaggio: `docs/03-language.md`;
 - ontologia del linguaggio (classi, proprietà, identificatori in inglese): `docs/07-ontology.md`;
+- parole chiave e forme delle frasi, in italiano: `tools/lexicon/it.json`;
 - metodo di estrazione: `docs/06-extraction.md`;
 - struttura dei progetti e convenzione `<nome>.concept`: `docs/02-architecture.md`.
 

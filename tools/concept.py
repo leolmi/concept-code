@@ -10,7 +10,7 @@ Uso:
                                                            (o modelli salvati con `parse --out`)
   python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
   python -I tools/concept.py mcp [<cartella>]                   server MCP: gli stessi strumenti per un'AI
-  python -I tools/concept.py lexicon [--check]                  rigenera (o confronta) il lessico
+  python -I tools/concept.py lexicon                            controlla che ogni lingua copra l'ontologia
 
 Solo libreria standard; risultati deterministici.
 """
@@ -57,18 +57,14 @@ def main(argv):
         out = args[k + 1]
         del args[k:k + 2]
     if cmd == 'lexicon':
-        built = lexicon.dumps(lexicon.build())
-        path = lexicon.path_for('it')
-        if '--check' in args:
-            saved = read_text(path) if os.path.exists(path) else ''
-            if saved != built:
-                print('il lessico non coincide con docs/07-ontology.md: rigeneralo con `concept.py lexicon`')
-                return 1
-            print('lessico allineato')
-            return 0
-        lexicon.write('it')
-        print('scritto', os.path.relpath(path))
-        return 0
+        bad = 0
+        for language, code in lexicon.LANGUAGES.items():
+            found = lexicon.problems(code)
+            bad += len(found)
+            print('%s (%s): %s' % (language, os.path.relpath(lexicon.path_for(code)), 'completo' if not found else '%d problemi' % len(found)))
+            for x in found:
+                print('  ' + x)
+        return 1 if bad else 0
     if cmd == 'parse':
         if len(args) != 1:
             print('uso: concept.py parse <progetto>')
@@ -122,6 +118,8 @@ def main(argv):
         out = out or os.path.join(args[0], 'concept-atlas.html')
         data = mappage.build(m, args[0], lexicon.load(m['language']))
         write_text(out, mappage.as_html(data))
+        if m['lexicon'] != 'it':
+            print('Attenzione: Atlas riconosce i dati solo nelle frasi italiane: qui fili e dati possono mancare.')
         print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere'
               % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps'])))
         return 0

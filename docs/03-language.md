@@ -1151,7 +1151,8 @@ stesso nome; in caso di conflitto si qualifica: `Copia (Catalogo)`.
 Le parole chiave sono localizzabili (`Ha:` / `Has:`, `Quando:` / `When:` …), come in
 Gherkin. La lingua di un programma è dichiarata nel progetto, e il programma è scritto tutto
 in quella lingua: parole chiave e termini. Ogni parola chiave corrisponde a un identificatore
-in inglese dell'[Ontologia](07-ontology.md) attraverso il lessico della lingua; i termini di
+in inglese dell'[Ontologia](07-ontology.md) attraverso il lessico della lingua, un file solo con
+parole chiave, forme delle frasi e flessioni (`tools/lexicon/`: italiano e inglese); i termini di
 dominio non si traducono mai. Due programmi in lingue
 diverse sono equivalenti se hanno la stessa interpretazione canonica.
 

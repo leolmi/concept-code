@@ -72,8 +72,11 @@ guess: every capitalized term is defined, every rejection has its message, every
 a test.
 
 > This is an English rendering of an excerpt from [examples/library](examples/library/loans.concept.md),
-> which is written in Italian. Keywords are designed to be localized, but **today the tools only
-> read Italian programs**: the English lexicon does not exist yet.
+> which is written in Italian. A program can be written in any language that has a
+> [lexicon](tools/lexicon): one file with its keywords, sentence forms and word endings, tied to the
+> language-neutral [ontology](docs/07-ontology.md). Today there are Italian and English: the same small
+> program is in [examples/hello](examples/hello/concept.md) and
+> [examples/hello-en](examples/hello-en/concept.md). Messages and Atlas are still in Italian.
 
 ## Atlas: see the program
 
@@ -88,8 +91,8 @@ software, from which screens, what each action reads and writes, and what leaves
 This is the *Limit reached* example above: the path from the librarian to the action, the rule that stops it
 and, in red, the data that rule looks at.
 
-> Like the excerpt above, the picture is an English rendering: today Atlas itself is in Italian, as are
-> the programs it reads.
+> Like the excerpt above, the picture is an English rendering: today Atlas itself is in Italian, and
+> it follows the data only in Italian programs.
 
 It answers the questions you ask before touching anything:
 
@@ -210,7 +213,7 @@ The documentation is currently in Italian.
 | [Architecture](docs/02-architecture.md) | Program, layout, profile, interpretation, release and `.concept/`, equivalence |
 | [Language (draft 0.1)](docs/03-language.md) | Lexicon, types, constructs, syntax, diagnostics |
 | [Extraction](docs/06-extraction.md) | From existing software to Concept Code: the five layers, the procedure, verification |
-| [Ontology](docs/07-ontology.md) | The metamodel: classes, properties, constraints, lexicon |
+| [Ontology](docs/07-ontology.md) | The metamodel: classes, properties, constraints |
 | [Ideas, doubts, proposals](docs/04-ideas-doubts-proposals.md) | Open questions, risks, next steps |
 | [Prior art and lessons](docs/05-prior-art.md) | Similar languages and approaches, and what they teach |
 | [Glossary](docs/glossary.md) | The terms used in the documentation |

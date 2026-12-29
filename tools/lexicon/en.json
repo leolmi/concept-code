@@ -1,0 +1,422 @@
+{
+ "language": "english",
+ "declarations": {
+  "Program": "Program",
+  "Module": "Module",
+  "Feature": "Feature",
+  "Task": "Task",
+  "Concept": "Concept",
+  "Value": "Value",
+  "Actor": "Actor",
+  "Action": "Action",
+  "Reaction": "Reaction",
+  "Procedure": "Procedure",
+  "Query": "Query",
+  "Message": "Message",
+  "ExternalSystem": "External system",
+  "ExposedService": "Exposed service",
+  "Screen": "Screen",
+  "Path": "Path",
+  "GuaranteeBlock": "Guarantees",
+  "Layout": "Layout",
+  "Window": "Window",
+  "Style": "Style",
+  "Profile": "Profile"
+ },
+ "names": {
+  "Action": "action",
+  "Actor": "actor",
+  "Attribute": "attribute",
+  "Capability": "capability",
+  "Concept": "concept",
+  "Confirmation": "confirmation",
+  "ContractFile": "contract file",
+  "Convention": "convention",
+  "Decision": "decision",
+  "Declaration": "declaration",
+  "Effect": "effect",
+  "Example": "example",
+  "ExposedService": "exposed service",
+  "ExternalSystem": "external system",
+  "Feature": "feature",
+  "Guarantee": "guarantee",
+  "GuaranteeBlock": "guarantees",
+  "History": "history",
+  "Input": "input",
+  "Layout": "layout",
+  "Material": "material",
+  "Message": "message",
+  "Module": "module",
+  "Path": "path",
+  "Precondition": "precondition",
+  "Procedure": "procedure",
+  "Profile": "profile",
+  "Program": "program",
+  "Property": "property",
+  "Query": "query",
+  "Reaction": "reaction",
+  "Region": "region",
+  "Rule": "rule",
+  "Screen": "screen",
+  "State": "state",
+  "Style": "style",
+  "Task": "task",
+  "Term": "term",
+  "Value": "value",
+  "ValueType": "value type",
+  "Window": "window"
+ },
+ "labels": {
+  "Program": {
+   "version": "Version:",
+   "languageVersion": "Language version:",
+   "language": "Language:",
+   "outOfScope": "Out of scope:",
+   "modules": "Modules:",
+   "knownLayouts": "Known layouts:",
+   "knownProfiles": "Known profiles:",
+   "conventions": "Conventions:",
+   "guarantees": "Guarantees:",
+   "intent": "## Intent"
+  },
+  "Module": {
+   "uses": "Uses:",
+   "rules": "Rules:",
+   "examples": "## Examples"
+  },
+  "Feature": {
+   "queries": "Consults:",
+   "actions": "Actions:",
+   "reactions": "Reactions:",
+   "services": "Services:"
+  },
+  "Task": {
+   "for": "For:",
+   "result": "Result:",
+   "queries": "Consults:",
+   "actions": "Actions:",
+   "reactions": "Reactions:"
+  },
+  "Concept": {
+   "attributes": "Has:",
+   "identifiedBy": "Identified by:",
+   "specializes": "Is a:",
+   "rules": "Rules:",
+   "states": "States:",
+   "initialState": "Initial state:",
+   "finalStates": "Final states:",
+   "history": "History:",
+   "custodian": "Held by:",
+   "properties": "Properties:",
+   "examples": "## Examples"
+  },
+  "Value": {
+   "attributes": "Has:"
+  },
+  "Actor": {
+   "is": "Is:",
+   "specializes": "Is a:",
+   "sees": "Sees:"
+  },
+  "Action": {
+   "who": "Who:",
+   "requires": "Requires:",
+   "when": "When:",
+   "effects": "Effect:",
+   "returns": "Returns:",
+   "examples": "## Examples"
+  },
+  "Reaction": {
+   "trigger": "When:",
+   "effects": "Effect:",
+   "forEach": "For each …:"
+  },
+  "Procedure": {
+   "receives": "Receives:",
+   "returns": "Returns:",
+   "steps": "Steps:"
+  },
+  "Query": {
+   "who": "Who:",
+   "receives": "Receives:",
+   "lists": "Lists:",
+   "orderedBy": "Ordered by:",
+   "forEach": "For each:"
+  },
+  "Message": {
+   "subject": "Subject:",
+   "text": "Text:"
+  },
+  "ExternalSystem": {
+   "capabilities": "Can do:",
+   "onNoResponse": "If there is no response:",
+   "contract": "Contract:",
+   "onOutcome": "If <outcome>:"
+  },
+  "ExposedService": {
+   "for": "For:",
+   "receives": "Receives:",
+   "responds": "Responds:",
+   "contract": "Contract:"
+  },
+  "Screen": {
+   "for": "For:",
+   "about": "About:",
+   "initial": "Initial:",
+   "shows": "Shows:",
+   "allows": "Allows:",
+   "remembers": "Remembers:"
+  },
+  "Path": {
+   "for": "For:",
+   "steps": "Steps:",
+   "canGoBack": "Can go back:",
+   "onAbandon": "If abandoned:",
+   "onComplete": "On completion:"
+  },
+  "Layout": {
+   "program": "Program:",
+   "intent": "Intent:",
+   "devices": "Devices:",
+   "style": "Style:",
+   "windows": "Windows:",
+   "materials": "Materials:"
+  },
+  "Window": {
+   "appliesTo": "Applies to:",
+   "arrangement": "Arrangement:"
+  },
+  "Style": {
+   "colors": "Colors:",
+   "fonts": "Fonts:",
+   "shapes": "Shapes:",
+   "density": "Density:",
+   "icons": "Icons:",
+   "tone": "Tone of the texts:",
+   "accessibility": "Accessibility:"
+  },
+  "Profile": {
+   "program": "Program:",
+   "users": "Users:",
+   "data": "Data:",
+   "runsOn": "Runs on:",
+   "devices": "Devices:",
+   "availability": "Availability:",
+   "responseTimes": "Response times:",
+   "constraints": "Constraints:",
+   "imposedTechnologies": "Imposed technologies:",
+   "bindings": "Bindings:",
+   "norms": "Norms:",
+   "priorities": "Priorities:",
+   "maintenanceTeam": "Maintenance team:"
+  },
+  "Capability": {
+   "outcomes": "Outcomes:"
+  },
+  "Example": {
+   "given": "Given:",
+   "when": "When:",
+   "then": "Then:"
+  }
+ },
+ "words": {
+  "Action": {
+   "anyone": ["anyone"],
+   "performer": ["who performs"]
+  },
+  "Attribute": {
+   "atMostOne": ["at most one"],
+   "oneOrMore": ["one or more"],
+   "zeroOrMore": ["zero or more"],
+   "twoOrMore": ["two or more"],
+   "range": ["from <N> to <M>"],
+   "optional": ["optional"],
+   "unique": ["unique"],
+   "assignedBySystem": ["assigned by the system"],
+   "format": ["format"],
+   "partOf": ["that are part", "that is part"],
+   "aliases": ["also known as"],
+   "plural": ["plural:"]
+  },
+  "Confirmation": {
+   "withConfirmation": ["with confirmation"],
+   "withWarnings": ["with confirmation of the warnings"],
+   "withChoices": ["with the choices"],
+   "if": ["if"]
+  },
+  "Convention": {
+   "timeZone": ["Time zone"],
+   "calendar": ["Calendar"],
+   "currency": ["Currency"],
+   "amountRounding": ["Amount rounding"],
+   "defaultTextLength": ["Texts without a declared length"],
+   "textComparison": ["Text comparison"],
+   "unavailableActions": ["Unavailable actions on screens"],
+   "interfaceLanguages": ["Interface languages"],
+   "unsavedChanges": ["Leaving with unsaved changes"],
+   "alwaysAvailableCommands": ["Always available commands"]
+  },
+  "Diagnostic": {
+   "pronoun": ["it", "its", "they", "them", "their", "he", "him", "his", "she", "her"],
+   "vagueWord": ["often", "quickly", "approximately", "roughly", "many", "several", "usually", "if possible", "possibly"],
+   "rangeStart": ["between"],
+   "rangeJoin": ["and"],
+   "rangeBound": ["(inclusive)", "(exclusive)"],
+   "ruleVerb": ["must", "cannot", "can not", "may not"],
+   "dayUnit": ["days"],
+   "amountWord": ["amount", "amounts"]
+  },
+  "Effect": {
+   "request": ["is asked", "are asked"],
+   "expect": ["the expectation is that"],
+   "create": ["is created", "are created"],
+   "delete": ["is deleted", "are deleted"],
+   "send": ["is sent", "are sent"],
+   "record": ["is recorded", "are recorded"],
+   "add": ["is added", "are added"],
+   "remove": ["is removed", "are removed"],
+   "set": ["becomes", "become"],
+   "increase": ["increases by", "increase by"],
+   "decrease": ["decreases by", "decrease by"]
+  },
+  "Example": {
+   "sameAs": ["as in"],
+   "andAlso": ["and also:"],
+   "executes": ["performs"],
+   "rejected": ["rejected"],
+   "returned": ["returns"]
+  },
+  "Grammar": {
+   "indefiniteArticle": ["a", "an"],
+   "definiteArticle": ["the"],
+   "of": ["to"],
+   "ofArticle": ["of", "of the"],
+   "toArticle": ["to the"],
+   "and": ["and"],
+   "with": ["with"],
+   "every": ["every"],
+   "new": ["new"],
+   "as": ["as"],
+   "yes": ["yes"],
+   "period": ["the period from <A> to <B>"],
+   "overlaps": ["overlaps", "overlap"],
+   "contains": ["contains"],
+   "within": ["is within the period"],
+   "inflectionEnding": ["ies>y", "sses>ss", "ss>ss", "us>us", "xes>x", "ches>ch", "shes>sh", "s>"],
+   "stemDrop": [],
+   "pluralEnding": [">s", ">es", "y>ies"]
+  },
+  "Input": {
+   "alias": ["called"]
+  },
+  "Precondition": {
+   "otherwise": ["otherwise"]
+  },
+  "Procedure": {
+   "let": ["Let"]
+  },
+  "Program": {
+   "readingSection": ["Reading"],
+   "rulesSection": ["Project rules"]
+  },
+  "Query": {
+   "unordered": ["in no guaranteed order"]
+  },
+  "Reaction": {
+   "scheduleUnit": ["day", "week", "month"]
+  },
+  "Region": {
+   "header": ["header"],
+   "mainArea": ["main area"],
+   "sideColumn": ["side column"],
+   "footer": ["footer"],
+   "toolbar": ["toolbar"],
+   "navigationBar": ["navigation bar"],
+   "half": ["half"],
+   "oneThird": ["one third"],
+   "twoThirds": ["two thirds"],
+   "oneQuarter": ["one quarter"],
+   "fullWidth": ["full width"],
+   "narrowScreens": ["on narrow screens:"],
+   "wideScreens": ["on wide screens:"]
+  },
+  "Rule": {
+   "copula": ["is", "are"],
+   "when": ["when"],
+   "constraint": ["must", "cannot", "can not", "may not", "is never", "are never", "always"],
+   "change": ["changes", "change"],
+   "expectation": ["the expectation is that"]
+  },
+  "Screen": {
+   "navigate": ["go to", "go to the", "go back to", "go back to the"]
+  },
+  "ValueType": {
+   "text": ["text"],
+   "longText": ["long text"],
+   "integer": ["whole number"],
+   "decimal": ["decimal number"],
+   "amount": ["amount"],
+   "percentage": ["percentage"],
+   "quantity": ["quantity in <unit>"],
+   "date": ["date"],
+   "time": ["time"],
+   "instant": ["moment"],
+   "duration": ["duration"],
+   "boolean": ["yes/no"],
+   "document": ["document"],
+   "image": ["image"],
+   "choice": ["one of: …"]
+  },
+  "Window": {
+   "allScreens": ["all screens"],
+   "screensWithAbout": ["the screens with"]
+  }
+ },
+ "forms": {
+  "Attribute": {
+   "unique": ["unique within X"],
+   "rejectionMessage": ["…, otherwise \"…\""],
+   "format": ["format \"…\""],
+   "partOf": ["that are part of the X"]
+  },
+  "Confirmation": {
+   "text": ["with confirmation \"…\", if …"],
+   "warnings": ["with confirmation of the warnings:"],
+   "choices": ["with the choices \"…\" and \"…\""]
+  },
+  "Effect": {
+   "Create": ["a X is created with …"],
+   "Delete": ["… is deleted"],
+   "Set": ["the X of the Y becomes …"],
+   "Increase": ["increases by"],
+   "Decrease": ["decreases by"],
+   "Add": ["is added to"],
+   "Remove": ["is removed from"],
+   "Send": ["the message M is sent to <recipient>, through <External system>"],
+   "Record": ["… is recorded"],
+   "Request": ["the <External system> is asked to <capability> with …"],
+   "Expect": ["the expectation is that …"]
+  },
+  "Example": {
+   "givenFrom": ["Given: as in \"<name>\"", "Given: as in \"<name>\", and also:"]
+  },
+  "ExposedService": {
+   "contract": ["Contract: binding, according to <file>"]
+  },
+  "Input": {
+   "alias": ["called X"]
+  },
+  "Reaction": {
+   "schedule": ["Every day at …", "Every N minutes"]
+  },
+  "Rule": {
+   "Derivation": ["X is <expression>"],
+   "NamedCondition": ["a X is <adjective> when <condition>"],
+   "Constraint": ["X must …", "X cannot …", "… cannot change after creation"],
+   "Expectation": ["The expectation is that …"]
+  },
+  "Term": {
+   "plural": ["(plural: …)"]
+  }
+ }
+}

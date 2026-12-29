@@ -11,7 +11,7 @@ python -I tools/concept.py atlas <progetto> [--out <file>]      mappa da esplora
 python -I tools/concept.py atlas <progetto> --open              ... accesa: apre i file con il programma predefinito
 python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
 python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
-python -I tools/concept.py lexicon [--check]                  rigenera (o confronta) il lessico
+python -I tools/concept.py lexicon                            controlla che ogni lingua copra l'ontologia
 python -I tools/tests/run.py                             test
 ```
 
@@ -19,7 +19,7 @@ python -I tools/tests/run.py                             test
 
 | Parte | File | Che cosa fa |
 |---|---|---|
-| Lessico | `conceptlib/lexicon.py`, `lexicon/it.json` | Ricava dalle tabelle di `docs/07-ontology.md` le parole chiave di una lingua e le lega agli identificatori dell'ontologia, compresi gli insiemi chiusi delle tabelle **Valore** (convenzioni, tipi di valore, parole della diagnostica). Non si scrive a mano: `concept.py lexicon` lo rigenera, il test controlla che sia allineato. |
+| Lessico | `conceptlib/lexicon.py`, `lexicon/<codice>.json` | Un file per lingua (oggi `it` e `en`), scritto a mano: parole chiave, forme delle frasi e flessioni, legate agli identificatori di `docs/07-ontology.md`. Per aggiungere una lingua basta il suo file. `concept.py lexicon`, e un test, controllano che ogni lingua copra tutti gli identificatori e non ne inventi. |
 | Parser strutturale | `conceptlib/structure.py` | File → dichiarazioni → sezioni → clausole → voci, esempi e tabelle, con file e riga d'origine. Un'etichetta di un'altra classe, o quasi uguale a una nota, resta come clausola sconosciuta (ERR11). |
 | Livello semantico | `conceptlib/model.py` | Termini definiti e riferimenti; attributi; tipo di regole ed effetti dalla forma della frase; messaggi di rifiuto; esempi (tabelle di casi, `come in`); voci di `Permette:`; dati del programma. Le condizioni restano testo: le interpreta l'AI, in `concept.lock`. |
 | Controllo | `conceptlib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. In fondo al testo, il perché di ogni codice trovato, una volta sola; nel JSON, `why`. |
@@ -51,8 +51,8 @@ concetto; per le altre forme di `Quando:` non segnala niente.
 Il controllo confronta identificatori (`timeZone`, `amount`) e prende dal lessico ogni parola
 che cerca nel testo (pronomi, parole vaghe, intervalli): nessuna parola di una lingua è
 scritta nel codice. Lo stesso vale per il parser: articoli, cardinalità, qualificatori, forme
-di regole ed effetti, parole degli esempi e desinenze vengono dalle tabelle Valore
-dell'ontologia (§12 Grammatica e le tabelle delle classi). Restano in italiano solo i messaggi.
+di regole ed effetti, parole degli esempi e desinenze vengono dal file della lingua (`words`), con gli
+identificatori delle tabelle Valore dell'ontologia. Fa eccezione `dataflow.py` (vedi Atlas). Restano in italiano solo i messaggi.
 `tests/fixtures/defects` ha un difetto per ogni codice.
 
 ## Indice
