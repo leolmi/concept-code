@@ -245,7 +245,7 @@ The idea of describing software without its technology is as old as computing: C
 executable UML all tried. Something was missing to bridge the gap between the description and the
 code. Now it exists: an AI that **reads** natural language, **writes** code on any stack and
 **verifies** the result. Concept Code is the language that gives it an unambiguous text to start from.
-Lessons and differences are in [Prior art](docs/05-prior-art.md).
+Lessons and differences are in [Prior art](docs/en/05-prior-art.md).
 
 ## Status
 
@@ -295,17 +295,17 @@ see what you selected in Atlas, the map you open with `concept atlas <project> -
 
 ## Documentation
 
-The documentation is currently in Italian.
+Vision, architecture and prior art are in English; the other documents are in Italian for now.
 
 | Document | Contents |
 |---|---|
-| [Vision and principles](docs/01-vision.md) | What Concept Code is, why, and the principles that guide it |
-| [Architecture](docs/02-architecture.md) | Program, layout, profile, interpretation, release and `.concept/`, equivalence |
+| [Vision and principles](docs/en/01-vision.md) ([Italian](docs/01-vision.md)) | What Concept Code is, why, and the principles that guide it |
+| [Architecture](docs/en/02-architecture.md) ([Italian](docs/02-architecture.md)) | Program, layout, profile, interpretation, release and `.concept/`, equivalence |
 | [Language (draft 0.1)](docs/03-language.md) | Lexicon, types, constructs, syntax, diagnostics |
 | [Extraction](docs/06-extraction.md) | From existing software to Concept Code: the five layers, the procedure, verification |
 | [Ontology](docs/07-ontology.md) | The metamodel: classes, properties, constraints |
 | [Ideas, doubts, proposals](docs/04-ideas-doubts-proposals.md) | Open questions, risks, next steps |
-| [Prior art and lessons](docs/05-prior-art.md) | Similar languages and approaches, and what they teach |
+| [Prior art and lessons](docs/en/05-prior-art.md) ([Italian](docs/05-prior-art.md)) | Similar languages and approaches, and what they teach |
 | [Glossary](docs/glossary.md) | The terms used in the documentation |
 
 ## Get involved
