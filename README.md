@@ -159,6 +159,10 @@ The plugin has no version number: every commit is a new version, so an update al
 Python 3 is required (standard library only). Every time a `.concept.md` file is written, the plugin
 runs the checker and reports that file's errors to the AI.
 
+The plugin also starts an MCP server (`concept mcp`), so the AI can check, read and compare the program and
+see what you selected in Atlas, the map you open with `concept atlas <project> --open`. If Python is not called
+`python` on your system, set `CONCEPT_PYTHON` (for example to `python3`).
+
 | Skill | What it is for |
 |---|---|
 | [concept-new](skills/concept-new/SKILL.md) | create a Concept Code project from scratch by interviewing the user |

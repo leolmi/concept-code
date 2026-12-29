@@ -22,9 +22,9 @@ class HookTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = os.path.join(self.tmp.name, 'hello')
-        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('concept-map.html'))
+        shutil.copytree(HELLO, self.root, ignore=shutil.ignore_patterns('concept-atlas.html'))
         self.concept = os.path.join(self.root, 'concept.md')
-        self.map = os.path.join(self.root, 'concept-map.html')
+        self.map = os.path.join(self.root, 'concept-atlas.html')
 
     def fire(self, path):
         r = subprocess.run([sys.executable, '-I', HOOK], input=json.dumps({'tool_input': {'file_path': path}}),
@@ -39,7 +39,7 @@ class HookTest(unittest.TestCase):
     def test_existing_map_is_refreshed_silently(self):
         write_text(self.map, 'vecchia')
         self.assertEqual(self.fire(self.concept), '')
-        self.assertIn('<title>Mappa di Saluti', read_text(self.map))
+        self.assertIn('<title>Atlas di Saluti', read_text(self.map))
 
     def test_other_files_leave_the_map_alone(self):
         write_text(self.map, 'vecchia')

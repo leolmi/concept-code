@@ -37,11 +37,15 @@ stesso ingresso, stessa uscita.
 | `<concept> index <progetto> --md` | Per orientarsi: gruppi, elementi con file e righe, termini con definizioni e usi |
 | `<concept> index <progetto>` | Lo stesso in JSON, per cercare chi usa un elemento (`usedBy`) o dove si usa un termine (`usedAt`) |
 | `<concept> check <progetto>` | Dopo ogni insieme di modifiche: errori (ERR), avvisi (WRN, INT), formato (FMT) |
-| `<concept> map <progetto>` | Per far esplorare il programma a una persona: scrive `concept-map.html`, da aprire nel browser, con lo schema di tutto il programma, la strada di ogni esempio e che cosa rivedere se si modifica un elemento. Se c'è già, il plugin la rigenera dopo ogni scrittura; va rilanciato solo dopo modifiche a mano o da terminale |
-| `<concept> map <progetto> --open` | Per una persona che vuole passare dalla mappa ai file: apre la mappa nel browser e un clic su `file:riga` apre il file con il suo programma predefinito. Resta acceso fino a Ctrl+C: lo lancia la persona nel suo terminale, oppure si lancia in background |
+| `<concept> atlas <progetto>` | Per far esplorare il programma a una persona: scrive `concept-atlas.html`, da aprire nel browser, con lo schema di tutto il programma, la strada di ogni esempio e che cosa rivedere se si modifica un elemento. Se c'è già, il plugin la rigenera dopo ogni scrittura; va rilanciato solo dopo modifiche a mano o da terminale |
+| `<concept> atlas <progetto> --open` | Per una persona che vuole passare da Atlas ai file: apre Atlas nel browser e un clic su `file:riga` apre il file con il suo programma predefinito. Resta acceso fino a Ctrl+C: lo lancia la persona nel suo terminale, oppure si lancia in background |
 | `<concept> diff <progetto> --from <revisione>` | Che cosa è cambiato rispetto a una revisione git, per elemento e per clausola |
 | `<concept> diff <vecchio> <nuovo>` | Lo stesso fra due cartelle |
 | `<concept> parse <progetto>` | Il modello completo in JSON, quando serve un dettaglio che l'indice non dà |
+
+Se ci sono gli strumenti MCP `concept` (`check`, `explain`, `read`, `impact`, `diff`, `current_selection`) si usano al posto dei
+comandi corrispondenti. Quando la persona dice "questo", "questa segnalazione" o "le segnalazioni scelte" si chiama per primo
+`current_selection`: dice che cosa ha scelto in Atlas.
 
 Con `--md` l'uscita è una pagina da leggere; senza, è JSON.
 

@@ -4,5 +4,11 @@
   "author": { "name": "leolmi" },
   "repository": "https://github.com/leolmi/concept-code",
   "license": "Apache-2.0",
-  "keywords": ["concept", "concept-code", "specification", "controlled-natural-language"]
+  "keywords": ["concept", "concept-code", "specification", "controlled-natural-language"],
+  "mcpServers": {
+    "concept": {
+      "command": "${CONCEPT_PYTHON:-python}",
+      "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/tools/concept.py", "mcp"]
+    }
+  }
 }

@@ -7,9 +7,11 @@
 - [ ] Provare il nuovo ordine di `concept-new` con un'intervista intera. Provato solo il passo 8, su
       `examples/carpool/`: sette voci in `draft/tasks.md`, tutte risolte nella 0.2.
 - [x] Funzionalità e Compiti nel linguaggio (03 §11.4, B22 e B21) al posto di `draft/map.md`: strumenti,
-      mappa (`concept map`), skill, `features.concept.md` in `examples/carpool/` e `examples/library/`.
-- [x] Rigenerazione automatica della mappa: la fa l'hook, se `concept-map.html` esiste.
-- [x] Mappa nuova: tutto il programma come uno schema, con i dati, la strada degli esempi e che cosa rivedere.
+      mappa (`concept atlas`), skill, `features.concept.md` in `examples/carpool/` e `examples/library/`.
+- [x] Rigenerazione automatica della mappa: la fa l'hook, se `concept-atlas.html` esiste.
+- [x] Server MCP (`concept mcp`): gli strumenti per ogni AI, e le segnalazioni scelte in Atlas passate in blocco.
+- [ ] Server MCP: lo strumento per scrivere, per le AI che non modificano i file da sole.
+- [x] Atlas, la mappa nuova: tutto il programma come uno schema, con i dati, la strada degli esempi e che cosa rivedere.
 - [ ] Le navigazioni scritte per esteso (`andare a Scheda socio del Socio di ciascun Prestito`) non danno un
       cammino in `conceptlib/map.py`, che può segnalare irraggiungibile un'azione che non lo è; lo schema le riconosce già.
 - [ ] Forme delle frasi di `conceptlib/dataflow.py` nel lessico: oggi sono solo italiane.

@@ -4,11 +4,12 @@ Uso:
   python -I tools/concept.py parse <progetto> [--out <file>]   modello dell'ontologia in JSON
   python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato (ERR, WRN, INT, FMT)
   python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
-  python -I tools/concept.py map <progetto> [--out <file>]      mappa da esplorare nel browser (concept-map.html)
-  python -I tools/concept.py map <progetto> --open              ... accesa: apre i file con il programma predefinito
+  python -I tools/concept.py atlas <progetto> [--out <file>]      il programma da esplorare nel browser (concept-atlas.html)
+  python -I tools/concept.py atlas <progetto> --open              ... accesa: apre i file con il programma predefinito
   python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
                                                            (o modelli salvati con `parse --out`)
   python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
+  python -I tools/concept.py mcp [<cartella>]                   server MCP: gli stessi strumenti per un'AI
   python -I tools/concept.py lexicon [--check]                  rigenera (o confronta) il lessico
 
 Solo libreria standard; risultati deterministici.
@@ -20,7 +21,7 @@ import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from conceptlib import check, diff, index, lexicon, live, mappage, model  # noqa: E402
+from conceptlib import check, diff, index, lexicon, live, mappage, mcp, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 
@@ -98,29 +99,37 @@ def main(argv):
         else:
             _emit(json.dumps(ix, ensure_ascii=False, indent=1) + '\n', out)
         return 0
-    if cmd == 'map':
+    if cmd in ('atlas', 'map'):  # `map`: il nome di prima
         lit = '--open' in args
         args = [a for a in args if a != '--open']
         if len(args) != 1:
-            print('uso: concept.py map <progetto> [--out <file>] | concept.py map <progetto> --open')
+            print('uso: concept.py atlas <progetto> [--out <file>] | concept.py atlas <progetto> --open')
             return 2
         if lit:
             server, url = live.server(args[0])
-            print('mappa accesa: %s\nCtrl+C per spegnerla' % url, flush=True)
+            print('Atlas acceso: %s\nCtrl+C per spegnerla' % url, flush=True)
+            live.announce(args[0], url)
             webbrowser.open(url)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
                 pass
             finally:
+                live.withdraw(args[0], url)
                 server.server_close()
             return 0
         m = model.parse_project(args[0])
-        out = out or os.path.join(args[0], 'concept-map.html')
+        out = out or os.path.join(args[0], 'concept-atlas.html')
         data = mappage.build(m, args[0], lexicon.load(m['language']))
         write_text(out, mappage.as_html(data))
         print('scritto %s: %d elementi, %d dati, %d esempi, %d punti da rivedere'
               % (out, len(data['nodes']), len(data['data']), len(data['examples']), len(data['gaps'])))
+        return 0
+    if cmd == 'mcp':
+        if len(args) > 1:
+            print('uso: concept.py mcp [<cartella>]')
+            return 2
+        mcp.serve(args[0] if args else os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd())
         return 0
     if cmd == 'diff':
         md = '--md' in args

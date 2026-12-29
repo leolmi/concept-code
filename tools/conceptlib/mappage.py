@@ -248,7 +248,7 @@ def build(m, root, lex):
 
 
 def as_html(data, live=False):
-    """`live`: la pagina la dà `concept map --open`, che sa aprire i file (live.py)."""
+    """`live`: la pagina la dà `concept atlas --open`, che sa aprire i file (live.py)."""
     blob = json.dumps(dict(data, live=live), ensure_ascii=False, separators=(',', ':'))
     blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     title = str(data['name'] or 'Programma Concept Code').replace('&', '&amp;').replace('<', '&lt;')

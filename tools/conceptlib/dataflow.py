@@ -171,7 +171,7 @@ def key_id(k):
 
 
 def build(m, d):
-    """`d`: i dati di `concept map`. Restituisce i dati e gli usi: chi, quale dato, come, dove è scritto."""
+    """`d`: i dati di `concept atlas`. Restituisce i dati e gli usi: chi, quale dato, come, dove è scritto."""
     D = Data(m)
     uses = []
 

@@ -24,6 +24,7 @@ import re
 
 from . import facts
 from .model import CITES, READING, parse_attribute, rejected_message, term_key, texts_of
+from .why import WHY
 
 SEVERITY = {'ERR': 'error', 'WRN': 'warning', 'INT': 'warning', 'FMT': 'format'}
 
@@ -106,7 +107,7 @@ class Report:
 
     def add(self, code, file, line, message, element=None):
         self.items.append({'code': code, 'severity': SEVERITY[code[:3]], 'file': file, 'line': line,
-                           'message': message, 'element': element})
+                           'message': message, 'why': WHY[code][0], 'element': element})
 
     def sorted(self):
         seen, out = set(), []
@@ -630,6 +631,8 @@ def as_text(findings):
     for f in findings:
         where = '%s:%s' % (f['file'], f['line']) if f['line'] else f['file']
         lines.append('%s %s %s' % (where, f['code'], f['message']))
+    if findings:
+        lines += ['', 'Perché:'] + ['%s %s' % (c, WHY[c][0]) for c in sorted({f['code'] for f in findings})] + ['']
     counts = {}
     for f in findings:
         counts[f['severity']] = counts.get(f['severity'], 0) + 1

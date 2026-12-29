@@ -1,4 +1,4 @@
-"""Test della mappa accesa (`concept map --open`): `python -I tools/tests/run.py`."""
+"""Test della mappa accesa (`concept atlas --open`): `python -I tools/tests/run.py`."""
 import http.client
 import json
 import os
@@ -38,7 +38,7 @@ class ServerTest(unittest.TestCase):
     def test_page(self):
         status, html = self.ask('GET', self.base)
         self.assertEqual(status, 200)
-        self.assertIn('<title>Mappa di Saluti</title>', html)
+        self.assertIn('<title>Atlas di Saluti</title>', html)
         self.assertIn('"live":true', html)
 
     def test_opens_a_file_of_the_program(self):

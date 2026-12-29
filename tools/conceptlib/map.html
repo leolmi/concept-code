@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mappa di %TITLE%</title>
+<title>Atlas di %TITLE%</title>
 <style>
 :root{color-scheme:light;
 --bg:light-dark(#fff,#1e1e1e);--ink:light-dark(#1f1f1f,#d4d4d4);--soft:light-dark(#616161,#9d9d9d);
@@ -87,6 +87,8 @@ aside button.src{padding:0;border:0;background:none;color:var(--soft);font:11.5p
 .code.ERR{background:#c42b1c;color:#fff}.code.WRN,.code.INT{background:#ffc94d;color:#1f1f1f}
 aside li.issue{padding:6px 0}aside li.issue p{margin:2px 0 0}aside h3 b{color:var(--ink)}
 aside details{margin:4px 0}aside details p{margin:6px 0}
+.ai{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0}.ai button{height:24px;padding:0 10px;border:0;border-radius:3px;font:inherit;font-size:12px;background:var(--link);color:light-dark(#fff,#111);cursor:pointer}.ai button:disabled{opacity:.45;cursor:default}.issues input{vertical-align:middle;margin:0 6px 0 0}
+aside li.picked{box-shadow:-8px 0 0 -5px var(--link)}aside .why{margin:2px 0}aside .why summary{color:var(--soft)}aside .why summary:hover{color:var(--link)}aside li.issue .why p{margin:2px 0 4px 14px}
 /* dove un esempio si ferma */
 .w.bad{--c:var(--no)}.card.halt{--c:var(--no)}.card.halt .l1 span,.card.halt .l2 p.bad{color:var(--no);font-weight:600}.card.halt .l1 span{font-size:.8em}.row.bad{background:color-mix(in srgb,var(--no) 22%,var(--bg))}
 aside li.off{color:var(--soft)}aside li button.go.at{color:var(--ink)}aside table{border-collapse:collapse;font-size:12px}aside th,aside td{text-align:left;padding:2px 8px 2px 0;border-bottom:1px solid var(--line)}
@@ -477,9 +479,37 @@ let step = history.state?.i ?? 0, last = step, here = null, quiet = false
 const cams = [], tops = [], leave = () => { cams[step] = aim ?? [k, tx, ty]; tops[step] = $('panel').scrollTop } // vista e punto del pannello
 function mark(key) {
   /* da chiamare prima di spostare la vista: qui si ricorda quella che si lascia */
+  tell(key)
   if (quiet || key === here) return
   leave(); last = ++step; cams.length = step; here = key
   history.pushState({i: step}, '', '#' + encodeURIComponent(key)); arrows()
+}
+/* a mappa accesa, che cosa si sta guardando: il server MCP lo riferisce all'AI */
+let gaze = {key: ''}, telling = 0
+function tell(key, issue) {
+  if (!D.live) return
+  gaze = {key, issue}
+  if (!telling) telling = setTimeout(() => { telling = 0; post(JSON.stringify(seen())) }, 50) // dopo che il pannello è cambiato
+}
+const post = body => fetch('seen', {method: 'POST', body}).catch(() => {})
+function seen() {
+  const {key, issue} = gaze, b = any.get(key), P = $('panel'), words = s => [...P.querySelectorAll(s)].map(x => x.textContent)
+  const o = {key, title: [...words('.kind').slice(0, 1), ...words('h2')].join(': ').slice(0, 400)}
+  const put = (element, x) => { if (element) o.element = element; if (x?.file) { o.file = x.file; o.line = x.line } }
+  if (b) put(home.get(b.concept ?? key), b)
+  else if (E[key]) put(key, E[key])
+  else if (key.startsWith('cambia:')) { const [i, line] = key.slice(7).split('@'); put(i, line ? {file: E[i].file, line: +line} : E[i]) }
+  else if (key.startsWith('testo:')) { const c = key.lastIndexOf(':'), file = key.slice(6, c), line = +key.slice(c + 1); put(within(file, line), {file, line}) }
+  else if (key.startsWith('ex:')) { const x = EX[key.split(':')[1]]; put(home.get(x?.part), x) }
+  else if (key.startsWith('compito:')) put(home.get(key), E[home.get(key)])
+  const card = g => ({text: g.text, file: g.file, line: g.line, element: g.element})
+  if (issue) o.issue = card(issue)
+  o.issues = D.gaps.filter(g => chosen.has(g)).map(card)
+  return o
+}
+if (D.live) {
+  addEventListener('focus', () => tell(gaze.key, gaze.issue)) // con più pagine aperte vale quella davanti
+  addEventListener('pagehide', () => navigator.sendBeacon('seen', '{}'))
 }
 function arrows() { $('back').disabled = step === 0; $('ahead').disabled = step >= last }
 function open(key) {
@@ -504,12 +534,12 @@ addEventListener('popstate', e => {
 $('home').onclick = () => { clear(); fly(ALL) }; $('back').onclick = () => history.back(); $('ahead').onclick = () => history.forward()
 
 /* ---------- pannello */
-/* file e riga: mostra il brano; se la mappa è accesa (concept map --open) apre anche il file, col programma predefinito */
+/* file e riga: mostra il brano; se la mappa è accesa (concept atlas --open) apre anche il file, col programma predefinito */
 const at = o => o.file ? `<button class="src" data-go="testo:${esc(o.file)}:${o.line}" data-file="${esc(o.file)}" title="${D.live ? 'Apre il file con il tuo programma' : 'Mostra il testo'}">${esc(o.file)}:${o.line}</button>` : ''
 async function openFile(file) {
   const say = (t, bad) => { const p = $('said'); if (p) { p.textContent = t; p.classList.toggle('no', !!bad) } }
   try { const a = await fetch('open', {method: 'POST', body: JSON.stringify({file})}); a.ok ? say('File aperto con il tuo programma.') : say(await a.text(), true) }
-  catch { say('La mappa non è più accesa: rilancia concept map --open.', true) }
+  catch { say('Atlas non è più acceso: rilancia concept atlas --open.', true) }
 }
 const go = i => `<button class="go" data-go="${esc(i)}">${esc(nameOf(i))}</button>`
 const means = a => (a ?? []).map(c => `<small>${esc(c.text)}</small>`).join('')
@@ -566,15 +596,39 @@ function changes(b) {
   if (b.col === 'datum') { const i = Object.keys(E).find(i => (E[i].file ?? any.get(E[i].to)?.file) === b.file && E[i].rules.some(r => r.line === b.line)); return b.derived && i ? `cambia:${i}@${b.line}` : '' }
   const i = home.get(b.id), e = E[i]; return e && (e.usedBy.length || e.rules.length) ? 'cambia:' + i : ''
 }
-const gapli = g => { const c = codeOf(g); return `<li class="issue">${c ? `<span class="code ${c[1]}">${c[0]}</span>` : ''}${g.element && E[g.element] ? go(place(g.element)) : ''}<p>${esc(c ? g.text.slice(c[0].length + 2) : g.text)}</p>${at(g)}</li>` }
+/* le segnalazioni da passare all'AI: una, più d'una, un gruppo o tutte */
+const chosen = new Set()
+const issues = (t, list) => !list.length ? '' : `<div class="issues"><h3><label><input type="checkbox" class="all" data-of="${list.map(g => D.gaps.indexOf(g))}"> ${t} <b>${list.length}</b></label></h3><ul>${list.map(gapli).join('')}</ul></div>`
+const forAI = '<div class="ai"><button data-copy></button><span class="kind" role="status"></span></div>'
+function picks() {
+  /* allinea le caselle e il pulsante a ciò che è scelto */
+  const P = $('panel')
+  P.querySelectorAll('li.issue').forEach(li => li.querySelector('.pick').checked = chosen.has(D.gaps[li.dataset.gap]))
+  P.querySelectorAll('.all').forEach(x => { const a = x.dataset.of.split(',').map(i => D.gaps[i]), n = a.filter(g => chosen.has(g)).length; x.checked = n === a.length; x.indeterminate = n > 0 && n < a.length })
+  P.querySelectorAll('.ai').forEach(x => {
+    x.firstChild.disabled = !chosen.size; x.firstChild.textContent = chosen.size ? `Copia per l’AI (${chosen.size})` : 'Copia per l’AI'
+    x.lastChild.textContent = !chosen.size ? 'Scegli una o più segnalazioni.' : D.live ? 'L’AI collegata le vede già: chiedile di lavorarle.' : ''
+  })
+}
+const brief = list => `Programma Concept Code «${D.name}»: ${plural(list.length, 'segnalazione', 'segnalazioni')} da lavorare. Correggi il programma nei file indicati, poi ripeti il controllo.\n\n`
+  + list.map((g, n) => `${n + 1}. ${g.file}${g.line ? ':' + g.line : ''} ${g.text}${E[g.element] ? ` [${E[g.element].name}]` : ''}\n   Perché: ${g.why}\n   Che cosa fare: ${g.more}`).join('\n\n') + '\n'
+const mend = i => GAPS.has(i) ? issues('Da rivedere', GAPS.get(i)) + forAI : ''
+async function copyPicks(b) {
+  const t = brief(D.gaps.filter(g => chosen.has(g))), say = x => b.nextElementSibling.textContent = x
+  try { await navigator.clipboard.writeText(t) }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) return say('Il browser non ha permesso di copiare.') }
+  say('Copiato: incollalo nella conversazione con l’AI.')
+}
+const gapli = g => { const c = codeOf(g); return `<li class="issue" data-gap="${D.gaps.indexOf(g)}"><input type="checkbox" class="pick" aria-label="Scegli per l’AI"${chosen.has(g) ? ' checked' : ''}>${c ? `<span class="code ${c[1]}">${c[0]}</span>` : ''}${g.element && E[g.element] ? go(place(g.element)) : ''}<p>${esc(c ? g.text.slice(c[0].length + 2) : g.text)}</p><details class="why"><summary>${esc(g.why)}</summary><p>${esc(g.more)}</p></details>${at(g)}</li>` }
+const within = (file, line) => Object.keys(E).filter(i => E[i].file === file && E[i].line <= line && line < E[i].line + E[i].source.length).sort((a, b) => E[b].line - E[a].line)[0]
 function text(key) {
   /* il brano che contiene la riga citata: la mappa fa capire e porta al punto, il testo si scrive altrove */
   const cut = key.lastIndexOf(':'), file = key.slice(6, cut), line = +key.slice(cut + 1); if (!file || !line) return false
   mark(key)
-  const i = Object.keys(E).filter(i => E[i].file === file && E[i].line <= line && line < E[i].line + E[i].source.length).sort((a, b) => E[b].line - E[a].line)[0], on = i && any.has(E[i].to) ? E[i].to : null
+  const i = within(file, line), on = i && any.has(E[i].to) ? E[i].to : null
   if (on) show(several([i]), on); else { current = null; clearLights() }
   $('panel').innerHTML = `<div class="top"><div class="kind">${esc(file)}</div><h2>Riga ${line}</h2>${i ? `<p>in ${go(E[i].to)}</p>` : '<p>Non appartiene a nessun elemento.</p>'}
-<div class="acts">${D.live ? `<button data-file="${esc(file)}">${icon('edit')}Apri il file</button>` : ''}${on ? spent : ''}</div><p id="said" class="kind" role="status">${D.live ? '' : 'Per aprire i file da qui: concept map --open'}</p></div>`
+<div class="acts">${D.live ? `<button data-file="${esc(file)}">${icon('edit')}Apri il file</button>` : ''}${on ? spent : ''}</div><p id="said" class="kind" role="status">${D.live ? '' : 'Per aprire i file da qui: concept atlas --open'}</p></div>`
     + (i ? `<pre class="file">${E[i].source.map((t, k) => `<div${E[i].line + k === line ? ' class="at"' : ''}><i>${E[i].line + k}</i><span>${esc(t) || ' '}</span></div>`).join('').replace(/(<div><i>\d+<\/i><span> <\/span><\/div>)+$/, '')}</pre>` : '')
   $('view').value = ''; $('panel').querySelector('.file .at')?.scrollIntoView({block: 'center'})
   return true
@@ -602,7 +656,7 @@ function offmap(i) {
   show(several(inner.length ? inner : e.usedBy))
   $('panel').innerHTML = `<div class="kind">${esc(e.kind)}, non è sullo schema</div><h2>${esc(e.name)}</h2>${e.text ? `<p>${esc(e.text)}</p>` : ''}${at(e)}
 <div class="acts">${e.usedBy.length || e.rules.length ? `<button data-go="cambia:${esc(i)}">${icon('edit')}Se lo modifico</button>` : ''}${spent}</div>`
-    + sect('Da rivedere', (GAPS.get(i) ?? []).map(gapli)) + sect('Contiene', inner.map(elli)) + sect('Chi lo usa', e.usedBy.map(elli)) + sect('Dipende da', e.uses.map(elli))
+    + mend(i) + sect('Contiene', inner.map(elli)) + sect('Chi lo usa', e.usedBy.map(elli)) + sect('Dipende da', e.uses.map(elli))
     + `<h3>Testo del programma</h3><pre>${esc(src)}</pre>`
   $('panel').scrollTop = 0; $('view').value = ''
 }
@@ -610,7 +664,7 @@ const KINDS = [['Errori', isErr], ['Avvisi', g => ['WRN', 'INT'].includes(codeOf
 function review() {
   mark('rivedi')
   D.gaps.length ? show(several(D.gaps.map(g => g.element).filter(i => E[i]))) : clearLights()
-  $('panel').innerHTML = `<div class="kind">programma</div><h2>Da rivedere</h2>` + (D.gaps.length ? `<div class="acts">${spent}</div>` + KINDS.map(([t, is]) => { const g = D.gaps.filter(is); return sect(`${t} <b>${g.length}</b>`, g.map(gapli)) }).join('')
+  $('panel').innerHTML = `<div class="kind">programma</div><h2>Da rivedere</h2>` + (D.gaps.length ? `<div class="acts">${spent}</div>${forAI}` + KINDS.map(([t, is]) => { return issues(t, D.gaps.filter(is)) }).join('')
     : '<p>Niente: ogni azione ha una funzionalità, si raggiunge da una schermata e ogni suo rifiuto ha un esempio.</p>')
   $('panel').scrollTop = 0; $('view').value = ''
 }
@@ -626,7 +680,7 @@ function select(id, move) {
   const wrote = [...L.w].some(i => W[i].kind === 'write') && b.col !== 'info' && b.col !== 'datum' && b.col !== 'actor'
   $('panel').innerHTML = `<div class="kind">${esc(b.kind)}</div><h2>${esc(b.name)}</h2>${b.text ? `<p>${esc(b.text)}</p>` : ''}${at(b)}
 <div class="acts"><button data-near>${icon('search')}Avvicina</button><button data-path>${icon('path')}Tutto il percorso</button>${wrote ? `<button data-on>${icon('next')}Segui i dati oltre</button>` : ''}${changes(b) ? `<button data-go="${esc(changes(b))}">${icon('edit')}Se lo modifico</button>` : ''}<button data-clear>${icon('close')}Spegni</button></div>`
-    + sect('Da rivedere', (GAPS.get(id) ?? []).map(gapli))
+    + mend(id)
     + sect('Contiene', (b.parts ?? []).map(p => `<li>${go(p)}<small>${N.get(p).kind}</small></li>`))
     + sect('Come ci si arriva', routes.map(r => `<li>${r.map(go).join(' → ')}</li>`))
     + (b.col === 'info' ? sect('Dati', rowsOf(id).map(d => `<li>${go(d.id)}<small>${esc(d.text)}</small></li>`)) : '')
@@ -676,6 +730,20 @@ $('panel').addEventListener('click', e => {
   if ('path' in b.dataset) return fly(bounds(sel), .95)
   if ('on' in b.dataset) { onward(sel); apply(sel, current.id); fly(bounds(sel), .95); b.remove() }
 })
+$('panel').addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]'); if (c) return copyPicks(c)
+  /* dopo il clic qui sopra, che può avere cambiato pannello: la segnalazione scelta vale più dell'elemento */
+  const li = e.target.closest('li.issue'); if (!li || !D.live || e.target.matches('.pick')) return
+  $('panel').querySelectorAll('.picked').forEach(x => x.classList.remove('picked')); li.classList.add('picked')
+  tell(here ?? '', D.gaps[li.dataset.gap])
+})
+$('panel').addEventListener('change', e => {
+  const t = e.target, a = t.matches('.pick') ? [t.closest('li').dataset.gap] : t.matches('.all') ? t.dataset.of.split(',') : []
+  if (!a.length) return
+  a.forEach(i => t.checked ? chosen.add(D.gaps[i]) : chosen.delete(D.gaps[i]))
+  picks(); tell(gaze.key, gaze.issue)
+})
+new MutationObserver(picks).observe($('panel'), {childList: true}) // il pannello si riscrive a ogni passo
 $('view').innerHTML = `<option value="">Vista: tutto</option><optgroup label="Attori">${col('actor').map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</optgroup><optgroup label="Compiti">${D.tasks.map((t, i) => `<option value="task${i}">${esc(t.name)} (${esc(t.actor)})</option>`).join('')}</optgroup>`
 $('view').onchange = e => {
   const v = e.target.value

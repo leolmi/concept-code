@@ -1,12 +1,13 @@
 """Test del controllo: `python -I tools/tests/run.py`."""
 import os
+import re
 import sys
 import unittest
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import check, index, lexicon, model  # noqa: E402
+from conceptlib import check, index, lexicon, model, why  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
 FIXTURES = os.path.join(TOOLS, 'tests', 'fixtures')
@@ -412,7 +413,17 @@ class DefectsCheckTest(unittest.TestCase):
     def test_text_output(self):
         text = check.as_text(self.found)
         self.assertIn('orders.concept.md:30 ERR07 parola vaga "spesso"', text)
+        self.assertEqual(text.count('ERR01 Può riferirsi a più cose.'), 1)
         self.assertTrue(text.rstrip().endswith('di formato'))
+
+    def test_every_code_has_a_why(self):
+        with open(check.__file__, encoding='utf-8') as f:
+            used = set(re.findall(r"r\.add\('([A-Z]{3}\d\d)'", f.read()))
+        self.assertEqual(used, set(why.WHY))
+        for code, (short, more) in why.WHY.items():
+            self.assertTrue(short and more, code)
+            self.assertLessEqual(len(short), why.SHORT, code)
+        self.assertTrue(all(f['why'] == why.WHY[f['code']][0] for f in self.found))
 
 
 if __name__ == '__main__':

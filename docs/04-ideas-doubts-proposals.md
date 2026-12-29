@@ -310,7 +310,7 @@ Adottata il 2026-12-25: [Linguaggio §11.4](03-language.md), [Ontologia §3](07-
 
 Chi apre un programma Concept Code trova l'intento, i moduli e poi subito azioni e concetti. Manca il
 livello di mezzo: l'elenco di ciò che il sistema fa, da cui scendere ai dettagli e capire dove
-intervenire. Il prototipo della mappa (`concept map`, su `examples/carpool/`) ha mostrato che servono
+intervenire. Il prototipo della mappa (`concept atlas`, su `examples/carpool/`) ha mostrato che servono
 due livelli diversi, da non confondere:
 - la **Funzionalità** dice che cosa fa il sistema: "Sottoscrizione dei guidatori";
 - il **Compito** (B21) dice che cosa ottiene un attore: "Trovare un passaggio per mio figlio".

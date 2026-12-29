@@ -86,7 +86,7 @@ ordine delle dichiarazioni). Strumenti: `<concept>` è
    omettere. Sotto `# Programma:` va la sintesi: una frase che dice che cosa è il software.
 9. **Controllo e rilettura**: `<concept> check <progetto>` senza errori; avvisi corretti o
    motivati; poi la rilettura di ciò che lo strumento non vede (skill `concept`, passo 5).
-10. **Riepilogo all'utente**: la mappa da esplorare nel browser (`<concept> map <progetto>`),
+10. **Riepilogo all'utente**: la mappa da esplorare nel browser (`<concept> atlas <progetto>`),
     `<concept> index <progetto> --md`, le decisioni rimaste aperte e che
     cosa serve per realizzare: un profilo, anche uno di quelli pronti della skill
     `concept-realize` (`profiles/`), e facoltativamente un layout.

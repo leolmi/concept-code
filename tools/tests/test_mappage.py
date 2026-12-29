@@ -2,6 +2,8 @@
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -121,11 +123,21 @@ class MapPageTest(unittest.TestCase):
 
     def test_page(self):
         html = mappage.as_html(self.library)
-        self.assertIn('<title>Mappa di Biblioteca</title>', html)
+        self.assertIn('<title>Atlas di Biblioteca</title>', html)
         data = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
         self.assertEqual((data['live'], len(data['examples'])), (False, len(self.library['examples'])))
         self.assertNotIn(os.path.dirname(TOOLS), html)  # si può passare a qualcuno: niente percorsi di questo computer
         self.assertEqual(html, mappage.as_html(build(LIBRARY)))
+
+
+class ScriptTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('node'), 'serve node')
+    def test_syntax(self):
+        """Un errore di sintassi lascia la pagina vuota, e da qui non si vedrebbe."""
+        html = mappage.as_html(build(LIBRARY), live=True)
+        for script in re.findall(r'<script(?![^>]*json)[^>]*>(.*?)</script>', html, re.S):
+            r = subprocess.run(['node', '--check', '-'], input=script.encode('utf-8'), capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr.decode('utf-8', 'replace')[-600:])
 
 
 if __name__ == '__main__':

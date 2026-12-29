@@ -243,7 +243,7 @@ def _change(kind, el, ix, old_el=None, props=None, old_ix=None):
 # ---------------------------------------------------------------- versioni da git
 
 def _git(cwd, *args):
-    r = subprocess.run(['git', '-C', cwd] + list(args), capture_output=True)
+    r = subprocess.run(['git', '-C', cwd] + list(args), stdin=subprocess.DEVNULL, capture_output=True)
     if r.returncode != 0:
         raise RuntimeError('git %s: %s' % (' '.join(args), r.stderr.decode('utf-8', 'replace').strip()))
     return r.stdout

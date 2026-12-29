@@ -8,5 +8,6 @@ __pycache__/
 tmp/
 .tmp/
 
-# mappa generata da `concept map`
+# mappa generata da `concept atlas`
+concept-atlas.html
 concept-map.html

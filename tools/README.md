@@ -7,8 +7,8 @@ Solo libreria standard di Python; nessuna installazione.
 python -I tools/concept.py parse <progetto> [--out <file>]   modello dell'ontologia in JSON
 python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato
 python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
-python -I tools/concept.py map <progetto> [--out <file>]      mappa da esplorare nel browser (concept-map.html)
-python -I tools/concept.py map <progetto> --open              ... accesa: apre i file con il programma predefinito
+python -I tools/concept.py atlas <progetto> [--out <file>]      mappa da esplorare nel browser (concept-atlas.html)
+python -I tools/concept.py atlas <progetto> --open              ... accesa: apre i file con il programma predefinito
 python -I tools/concept.py diff <vecchio> <nuovo> [--md]       diff semantico fra due cartelle
 python -I tools/concept.py diff <progetto> --from <rev> [--to <rev>] [--md]   ... fra revisioni git
 python -I tools/concept.py lexicon [--check]                  rigenera (o confronta) il lessico
@@ -22,13 +22,15 @@ python -I tools/tests/run.py                             test
 | Lessico | `conceptlib/lexicon.py`, `lexicon/it.json` | Ricava dalle tabelle di `docs/07-ontology.md` le parole chiave di una lingua e le lega agli identificatori dell'ontologia, compresi gli insiemi chiusi delle tabelle **Valore** (convenzioni, tipi di valore, parole della diagnostica). Non si scrive a mano: `concept.py lexicon` lo rigenera, il test controlla che sia allineato. |
 | Parser strutturale | `conceptlib/structure.py` | File → dichiarazioni → sezioni → clausole → voci, esempi e tabelle, con file e riga d'origine. Un'etichetta di un'altra classe, o quasi uguale a una nota, resta come clausola sconosciuta (ERR11). |
 | Livello semantico | `conceptlib/model.py` | Termini definiti e riferimenti; attributi; tipo di regole ed effetti dalla forma della frase; messaggi di rifiuto; esempi (tabelle di casi, `come in`); voci di `Permette:`; dati del programma. Le condizioni restano testo: le interpreta l'AI, in `concept.lock`. |
-| Controllo | `conceptlib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. |
+| Controllo | `conceptlib/check.py` | I codici del linguaggio verificabili senza interpretare (vedi sotto), più l'ordinamento della skill di estrazione. Uscita `file:riga CODICE messaggio` o JSON; codice di uscita 1 se ci sono errori. In fondo al testo, il perché di ogni codice trovato, una volta sola; nel JSON, `why`. |
+| Perché | `conceptlib/why.py` | Il motivo di ogni codice: una frase brevissima accanto alla segnalazione e un dettaglio che dice che cosa fare. |
 | Indice | `conceptlib/index.py` | Per ogni elemento: file, righe di inizio e fine, modulo, sintesi, termini che definisce, elementi che usa e da cui è usato (con le clausole e le righe). Per ogni termine: definizioni e usi. I gruppi seguono l'ordine di lettura: `concept.md`, i moduli di `Moduli:`, i layout, i profili. Con `--md` una pagina da leggere, con link relativi alla radice del progetto. |
 | Fatti | `conceptlib/facts.py` | Che cosa creano o eliminano azioni e reazioni, e quali reazioni ne conseguono. Lo usano il controllo (WRN12) e la mappa. |
-| Dati della mappa | `conceptlib/map.py` | Funzionalità, compiti, che cosa entra ed esce da ogni componente, chi dipende da chi, che cosa è da rivedere. |
+| Dati di Atlas | `conceptlib/map.py` | Funzionalità, compiti, che cosa entra ed esce da ogni componente, chi dipende da chi, che cosa è da rivedere. |
 | Flusso dei dati | `conceptlib/dataflow.py` | Chi scrive, legge, mostra e manda fuori ogni singolo dato, dalle forme delle frasi (`Titolo del Libro della Copia`). Lo usa la mappa. |
-| Mappa | `conceptlib/mappage.py`, `conceptlib/map.html` | La pagina da esplorare nel browser (vedi sotto). |
-| Mappa accesa | `conceptlib/live.py` | Il server locale di `concept map --open`, che apre i file con il programma predefinito. |
+| Atlas | `conceptlib/mappage.py`, `conceptlib/map.html` | La pagina da esplorare nel browser (vedi sotto). |
+| Atlas acceso | `conceptlib/live.py` | Il server locale di `concept atlas --open`, che apre i file con il programma predefinito. |
+| Server MCP | `conceptlib/mcp.py` | `concept mcp`: gli stessi strumenti per qualunque AI (vedi sotto). |
 | Diff semantico | `conceptlib/diff.py` | Confronta due versioni per elemento (`Classe:Nome`), non per righe: elementi aggiunti, tolti, rinominati (stessa classe, contenuto simile), cambiati; per ogni clausola le voci aggiunte, tolte, modificate o riordinate; gli elementi che usano quello cambiato, da rivedere. Le versioni sono due cartelle, due revisioni git (lette con `git show`, senza toccare il repository) o modelli salvati con `parse --out`: così una release conserva il programma che realizza (`.concept/program.model.json`) e lo confronta con quello attuale. |
 
 
@@ -61,9 +63,9 @@ solo da `Chi:` e `Per:`; il programma prima dei layout. Se resta ambiguo (ERR09)
 Gli identificatori `Classe:Nome` sono quelli del modello: il diff semantico li confronterà fra
 due versioni.
 
-## Mappa
+## Atlas
 
-`concept map` scrive `concept-map.html` nel progetto (non si versiona): una pagina sola, senza rete, con tutto
+Atlas è la mappa del programma. `concept atlas` scrive `concept-atlas.html` nel progetto (non si versiona): una pagina sola, senza rete, con tutto
 il programma su un piano, come uno schema elettrico. Da sinistra a destra: attori, ingressi (schermate, orologio,
 altri sistemi), componenti (azioni, interrogazioni, reazioni, servizi esposti) raccolti per funzionalità,
 informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono quelli del programma
@@ -79,13 +81,13 @@ informazioni con i loro dati e sistemi esterni. Funzionalità e Compiti sono que
   ferma, quelli superati e quelli a cui non arriva. Se un'azione si avvia da più schermate si accende la più vicina.
 - **Se lo modifico**: accende gli elementi da rivedere se si cambia un elemento, o una sola delle sue regole.
 - **Da rivedere**: rifiuti senza esempio, azioni irraggiungibili e segnalazioni del controllo, con un segno
-  sugli elementi.
+  sugli elementi. Sotto ogni segnalazione il perché; con un clic, che cosa fare.
 - **Navigazione**: inizio, indietro e avanti; l'indirizzo della pagina porta all'elemento scelto. La ricerca trova
   anche ciò che non è sullo schema (moduli, procedimenti, messaggi, layout, profili) e ne apre il testo.
 
-La mappa si legge soltanto: il testo si scrive nell'editor o con l'AI. Una pagina web non può chiedere al sistema di
-aprire un file, perciò `concept map --open` tiene acceso un piccolo server locale (`conceptlib/live.py`, solo
-libreria standard) finché non si preme Ctrl+C. Non scrive `concept-map.html`: dà la pagina al browser, la ricalcola a ogni
+Atlas si legge soltanto: il testo si scrive nell'editor o con l'AI. Una pagina web non può chiedere al sistema di
+aprire un file, perciò `concept atlas --open` tiene acceso un piccolo server locale (`conceptlib/live.py`, solo
+libreria standard) finché non si preme Ctrl+C. Non scrive `concept-atlas.html`: dà la pagina al browser, la ricalcola a ogni
 caricamento, e un clic su `file:riga` apre il file con il programma che l'utente ha scelto per i `.md`:
 
 | Sistema | Come | Se nessun programma è associato |
@@ -103,9 +105,33 @@ lessico; una citazione non riconosciuta resta un filo verso il concetto intero. 
 un filo (`il Titolo del Libro` detto di un Prestito passa dalla Copia). I procedimenti non sono sullo
 schema; i dati che leggono contano per chi li usa. Su uno schermo stretto si legge meglio `concept index --md`.
 
-Se `concept-map.html` esiste già, l'hook del plugin (`hooks/check_concept.py`) la rigenera ogni volta che
+Se `concept-atlas.html` esiste già, l'hook del plugin (`hooks/check_concept.py`) la rigenera ogni volta che
 l'AI scrive un file del programma con gli strumenti di scrittura; la pagina aperta va ricaricata.
-Dopo modifiche a mano o da terminale si rilancia `concept map`. Per smettere basta cancellarla.
+Dopo modifiche a mano o da terminale si rilancia `concept atlas`. Per smettere basta cancellarla. Fino al 2026-12 il comando era `concept map` e la pagina
+`concept-map.html`: il comando funziona ancora, e l'hook aggiorna anche quella pagina.
+
+## Server MCP
+
+`concept mcp [<cartella>]` dà a un'AI le stesse informazioni che una persona vede nella mappa. Il plugin lo attiva da
+solo in Claude Code; le altre AI lo avviano con `python -I <concept-code>/tools/concept.py mcp <cartella>`.
+Se Python si chiama in un altro modo (`python3` su macOS e su molti Linux), il plugin lo prende dalla variabile
+d'ambiente `CONCEPT_PYTHON`.
+
+| Strumento | Che cosa dà |
+|---|---|
+| `check` | tutte le segnalazioni, con il perché e che cosa fare; si possono filtrare per codice o file |
+| `explain` | che cosa vuol dire un codice |
+| `read` | un elemento con le sue righe, chi usa, chi lo usa, che cosa è da rivedere; senza nome, l'indice |
+| `impact` | che cosa rivedere se cambia un elemento, o una sola delle sue regole |
+| `diff` | che cosa è cambiato fra due revisioni git |
+| `current_selection` | che cosa la persona ha scelto nella mappa accesa, comprese le segnalazioni da lavorare |
+
+Nessuno strumento scrive file. Il progetto è quello di `project`, o l'unico sotto la cartella di lavoro.
+
+**Da Atlas all'AI.** Ogni segnalazione ha una casella, e ogni gruppo una per tutte. Con `concept atlas --open` l'AI
+collegata riceve le segnalazioni scelte quando le si chiede di lavorarle: la mappa non le può scrivere per prima.
+«Copia per l'AI» mette lo stesso elenco negli appunti, per le AI senza MCP e per la mappa salvata su file.
+La mappa accesa tiene la scelta in memoria e lascia il suo indirizzo in `~/.concept-code/lit/`, finché non si spegne.
 
 ## Diff
 

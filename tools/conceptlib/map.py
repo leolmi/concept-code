@@ -9,6 +9,7 @@ from . import check, index
 from .facts import facts_of, object_of, trigger_of
 from .lexicon import read_text
 from .model import F, READING, classify_rule, parse_attribute, rejection
+from .why import UNREACHABLE, WHY
 
 READING_CODES = {'ERR20', 'ERR21', 'WRN12'}  # segnalazioni del controllo su Funzionalità e Compiti
 
@@ -100,8 +101,8 @@ def build(m, root, lex):
     screens = _screens(prog, set(queries))
     gaps = []
 
-    def gap(kind, text, file, line, element=None):
-        gaps.append({'kind': kind, 'text': text, 'file': file, 'line': line, 'element': element})
+    def gap(kind, text, why, file, line, element=None):
+        gaps.append({'kind': kind, 'text': text, 'why': why[0], 'more': why[1], 'file': file, 'line': line, 'element': element})
 
     # Esempi: quali azioni eseguono e quali rifiuti mostrano, in qualunque elemento stiano.
     examples, shown = {}, {}
@@ -375,15 +376,17 @@ def build(m, root, lex):
             if not s['ways']:
                 e = actions[s['action']]
                 gap('schermata', '«%s» non si raggiunge da nessuna schermata di «%s».' % (s['action'], t['actor']),
-                    e['file'], e['line'], e['id'])
+                    UNREACHABLE, e['file'], e['line'], e['id'])
     for name, a in acts.items():
         for c in a['inputs'] + a['checks']:
             if c['message'] and not c['examples']:
-                gap('esempio', '«%s»: nessun esempio mostra il rifiuto «%s»' % (name, c['message']), c['file'], c['line'], a['id'])
+                gap('esempio', '«%s»: nessun esempio mostra il rifiuto «%s»' % (name, c['message']), WHY['WRN10'],
+                    c['file'], c['line'], a['id'])
     for f in check.check(m, lex):
         if f['code'] != 'WRN10':  # già fra i rifiuti senza esempio
             about = (f.get('element') or '').split(':', 1)[0] in READING or f['code'] in READING_CODES
-            gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), f['file'], f['line'], f.get('element'))
+            gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), WHY[f['code']],
+                f['file'], f['line'], f.get('element'))
 
     # Chi dipende da una condizione o da una regola: l'indice segue i termini con la maiuscola, non `aperta`.
     leans, means = {}, {}
