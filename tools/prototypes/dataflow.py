@@ -46,7 +46,7 @@ class Data:
                     continue
                 head = re.match(r".*?%s\s+%s(?:nuov[oa]\s+)?([^\s,.]+)" % (_loose(t['text']).pattern, PREP), src)
                 subject = self._concept(head.group(1)) if head else e['name'] if e['name'] in self.owners else None
-                body = re.split(r'\s(?:è|sono)\s', src, maxsplit=1)
+                body = re.split(r'\s(?:è|sono)[\s,]', src, maxsplit=1)
                 if subject and len(body) > 1 and (subject, t['text']) not in self.data:
                     self._add(subject, t['text'], src, e, d['line'], derived=True)
                     todo.append(((subject, t['text']), body[1]))

@@ -1,0 +1,174 @@
+"""Test di chi scrive, legge, mostra e manda fuori ogni dato: `python -I tools/tests/run.py`."""
+import os
+import sys
+import unittest
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [TOOLS, os.path.join(TOOLS, 'prototypes')]
+
+from conceptlib import lexicon, model  # noqa: E402
+from conceptlib import map as conceptmap  # noqa: E402
+from conceptlib.lexicon import read_text  # noqa: E402
+import dataflow  # noqa: E402
+
+EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')
+
+
+class Flow:
+    """I dati e gli usi di un programma, con i nomi corti: `Prestito#Multa`."""
+
+    def __init__(self, name):
+        self.root = os.path.join(EXAMPLES, name)
+        m = model.parse_project(self.root)
+        self.map = conceptmap.build(m, self.root, lexicon.load(m['language']))
+        self.raw, self.raw_uses = dataflow.build(m, self.map)
+        self.names = dataflow.Data(m)
+        short = lambda i: i.replace('Concept:', '')  # noqa: E731
+        self.data = {short(d['id']): d for d in self.raw}
+        self.deps = {k: {short(i) for i in d['deps']} for k, d in self.data.items()}
+        self.uses = [dict(u, data=short(u['data']), **{'from': {short(i) for i in u['from']}}) for u in self.raw_uses]
+
+    def by(self, part, role, text=''):
+        """I dati che un componente usa in quel modo, nelle righe che contengono `text`."""
+        return {u['data'] for u in self.uses if u['part'] == part and u['role'] == role and text in u['text']}
+
+    def source(self, part, data):
+        return set().union(*[u['from'] for u in self.uses if u['part'] == part and u['data'] == data and u['role'] in ('crea', 'cambia')])
+
+    def cited(self, text, ctx=None, inputs=()):
+        return ['%s#%s' % k for k in self.names.cited(text, ctx, inputs)]
+
+
+class DataflowTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.library, cls.carpool, cls.hello = Flow('library'), Flow('carpool'), Flow('hello')
+
+    def test_uses_point_to_the_program(self):
+        for f in (self.library, self.carpool):
+            ids = {d['id'] for d in f.raw}
+            files = {}
+            for u in f.raw_uses:
+                self.assertIn(u['data'], ids)
+                self.assertLessEqual(set(u['from']), ids)
+                self.assertTrue(u['part'] in f.map['flows'] or u['part'].startswith('Screen:'), u['part'])
+                lines = files.setdefault(u['file'], read_text(os.path.join(f.root, u['file'])).split('\n'))
+                # La riga è quella della voce; il testo di un messaggio può continuare nelle righe sotto `Testo:`.
+                self.assertIn(u['text'].split()[0], ' '.join(lines[u['line'] - 1:u['line'] + 2]))
+            self.assertEqual(len(f.raw_uses), len({repr(u) for u in f.raw_uses}))  # niente doppioni
+
+    def test_program_without_data(self):
+        self.assertEqual((self.hello.raw, self.hello.raw_uses), ([], []))
+
+    # ---- i dati
+
+    def test_derived_data(self):
+        d = self.library
+        self.assertEqual({k for k, v in d.data.items() if v['derived']},
+                         {'Prestito#Data di scadenza', 'Prestito#attivo', 'Prestito#scaduto', 'Libro#numero di Copie disponibili'})
+        self.assertEqual(d.deps['Prestito#Data di scadenza'], {'Prestito#Data di inizio'})
+        self.assertEqual(d.deps['Prestito#scaduto'], {'Prestito#Data di scadenza', 'Prestito#attivo'})
+        self.assertEqual(d.deps['Libro#numero di Copie disponibili'], {'Copia#Libro', 'Copia#Stato'})
+        self.assertEqual(d.deps['Prestito#Socio'], set())
+
+    def test_values_give_way_to_what_they_depend_on(self):
+        # La Corsa è un Valore: non si conserva, e al suo posto ci sono i dati da cui dipende.
+        d = self.carpool
+        self.assertFalse([k for k in d.data if k.startswith('Corsa#')])
+        self.assertEqual(d.by('a:Offri auto', 'controlla', 'la Corsa non è annullata'), {'Annullamento#Allenamento', 'Annullamento#Data'})
+
+    def test_definition_with_an_aside(self):
+        # `La Chiusura di una Corsa è, nella Data della Corsa, l'Inizio… se il Verso è andata, la Fine…`: contano tutti e due.
+        self.assertEqual(self.carpool.by('a:Offri auto', 'controlla', 'la Corsa è aperta'), {'Allenamento#Inizio', 'Allenamento#Fine'})
+
+    def test_other_side_of_a_relation(self):
+        # `Viaggi` e `Fermate` non sono dati in più: è la Fermata che dice qual è il suo Viaggio.
+        self.assertEqual(self.carpool.deps['Viaggio#Disponibilità'], {'Fermata#Viaggio', 'Viaggio#Numero di posti'})
+
+    # ---- le citazioni
+
+    def test_owner_from_the_phrase(self):
+        c = self.library.cited
+        self.assertEqual(c('il Titolo del Libro della Copia'), ['Libro#Titolo', 'Copia#Libro'])
+        self.assertEqual(c('il Nome e il Cognome del Socio'), ['Socio#Nome', 'Socio#Cognome'])
+        self.assertEqual(c('i Prestiti attivi del Socio'), ['Prestito#Socio', 'Prestito#attivo'])
+
+    def test_owner_from_the_context(self):
+        c = self.library.cited
+        self.assertEqual(c('lo Stato', 'Copia'), ['Copia#Stato'])
+        self.assertEqual(c('lo Stato', 'Socio'), ['Socio#Stato'])
+        self.assertEqual(c('lo Stato'), [])  # senza contesto può essere di tutti e due
+        self.assertEqual(c('il Codice inventario'), ['Copia#Codice inventario'])  # ce l'ha solo la Copia
+
+    def test_owner_through_a_role(self):
+        # L'Autista è un Genitore: il Nome è il suo, e ci si arriva dal Viaggio.
+        self.assertEqual(self.carpool.cited("il Nome dell'Autista"), ['Genitore#Nome', 'Viaggio#Autista'])
+
+    def test_what_is_not_a_citation(self):
+        self.assertEqual(self.library.cited('un avviso "Titolo del Libro"'), [])
+        self.assertEqual(self.library.cited('il Socio è attivo, altrimenti "Lo Stato della Copia non va."'), ['Socio#Stato'])
+        self.assertEqual(self.carpool.cited('il Luogo indicato', 'Allenamento'), [])  # lo dà l'attore
+        self.assertEqual(self.carpool.cited('il Numero di posti', 'Viaggio', ['Numero di posti']), [])
+
+    # ---- gli usi
+
+    def test_checks(self):
+        f = self.library
+        self.assertEqual(f.by('a:Presta copia', 'controlla'),
+                         {'Socio#Stato', 'Copia#Stato', 'Prestito#Socio', 'Prestito#attivo', 'Prestito#scaduto'})
+        # Un vincolo scritto in un concetto vale per l'azione di un altro modulo.
+        self.assertEqual(f.by('a:Cessa socio', 'controlla'), {'Socio#Stato', 'Prestito#Socio', 'Prestito#attivo'})
+        # Il limite sui posti riguarda ciò che scrive l'attore, non un dato conservato.
+        self.assertEqual(self.carpool.by('a:Offri auto', 'controlla', 'da 1 a 8'), set())
+
+    def test_create(self):
+        f = self.library
+        self.assertEqual(f.by('a:Presta copia', 'crea'), {'Prestito#Socio', 'Prestito#Copia', 'Prestito#Data di inizio'})
+        # `con i dati richiesti`: quelli chiesti, più ciò che assegna il sistema e lo Stato iniziale.
+        self.assertEqual(f.by('a:Iscrivi socio', 'crea'), {'Socio#' + a for a in (
+            'Numero di tessera', 'Nome', 'Cognome', 'Indirizzo email', 'Telefono', 'Data di iscrizione', 'Stato')})
+        self.assertEqual(f.by('a:Aggiungi copia', 'crea'), {'Copia#Codice inventario', 'Copia#Libro', 'Copia#Stato'})
+        self.assertEqual(self.carpool.source('a:Aggiungi figlio', 'Figlio#Famiglia'), {'Genitore#Famiglia'})
+
+    def test_set(self):
+        f = self.library
+        self.assertEqual(f.by('a:Restituisci copia', 'cambia'), {'Prestito#Data di restituzione', 'Prestito#Multa', 'Copia#Stato'})
+        # La Multa si calcola con i dati che legge il procedimento Calcola multa.
+        self.assertEqual(f.source('a:Restituisci copia', 'Prestito#Multa'), {'Prestito#Data di scadenza', 'Prestito#Data di restituzione'})
+        self.assertEqual(f.by('a:Restituisci copia', 'usa'), {'Prestito#Copia'})  # la strada fino alla Copia
+        self.assertEqual(self.carpool.source('a:Modifica allenamento', 'Allenamento#Luogo'), set())
+
+    def test_delete(self):
+        f = self.carpool
+        self.assertEqual(f.by('a:Ritira auto', 'sceglie'), {'Fermata#Viaggio'})
+        self.assertEqual(f.by('r:Figlio tolto', 'sceglie'), {'Fermata#Figlio', 'Esonero#Figlio'})
+        self.assertEqual(f.by('a:Ritira auto', 'cambia') | f.by('a:Ritira auto', 'crea'), set())
+
+    def test_send(self):
+        f, part = self.library, 'r:Promemoria di scadenza'
+        self.assertEqual(f.by(part, 'sceglie'), {'Prestito#attivo', 'Prestito#Data di scadenza'})
+        # I dati del messaggio, chi lo riceve e l'indirizzo che serve alla Posta.
+        self.assertEqual(f.by(part, 'manda'), {'Prestito#Socio', 'Prestito#Data di scadenza', 'Socio#Nome', 'Socio#Indirizzo email',
+                                               'Libro#Titolo', 'Copia#Libro'})
+
+    def test_queries_and_services(self):
+        f = self.library
+        self.assertEqual(f.by('q:Prestiti scaduti', 'sceglie'), {'Prestito#scaduto'})
+        self.assertEqual(f.by('q:Prestiti scaduti', 'ordina'), {'Prestito#Data di scadenza', 'Socio#Cognome'})
+        self.assertEqual(f.by('q:Prestiti scaduti', 'mostra'),
+                         {'Socio#Nome', 'Socio#Cognome', 'Libro#Titolo', 'Copia#Libro', 'Prestito#Data di scadenza'})
+        self.assertEqual(f.by('s:Disponibilità libro', 'sceglie'), {'Libro#Codice ISBN'})
+        self.assertEqual(f.by('s:Disponibilità libro', 'mostra'), {'Libro#numero di Copie disponibili'})
+
+    def test_screens(self):
+        f = self.library
+        self.assertEqual(f.by('Screen:Banco', 'mostra'), {'Prestito#scaduto'})
+        self.assertEqual(f.by('Screen:Scheda libro', 'mostra', 'le Copie'), {'Copia#Libro', 'Copia#Codice inventario', 'Copia#Stato'})
+        # `i Genitori e i Figli, ordinati per Nome`: il Nome di tutti e due.
+        self.assertEqual(self.carpool.by('Screen:Gruppo', 'mostra'), {'Famiglia#Nome', 'Genitore#Nome', 'Figlio#Nome'})
+        # Il risultato di un'interrogazione è dell'interrogazione, non della schermata.
+        self.assertFalse([u for u in f.uses if u['part'] == 'Screen:Prestiti scaduti'])
+
+
+if __name__ == '__main__':
+    unittest.main()
