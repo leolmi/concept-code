@@ -4,6 +4,7 @@
 
 <p align="center">
   <b>Software is described. Code is generated.</b><br>
+  <i>When the spec becomes the source code.</i><br>
   <sub>Language 0.1 · work in progress · plugin for Claude Code</sub>
 </p>
 
