@@ -44,7 +44,7 @@ and they must stay that way.
 
 ```
 git clone https://github.com/leolmi/concept-code.git
-cd concept
+cd concept-code
 python -I tools/tests/run.py
 python -I tools/concept.py check examples/library
 ```
@@ -55,8 +55,9 @@ Some things to know before you start:
   word endings, tied to the identifiers of [the ontology](docs/07-ontology.md), which contains no language.
   To add a language, copy `en.json` and translate it; `python -I tools/concept.py lexicon` says what is
   missing. An identifier added to the ontology must be added to every language.
-- **No natural-language word in the parser or checker logic.** Words come from the lexicon; only
-  the messages are written in the code, in Italian for now.
+- **No natural-language word in the parser or checker logic.** Words come from the lexicon,
+  and so do the messages of the checker and of Atlas (`messages`), in the language of the program. The
+  command-line help, `index`, `diff` and the MCP answers are still in Italian.
 - **Every diagnostic code has its defect** in `tools/tests/fixtures/defects`. A new code needs one.
 - **Expected results** are in `tools/tests/expected`. If you change them on purpose, regenerate
   them with the variable `CONCEPT_UPDATE_EXPECTED=1` set, then read the difference before committing.
