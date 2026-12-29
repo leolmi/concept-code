@@ -272,7 +272,7 @@ def build(m, root, lex):
             if x.get('kind') in ('Create', 'Delete'):
                 ids = ['Concept:%s' % object_of(e, x, 'effects')]
             elif x.get('kind') == 'Set':
-                ids = chief(x['text'][:len(x['text']) - len(x.get('value', ''))])
+                ids = chief(effect_parts(x['text'])[0])
             out += [{'id': i, 'how': HOW[x['kind']], 'auto': auto, 'line': x['line'], 'element': e['id']}
                     for i in ids if i in by_id]
             out += [{'id': i, 'how': 'usa', 'auto': auto, 'line': x['line'], 'element': e['id']}

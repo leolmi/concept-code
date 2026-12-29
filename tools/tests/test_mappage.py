@@ -19,6 +19,7 @@ ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
 GERMAN = os.path.join(TOOLS, 'tests', 'fixtures', 'german')
 CHINESE = os.path.join(TOOLS, 'tests', 'fixtures', 'chinese')
+JAPANESE = os.path.join(TOOLS, 'tests', 'fixtures', 'japanese')
 
 
 def build(path):
@@ -205,6 +206,13 @@ class TwoLanguagesTest(unittest.TestCase):
                 with self.subTest(program=b, part=part):
                     self.assertEqual(one[part], zh[part])
 
+    def test_same_page_in_japanese(self):
+        for a, b in ((os.path.join(EXAMPLES, 'hello'), os.path.join(EXAMPLES, 'hello-ja')), (ENGLISH, JAPANESE)):
+            one, ja = places(build(a)), places(build(b))
+            for part in one:
+                with self.subTest(program=b, part=part):
+                    self.assertEqual(one[part], ja[part])
+
 
 class EnglishWordsTest(unittest.TestCase):
     def test_the_page_speaks_the_language_of_the_program(self):
@@ -233,6 +241,14 @@ class EnglishWordsTest(unittest.TestCase):
         html = mappage.as_html(build(CHINESE))
         self.assertIn('<html lang="zh">', html)
         self.assertIn('<title>工具房的 Atlas</title>', html)
+
+    def test_the_page_speaks_japanese(self):
+        d = build(JAPANESE)
+        html = mappage.as_html(d)
+        self.assertIn('<html lang="ja">', html)
+        self.assertIn('<title>道具小屋の Atlas</title>', html)
+        reused = next(x for x in d['examples'] if x['name'] == '道具が貸出中')
+        self.assertEqual(reused['runs'][0]['given'][0], '道具が利用可能と同じ')
 
     def test_a_name_that_looks_like_a_placeholder(self):
         html = mappage.as_html(dict(build(ENGLISH), name='%DATA% "<b>'))

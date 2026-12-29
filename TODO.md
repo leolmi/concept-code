@@ -24,7 +24,9 @@
       frase si scrive nel lessico con i puntini (`wird … erstellt`, `… ausführt`).
 - [x] Cinese semplificato: `tools/lexicon/zh.json`, `examples/hello-zh/`, `tools/tests/fixtures/chinese/`; il proprietario che
       precede il dato (`工具的名称`) si scrive nel lessico con i puntini (`… 的`).
-- [ ] Giapponese. Testi delle altre lingue (spagnolo, tedesco, cinese) riletti da un madrelingua.
+- [x] Giapponese: `tools/lexicon/ja.json`, `examples/hello-ja/`, `tools/tests/fixtures/japanese/`; il verbo in fondo si scrive
+      nel lessico con i puntini anche per effetti, navigazione, esiti, condizioni e valori (`… を作成する`, `… とき`, `… として`).
+- [ ] Testi delle altre lingue (spagnolo, tedesco, cinese, giapponese) riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`
       (eseguibile Go), da Biblioteca 1.2, con gli stessi 42 esempi superati (2026-12-28). Restano:

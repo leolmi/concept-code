@@ -17,7 +17,7 @@ from unittest import mock
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import check, facts, lexicon, model  # noqa: E402
+from conceptlib import check, facts, lexicon, model, structure  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 REPO = os.path.dirname(TOOLS)
@@ -34,7 +34,7 @@ def dump(m):
 
 class LexiconTest(unittest.TestCase):
     def test_every_language_covers_the_ontology(self):
-        self.assertLessEqual({'italiano', 'english', 'español', 'deutsch', '简体中文'}, set(lexicon.LANGUAGES))
+        self.assertLessEqual({'italiano', 'english', 'español', 'deutsch', '简体中文', '日本語'}, set(lexicon.LANGUAGES))
         for code in lexicon.LANGUAGES.values():
             with self.subTest(language=code):
                 self.assertEqual(lexicon.problems(code), [])
@@ -177,12 +177,22 @@ class EnglishTest(unittest.TestCase):
                 self.assertEqual(zh['lexicon'], 'zh')
                 self.assertEqual(without_kinds(one), without_kinds(zh))
 
+    def test_same_program_in_japanese(self):
+        examples, fixtures = os.path.join(REPO, 'examples'), os.path.join(TOOLS, 'tests', 'fixtures')
+        for a, b in ((os.path.join(examples, 'hello'), os.path.join(examples, 'hello-ja')),
+                     (os.path.join(fixtures, 'english'), os.path.join(fixtures, 'japanese'))):
+            with self.subTest(program=b):
+                one, ja = model.parse_project(a), model.parse_project(b)
+                self.assertEqual(ja['lexicon'], 'ja')
+                self.assertEqual(without_kinds(one), without_kinds(ja))
+
     def test_no_findings(self):
         fixtures, examples = os.path.join(TOOLS, 'tests', 'fixtures'), os.path.join(REPO, 'examples')
         for path in (os.path.join(fixtures, 'english'), os.path.join(examples, 'hello-en'),
                      os.path.join(fixtures, 'spanish'), os.path.join(examples, 'hello-es'),
                      os.path.join(fixtures, 'german'), os.path.join(examples, 'hello-de'),
-                     os.path.join(fixtures, 'chinese'), os.path.join(examples, 'hello-zh')):
+                     os.path.join(fixtures, 'chinese'), os.path.join(examples, 'hello-zh'),
+                     os.path.join(fixtures, 'japanese'), os.path.join(examples, 'hello-ja')):
             m = model.parse_project(path)
             self.assertEqual(check.check(m, lexicon.load(m['language'])), [])
 
@@ -376,6 +386,97 @@ class ChineseTest(unittest.TestCase):
         self.assertFalse(w.day_unit.search('今天'))
         self.assertTrue(w.range.search('介于100和500之间'))
         self.assertFalse(w.range.search('介于100和500之间 (含两端)'))
+
+
+class JapaneseTest(unittest.TestCase):
+    """Il verbo in fondo: ciò che regge gli sta davanti."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.addClassCleanup(model.use_lexicon, lexicon.load('italiano'))
+        cls.m = model.parse_project(os.path.join(TOOLS, 'tests', 'fixtures', 'japanese'))
+        cls.e = {e['id']: e for e in cls.m['elements']}
+
+    def setUp(self):
+        model.use_lexicon(lexicon.load('日本語'))
+        model.know(self.m)
+
+    def terms(self):
+        terms = model.Terms()
+        for cls, name in (('Concept', '貸出'), ('Actor', '会員'), ('Actor', '管理者'), ('Screen', '返却窓口'), ('Screen', '入力画面'),
+                          ('ExternalSystem', 'メールサービス'), ('Capability', '通知送信')):
+            terms.define(name, cls, name, 'f', 1)
+        return terms
+
+    def test_values(self):
+        loan, status, ask = self.e['Action:借用']['effects']
+        self.assertEqual([x['kind'] for x in (loan, status, ask)], ['Create', 'Set', 'Request'])
+        self.assertTrue(loan['subject'].startswith('貸出'))
+        self.assertEqual((status['value'], ask['system'], ask['capability']), ('貸出中', 'メールサービス', '通知送信'))
+        self.assertEqual(facts.trigger_of(self.e['Reaction:貸出通知']), ('Create', '貸出'))
+        self.assertEqual(self.e['Reaction:毎日の催促']['schedule'], '毎日08:00')
+        active, late, due, _, fixed = self.e['Concept:貸出']['rules']
+        self.assertEqual((active['term'], late['term'], late['subject']), ('有効', '延滞', '貸出'))
+        self.assertEqual((active['condition'], due['kind'], fixed['constraintKind']), ('返却日が空の', 'Derivation', 'change'))
+        self.assertEqual([t['text'] for t in self.m['terms'] for d in t['definedBy'] if d.get('derived')], ['返却期限'])
+        mail = self.e['ExternalSystem:メールサービス']['capabilities'][0]
+        self.assertEqual((mail['name'], mail['inputs'], mail['outcomes']), ('通知送信', '宛先', ['送信済み', '拒否']))
+        self.assertEqual([x.get('rejected') for x in self.e['Action:借用']['examples']],
+                         [None, 'この道具は利用できません。', 'この隣人の貸出が多すぎます。'])
+
+    def test_effects(self):
+        for text, kind, parts in (
+                ('開始日を今日として、貸出を作成する', 'Create', ('', '貸出, 開始日を今日として')),
+                ('隣人が会員なら、貸出を作成する', 'Create', ('隣人が会員なら, ', '貸出')),
+                ('貸出が作成されたとき', 'Create', ('', '貸出')),
+                ('道具の状態を貸出中にする', 'Set', ('道具の状態', '貸出中')),
+                # Conta il verbo che chiude la frase, e l'ultimo `を`.
+                ('貸出が作成されたとき、道具の状態を貸出中にする', 'Set', ('貸出が作成されたとき、道具の状態', '貸出中')),
+                ('貸出を持つ隣人の名前を「新規」に変更する', 'Set', ('貸出を持つ隣人の名前', '「新規」')),
+                ('貸出の催促を1増やす', 'Increase', ('貸出の催促', '1')),
+                ('分類を道具に追加する', 'Add', ('分類', '道具')),
+                ('貸出を削除する', 'Delete', ('', '貸出')),
+                ('隣人に受領書を送信する', 'Send', ('', '隣人に受領書'))):
+            with self.subTest(text=text):
+                text, parts = structure.plain(text, lexicon.load('日本語')), tuple(
+                    structure.plain(x, lexicon.load('日本語')) for x in parts)
+                self.assertEqual(model.classify_effect(text, self.terms())['kind'], kind)
+                self.assertEqual(model.effect_parts(text), parts)
+
+    def test_a_condition_or_a_value(self):
+        # Senza articoli, `X は … のとき Y である` è una condizione solo se X è un concetto.
+        self.assertEqual(model.classify_rule('貸出は, 返却日が空のとき有効である')['kind'], 'NamedCondition')
+        self.assertEqual(model.classify_rule('貸出の返却期限は, 貸出が有効なとき今日である')['kind'], 'Derivation')
+        self.assertEqual(model.classify_rule('道具を返す')['kind'], None)
+
+    def test_other_forms(self):
+        terms = self.terms()
+        item = lambda text, *more: model.parse_allows({'line': 1, 'text': text, 'items': [{'line': 2, 'text': x} for x in more]}, terms)  # noqa: E731
+        self.assertEqual([item(x)['target'] for x in ('返却窓口画面へ移動する', '画面返却窓口に進む', '入力画面へ戻る')],
+                         ['返却窓口', '返却窓口', '入力画面'])
+        self.assertEqual(item('返却, 道具に備考がある場合は"返しますか？"と確認する')['confirmation'],
+                         {'text': '返しますか？', 'condition': '道具に備考がある'})
+        self.assertEqual(item('返却, "はい"と"いいえ"から選ぶ')['confirmation'], {'choices': ['はい', 'いいえ']})
+        self.assertEqual(item('返却, 次の警告を確認する:', '"遅れています", 貸出が延滞の場合')['confirmation']['warnings'],
+                         [{'text': '遅れています', 'line': 2, 'condition': '貸出が延滞の'}])
+        self.assertEqual(model.F['let'].match('日数を今日と開始日の差とする').group(1), '日数')
+        self.assertEqual(model.F['asQuery'].match('自分の貸出と同じ').group(1), '自分の貸出')
+        self.assertTrue(model.F['schedule'].match('60分ごとに'))
+        self.assertEqual(model._actors('会員, 管理者, 貸出がない場合', terms), ['会員', '管理者, 貸出がない場合'])
+        self.assertEqual(model.parse_attribute('名称 (テキスト), 分類内で一意')['unique'], '分類')
+        self.assertIs(model.parse_attribute('名称 (テキスト), 一意')['unique'], True)
+
+    def test_and_inside_a_name(self):
+        model.know({'terms': [{'text': 'まとめ'}], 'elements': []})
+        self.assertEqual(model.split_names('まとめと名前'), ['まとめ', '名前'])
+
+    def test_words_of_the_check(self):
+        w = check.Words(lexicon.load('日本語'))
+        self.assertEqual([m.group(1) for m in w.pronoun.finditer('それぞれの道具, 道具であれば, それの名称')], ['それ'])
+        self.assertTrue(w.day_unit.search('14日後'))
+        self.assertFalse(w.day_unit.search('今日'))
+        self.assertTrue(w.range.search('100から500の間'))
+        self.assertFalse(w.range.search('100から500の間 (両端を含む)'))
 
 
 class ExpectedTest(unittest.TestCase):

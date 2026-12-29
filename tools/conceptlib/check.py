@@ -24,7 +24,7 @@ import functools
 import re
 
 from . import facts
-from .model import BL, CITES, F, NL, READING, parse_attribute, rejected_message, adapt, apart, know, term_key, texts_of, use_lexicon
+from .model import BL, CITES, F, NL, READING, parse_attribute, rejected_message, adapt, after, apart, know, term_key, texts_of, use_lexicon
 from .lexicon import say
 
 SEVERITY = {'ERR': 'error', 'WRN': 'warning', 'INT': 'warning', 'FMT': 'format'}
@@ -61,6 +61,10 @@ class Words:
         bound = '|'.join(re.escape(w) for w in diag.get('rangeBound', [])) or '(?!)'
         self.range = re.compile(adapt(r'\b(?:%s)\s+(\S*\d\S*)\s+(?:%s)\s+([^\s(]*\d[^\s(]*)(?![^\s(]|\s*(?:%s))' % (start, join, bound)),
                                 re.I)
+        if any(w.startswith('…') for w in diag.get('rangeStart', [])):
+            # `100から500の間`: la parola che dice l'intervallo sta in fondo.
+            self.range = re.compile(r'(\d[^\s,;()]*?)\s*(?:%s)\s*(\d[^\s,;()]*?)\s*%s(?!\s*(?:%s))' % (
+                join, after(diag['rangeStart']), bound), re.I)
         self.bounds = functools.reduce(lambda a, b: say(lex, 'check', 'or', a=a, b=b), diag.get('rangeBound', []) or [''])
         window = lex.get('values', {}).get('Window', {})
         self.all_screens = window.get('allScreens', [])

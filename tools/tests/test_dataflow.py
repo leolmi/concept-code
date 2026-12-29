@@ -15,6 +15,7 @@ ENGLISH = os.path.join(TOOLS, 'tests', 'fixtures', 'english')
 SPANISH = os.path.join(TOOLS, 'tests', 'fixtures', 'spanish')
 GERMAN = os.path.join(TOOLS, 'tests', 'fixtures', 'german')
 CHINESE = os.path.join(TOOLS, 'tests', 'fixtures', 'chinese')
+JAPANESE = os.path.join(TOOLS, 'tests', 'fixtures', 'japanese')
 
 
 class Flow:
@@ -266,6 +267,39 @@ class ChineseFlowTest(unittest.TestCase):
     def test_changes(self):
         self.assertEqual(self.f.by('a:归还', 'cambia'), {'借用记录#归还日期', '工具#状态'})
         self.assertEqual(self.f.deps['借用记录#到期日期'], {'借用记录#开始日期'})
+
+
+class JapaneseFlowTest(unittest.TestCase):
+    """Il proprietario precede il dato, e il verbo sta in fondo."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.f = Flow(JAPANESE)
+
+    def test_citations(self):
+        c = self.f.cited
+        self.assertEqual(c('貸出の道具の名称と備考'), ['貸出#道具', '道具#名称', '道具#備考'])
+        self.assertEqual(c('分類の名称と道具の名称'), ['分類#名称', '道具#名称'])
+        self.assertEqual(c('隣人の延滞の貸出'), ['貸出#隣人', '貸出#延滞'])
+        self.assertEqual(c('貸出がまだ延滞でない'), ['貸出#延滞'])
+        self.assertEqual(c('貸出は, 有効である'), ['貸出#有効'])
+        self.assertEqual(c('隣人は, 貸出を3件を超えて持つことができない'), ['貸出#隣人'])
+        self.assertEqual(c('有効な貸出'), ['貸出#有効'])
+        self.assertEqual(c('利用可能な道具'), ['道具#状態'])
+        self.assertEqual(c('道具の状態は貸出中である'), ['道具#状態'])  # `貸出中` non parla di Prestiti
+        self.assertEqual(c('隣人が3件の貸出を持つ'), ['貸出#隣人'])
+        self.assertEqual(c('貸出と隣人'), [])
+        self.assertEqual(c('入力された備考', '道具'), [])  # lo dà l'attore
+
+    def test_the_concept_spoken_of(self):
+        first = self.f.names.first
+        self.assertEqual(first('隣人の貸出'), '貸出')
+        self.assertEqual(first('貸出の道具の名称'), '道具')
+
+    def test_changes(self):
+        self.assertEqual(self.f.by('a:返却', 'cambia'), {'貸出#返却日', '道具#状態'})
+        self.assertEqual(self.f.deps['貸出#返却期限'], {'貸出#開始日'})
+        self.assertLessEqual({'貸出#隣人', '貸出#道具', '貸出#開始日'}, self.f.by('a:借用', 'crea'))
 
 
 if __name__ == '__main__':

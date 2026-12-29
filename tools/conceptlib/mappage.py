@@ -40,6 +40,8 @@ def _examples(m, d, nodes):
     out = []
     actors = [a['name'] for a in d['actors']]
     executes, silent = adapt(r'\s%s\s' % alt(words('Example', 'executes'))), alt(words('Example', 'nothingSent'))
+    way = words('Example', 'sameAs')[0]
+    same = lambda name: name + way.lstrip('… ') if way.startswith('…') else '%s %s' % (way, name)  # noqa: E731
     for e in m['elements']:
         for ex in e.get('examples', []) if e['area'] == 'program' else []:
             part = next((p + ex['executes'] for p in ('a:', 'q:') if ex.get('executes') and p + ex['executes'] in nodes),
@@ -48,7 +50,7 @@ def _examples(m, d, nodes):
                 continue
             when, given = ex.get('when', ''), [g['text'] for g in ex.get('given', [])]
             if ex.get('givenFrom'):
-                given.insert(0, '%s %s' % (words('Example', 'sameAs')[0], ex['givenFrom']))
+                given.insert(0, same(ex['givenFrom']))
             runs = [{'label': '', 'given': given, 'when': when, 'then': [t['text'] for t in ex.get('then', [])]}]
             if ex.get('tableKind') == 'cases':
                 head, runs = ex['table']['header'], []
@@ -147,6 +149,7 @@ def build(m, root, lex):
 
     names = sorted(d['screens'], key=len, reverse=True)
     scope, result = adapt(BL + alt(words('Screen', 'scope'))), adapt(BL + alt(words('Screen', 'result')) + r'\s+(.+)')
+    scope_after = adapt(after(words('Screen', 'scope')))  # `貸出ごとに返却`: qui stanno dopo
     result_after = adapt(r'^(.+?)\s*' + after(words('Screen', 'result')))  # `我的借用的结果`
     for n, s in d['screens'].items():
         e = by_id[s['id']]
@@ -161,7 +164,7 @@ def build(m, root, lex):
                 wire(s['id'], d['screens'][to]['id'], 'nav', a['text'], s['id'], a['line'])
             if not goal:
                 # Fanno partire qualcosa solo i nomi prima di `per ciascun…`, `del risultato di…`.
-                said = re.split(scope, a['text'])[0]
+                said = re.split(scope_after, re.split(scope, a['text'])[0])[-1]
                 for t in a.get('targets', []):
                     for p in ('a:', 'q:'):
                         if p + t in nodes and t in said:

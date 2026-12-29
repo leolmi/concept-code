@@ -7,7 +7,7 @@ Un dato è un attributo di un concetto, oppure un valore calcolato da una regola
 import re
 
 from .map import _items
-from .model import BL, F, NL, _re, after, alt, condition_name, effect_parts, head_of, know, loose, named, rejection, adapt, without_names, words
+from .model import BL, F, NL, _re, after, alt, condition_name, coordinated, effect_parts, head_of, know, loose, named, rejection, adapt, without_names, words
 
 
 class Forms:
@@ -26,7 +26,9 @@ class Forms:
         self.has = _re(r'\s.*%s%s[^,;:]*' % (BL, g('has', 'with')))
         # `wenn ein Nachbar 3 Ausleihen hat`, `ein Nachbar, der 3 Ausleihen hat`: il verbo sta dopo tutti e due.
         self.has_last = _re(r'[^,;:]*?%s%s' % (BL, after(words('Grammar', 'has'))))
-        self.near = _re(r'(?:,\s+%s\s)?(?:(?!%s%s)[^,;:])*' % (g('aside'), BL, g('join')))
+        # Dove il verbo sta in fondo, il soggetto si stacca con una virgola: `隣人は、3件の貸出を持つ`, `貸出は、まだ有効`.
+        apart = r'|\s*%s\s*,' % F['link'] if F['last'] else ''
+        self.near = _re(r'(?:,\s+%s\s%s)?(?:(?!%s%s)[^,;:])*' % (g('aside'), apart, BL, g('join')))
         self.has_one = _re(r'%s%s\s+%s\s*$' % (BL, g('has'), F['indef']))
         # `una Fermata in un Viaggio`, `due Esoneri per la stessa Corsa`: vale solo fra due concetti che un attributo tiene insieme.
         self.in_ = _re(r'\s+(?:%s|%s)\s*%s(?:%s\s+)?' % (g('in'), after(words('Grammar', 'in')), art, same))
@@ -34,14 +36,20 @@ class Forms:
         self.given_after = _re(r'\s+' + g('given'))
         self.given_before = _re(r'%s%s\s+$' % (BL, g('given')))
         self.new = adapt(r'(?:%s\s+)?' % F['new'])
-        copula = alt(words('Rule', 'copula'))
+        copula = F['link']
         self.is_ = adapt(r'\s%s(?:\s|,)' % copula)
-        self.between = adapt(r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:,?\s+(?:%s|%s))*\s+' % (self.prep, g('aside'), copula))
+        self.between = adapt(r'(?:\s+%s[A-ZÀ-Ý]\w+)*(?:,?\s+(?:%s|%s))*%s\s+' % (self.prep, g('aside'), copula, ',?' if F['last'] else ''))
         # `con Nome …, Cognome … e Data …`: i valori di ciò che si crea.
-        self.values = adapt(r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % F['and'])
+        self.values = adapt(r',\s*|\s%s\s(?=[A-ZÀ-Ý])' % coordinated())
         self.data = adapt(BL + alt(words('Input', 'data')))
         self.data_of = adapt(F['ofAfter'] + r'\s*') + self.data if self.owned else adapt(self.data + r'\s+' + F['ofArt'])
         self.result = adapt(BL + '(?:%s|%s)' % (alt(words('Screen', 'result')), after(words('Screen', 'result'))))
+
+
+    def given(self, text):
+        """I valori di ciò che si crea: dopo `con`, o prima di `… として`."""
+        rest = re.split(adapt(r'\s%s\s' % F['with']), text, maxsplit=1)[1:]
+        return rest[0] if rest else next(iter(re.findall(r'^[^,]*,\s*(.*?)\s*%s$' % F['withAfter'], text)), '')
 
 
 class Data:
@@ -275,10 +283,9 @@ def build(m, d):
                 tell(D.cited(before, ctx, inputs), 'sceglie')
                 if D.owners.get(made, {}).get('class') != 'Concept':
                     continue
-                rest = re.split(adapt(r'\s%s\s' % F['with']), after, maxsplit=1)
                 mine = sorted((a for o, a in D.data if o == made and not D.data[(o, a)]['derived']), key=len, reverse=True)
                 given = {}
-                for part_text in re.split(D.f.values, rest[1] if len(rest) > 1 else ''):
+                for part_text in re.split(D.f.values, D.f.given(after)):
                     name = next((a for a in mine if re.match(adapt(re.escape(a) + NL), part_text)), None)
                     if name:
                         given[name] = D.cited(part_text[len(name):], ctx, inputs) + called(part_text)

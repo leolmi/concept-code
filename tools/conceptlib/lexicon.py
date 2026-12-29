@@ -10,7 +10,7 @@ Ogni lingua è un file solo, `tools/lexicon/<codice>.json`, scritto a mano:
   variabile (`Per ogni …:`);
 - `words`: le parole degli insiemi chiusi, le forme delle frasi (`Effect`, `Rule`…), le parole di
   raccordo e le flessioni (`Grammar`), quelle della diagnostica (`Diagnostic`). I puntini dicono dove sta ciò che
-  una parola regge, se non dopo: in mezzo (`wird … erstellt`) o prima (`… ausführt`, `… 的`). Nella diagnostica `!`
+  una parola regge, se non dopo: in mezzo (`wird … erstellt`) o prima (`… ausführt`, `… 的`, `… を作成する`). Nella diagnostica `!`
   premette una parola più lunga in cui quella cercata non conta (`!其他`, dove `他` non è un pronome);
 - `messages`: ciò che gli strumenti dicono a chi scrive in quella lingua (`why`: il motivo di ogni segnalazione, al
   massimo `SHORT` caratteri, e che cosa fare; `check`; `map`, `page` e `live` per Atlas), con i segnaposto `{nome}`;

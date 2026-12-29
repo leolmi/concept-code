@@ -742,6 +742,11 @@ le parole. Senza spazi vale anche la punteggiatura a larghezza intera.
 I puntini in una parola dicono dove sta ciò che regge: `wird … erstellt` lo racchiude, `… ausführt` lo segue. In
 `ofArticle` dicono che il proprietario precede il dato: `… 的`, come in `工具的名称`.
 
+Nelle lingue con il verbo in fondo quasi tutte le forme seguono ciò che reggono: `貸出を作成する` (`… を作成する`),
+`道具の状態を貸出中にする` (`を … にする`). Fra più effetti in una frase conta quello che la chiude. La copula racchiude
+ciò che si dice del soggetto (`は … である`), e la condizione sta prima del termine: `貸出は、返却日が空のとき有効である`. Senza
+articoli, una frase così definisce una condizione se il soggetto è un concetto; altrimenti dà il valore di un dato.
+
 Nelle parole della diagnostica, `!` davanti a una parola più lunga dice che lì dentro quella cercata non conta: `他` è un
 pronome, `!其他` no.
 
@@ -771,7 +776,7 @@ pronome, `!其他` no.
 | `inflectionEnding` | lettere, oppure sostituzioni (`ies>y`: vale la più lunga); si tolgono dalla fine di una parola per confrontarla: `Socio` e `Soci`, `Copia` e `Copie` hanno la stessa chiave |
 | `stemDrop` | dopo, se la parola finisce così, si toglie l'ultima lettera: `Banca` e `Banche` |
 | `pluralEnding` | plurali regolari (singolare>plurale): due nomi con la stessa chiave sono lo stesso termine solo se ogni parola è uguale, è il plurale regolare dell'altra o è un plurale dichiarato; altrimenti è ERR18 (`Saluta` e `Saluto`) |
-| `adjectiveEnding` | dove i sostantivi sono maiuscoli, la declinazione delle parole minuscole (base>forma): `aktiv` e `aktiven`; altrove è vuoto |
+| `adjectiveEnding` | dove i sostantivi sono maiuscoli, la declinazione delle parole minuscole (base>forma): `aktiv` e `aktiven`; dove non ci sono maiuscole vale per ogni parola: `有効` e `有効な`; altrove è vuoto |
 
 ## 13. Da definire
 

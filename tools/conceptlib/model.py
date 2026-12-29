@@ -90,7 +90,11 @@ def apart(word, longer):
 def know(m):
     """I nomi del programma, stati compresi: dove non ci sono spazi, dicono dove finisce una parola."""
     F['known'] = {t['text'] for t in m['terms']} | {s for e in m['elements'] for s in e.get('states', [])}
-    F['loose'] = {}
+    F['things'] = {e['name'] for e in m['elements'] if e.get('class') in ('Concept', 'Value') and e.get('name')}
+    F['loose'], names = {}, {t['text'] for t in m['terms']}
+    # Uno stato che contiene un termine non parla di lui: `貸出` in `貸出中`.
+    states = [] if F['spaces'] else sorted((x for x in F['known'] - names if any(n in x for n in names)), key=lambda x: (-len(x), x))
+    F['states'] = re.compile('|'.join(map(re.escape, states))) if states else None
 
 
 def named(name):
@@ -131,13 +135,26 @@ def after(ws):
     return alt([w.lstrip('… ') for w in ws if w.startswith('…')])
 
 
-def _split_forms(ws):
-    """Le forme di una lista, una regex l'una: in quelle spezzate il gruppo 1 è ciò che sta in mezzo."""
+def link(ws):
+    """Alternativa fra le parole che cominciano le forme: di `は … である` il solo `は`."""
+    return alt([w.partition('…')[0].strip() for w in ws if not w.startswith('…')])
+
+
+def coordinated():
+    """La parola che unisce due nomi, ma non dentro un nome del programma (`と` in `まとめ`)."""
+    if F['spaces']:
+        return F['and']
+    return '(?:%s)' % '|'.join(apart(w, F['known']) + re.escape(w) for w in sorted(words('Grammar', 'and'), key=len, reverse=True))
+
+
+def _split_forms(ws, whole=False):
+    """Le forme di una lista, una regex l'una: in quelle spezzate il gruppo 1 è ciò che sta in mezzo
+    (con `whole`, anche gli spazi attorno)."""
     out = []
     for w in ws:
         a, gap, b = (x.strip() for x in w.partition('…'))
         if a and gap and b:
-            out.append(_re(r'%s\s*(%s)\s*%s' % (alt([a]), GAP, BL + alt([b]))) if not F['spaces'] else
+            out.append(_re(r'%s\s*(%s)\s*%s' % (alt([a]), GAP, BL + alt([b]))) if not F['spaces'] and not whole else
                        _re('%s(%s)%s' % (alt([a]), GAP, BL + alt([b]))))
     return out
 
@@ -179,6 +196,7 @@ def use_lexicon(lex):
     F['swaps'] = sorted((tuple(x.split('>', 1)) for x in ends if '>' in x), key=lambda p: -len(p[0]))
     F['endings'] = ''.join(x for x in ends if '>' not in x)
     F['loose'], F['known'] = {}, set()  # termine -> regex, per `loose`; i nomi del programma, da `know`
+    F['things'], F['states'] = set(), None  # i concetti e i valori; gli stati che contengono un termine
     F['stemDrop'] = tuple(words('Grammar', 'stemDrop'))
     F['plurals'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'pluralEnding')]
     F['adjectives'] = [tuple(p.split('>', 1)) for p in words('Grammar', 'adjectiveEnding')]
@@ -186,14 +204,15 @@ def use_lexicon(lex):
     F['range'] = [_pattern(w) for w in words('Attribute', 'range')]
     F['article'] = _re(r'^(?:(?P<card>%s)\s*|(?P<range>%s)\s*|(?P<one>%s)\s*)' % (
         alt(F['card']), '|'.join(F['range']) or '(?!)', F['indef']))
-    F['quals'] = [(q, _re(alt(words('Attribute', q)))) for q in QUALIFIERS]
-    F['uniqueIn'] = _split_forms(words('Attribute', 'unique'))
+    F['quals'] = [(q, _re(r'%s|^.+?\s*%s' % (alt(words('Attribute', q)), after(words('Attribute', q))))) for q in QUALIFIERS]
+    F['uniqueIn'] = _split_forms(words('Attribute', 'unique')) + [_re(r'^(.+?)\s*' + after(words('Attribute', 'unique')))]
     F['plural'] = _re(alt(words('Attribute', 'plural')) + r'\s*([^,)]+)')
     F['inputAlias'] = _re(BL + alt(words('Input', 'alias')) + r'\s+([A-ZÀ-Ý][^,.;]*)')
     F['rejection'] = _re(r',?\s*%s\s*(%s)\.?\s*$' % (alt(words('Precondition', 'otherwise')), STR), re.S)
     r = lambda i: alt(words('Rule', i))  # noqa: E731
     F['copula'] = r('copula')
-    F['expectation'] = _re('^' + r('expectation'))
+    F['link'] = link(words('Rule', 'copula'))
+    F['expectation'] = _re(r'^%s|%s\.?$' % (r('expectation'), after(words('Rule', 'expectation'))))
     F['constraint'] = _re(BL + r('constraint'))
     F['change'] = _re(BL + r('change'))
     F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s+%s\s+(?P<term>.+?),?\s+%s\s+(?P<cond>.+)$' % (
@@ -204,11 +223,22 @@ def use_lexicon(lex):
     F['ofAfter'], F['owned'] = after(words('Grammar', 'ofArticle')), None
     if any(w.startswith('…') for w in words('Grammar', 'ofArticle')):
         F['owned'] = _re(r'(?:\s*"[^"]*")?\s*%s\s*(?:(?!%s)\w){0,6}\s*' % (F['ofAfter'], g('join')))
-        F['derived'] = _re(r'^(?:%s\s*)?(?:%s\s*)?[^,;:"]+%s\s*([^,;:"]+?)\s*%s' % (F['def'], F['indef'], F['ofAfter'], F['copula']))
+        F['derived'] = _re(r'^(?:%s\s*)?(?:%s\s*)?[^,;:"]+%s\s*([^,;:"]+?)\s*%s' % (F['def'], F['indef'], F['ofAfter'], F['link']))
         F['named'] = _re(r'^%s\s*(?P<subject>.+?)\s*%s\s*(?P<term>.+?)(?:%s)?,?\s*%s\s*(?P<cond>.+)$' % (
             F['indef'], F['copula'], F['ofAfter'], r('when')), re.S)
+    if _held('Rule', 'when'):
+        # `貸出は、返却日が空のとき有効である`: la condizione sta prima del termine, e la copula in fondo.
+        F['named'] = _re(r'^(?:%s\s*)?(?P<subject>.+?)\s*%s\s*,?\s*(?P<cond>.+)%s\s*,?\s*(?P<term>[^,;:]+?)\s*%s\.?$' % (
+            F['indef'], F['link'], after(words('Rule', 'when')),
+            alt([w.partition('…')[2].strip() or w for w in words('Rule', 'copula')])), re.S)
     F['effects'] = [(ident[0].upper() + ident[1:], alt([w for w in ws if '…' not in w]), _split_forms(ws))
                     for ident, ws in _CTX['values'].get('Effect', {}).items()]
+    # Le lingue con il verbo in fondo: `… を作成する` regge ciò che precede, e conta il verbo che chiude la frase.
+    F['last'] = [(ident[0].upper() + ident[1:], [_re(after(ws))] + _split_forms(ws, whole=True))
+                 for ident, ws in _CTX['values'].get('Effect', {}).items()]
+    if not any(_held('Effect', ident) for ident in _CTX['values'].get('Effect', {})):
+        F['last'] = []
+    F['withAfter'] = after(words('Grammar', 'with'))
     F['outcomes'] = re.escape(_label(lex, 'Capability', 'outcomes') or 'outcomes:')
     F['anyone'] = _re('^' + alt(words('Action', 'anyone')))
     F['let'] = _re(r'^%s\s+(?:%s\s*)?([A-ZÀ-Ý]\S*(?: [a-zà-ÿ]+ [A-ZÀ-Ý]\S*)*)' % (
@@ -216,20 +246,46 @@ def use_lexicon(lex):
     if not F['spaces']:
         # Il nome finisce dove comincia ciò che se ne dice.
         F['let'] = _re(r'^%s\s*(?:%s\s*)?(\S+?)(?=\s*(?:%s|[,.]|$))' % (alt(words('Procedure', 'let')), F['def'], F['copula']))
-    F['schedule'] = _re(r'^%s\s+(?:%s|\d+)' % (F['every'], alt(words('Reaction', 'scheduleUnit'))))
+    if any('…' in w for w in words('Procedure', 'let')):
+        F['let'] = _re(r'^(?:%s\s*)?([^\s,"]+?)\s*%s\.?$' % (F['def'], alt(words('Procedure', 'let'))))  # `日数を … とする`
+    unit = alt(words('Reaction', 'scheduleUnit'))
+    F['schedule'] = _re(r'^(?:%s\s+(?:%s|\d+)|\d+\s*%s\s*%s)' % (F['every'], unit, unit, after(words('Grammar', 'every'))))
     F['navigate'] = _re(r'^%s\s+(.+?)(?:[,;.]|$)' % alt([w for w in words('Screen', 'navigate') if '…' not in w]))
+    if _held('Screen', 'navigate'):
+        F['navigate'] = _re(r'^(.+?)\s*%s(?:[,;.]|$)' % after(words('Screen', 'navigate')))
     F['navigateSplit'] = [re.compile('^' + rx.pattern) for rx in _split_forms(words('Screen', 'navigate'))]
     c = lambda i: alt(words('Confirmation', i))  # noqa: E731
-    F['confirm'] = _re(r'%s\s*(%s)(?:,?\s*%s\s+([^;]+))?' % (c('withConfirmation'), STR, c('if')))
+    F['confirm'] = _re(r'%s\s*(?P<text>%s)(?:,?\s*%s\s+(?P<cond>[^;]+))?' % (c('withConfirmation'), STR, c('if')))
     F['warnings'] = _re(c('withWarnings'))
-    F['warning'] = _re(r'^(%s),?\s*(?:%s\s+(.+))?$' % (STR, c('if')))
+    F['warning'] = _re(r'^(?P<text>%s),?\s*(?:%s\s+(?P<cond>.+))?$' % (STR, c('if')))
     F['choices'] = _re(r'%s\s*("[^"]*")\s+%s\s+("[^"]*")' % (c('withChoices'), F['and']))
+    given = after(words('Confirmation', 'if'))
+    if _held('Confirmation', 'withConfirmation'):
+        F['confirm'] = _re(r'(?:(?P<cond>[^,;"]+?)\s*%s\s*,?\s*)?(?P<text>%s)\s*%s' % (given, STR, after(words('Confirmation', 'withConfirmation'))))
+    if _held('Confirmation', 'if'):
+        F['warning'] = _re(r'^(?P<text>%s),?\s*(?:(?P<cond>.+?)\s*%s)?\.?$' % (STR, given))
+    if _held('Confirmation', 'withChoices'):
+        F['choices'] = _re(r'("[^"]*")\s*%s\s*("[^"]*")\s*%s' % (F['and'], after(words('Confirmation', 'withChoices'))))
     e = lambda i: alt(words('Example', i))  # noqa: E731
     F['givenFrom'] = _re(r'^%s\s*"((?:[^"\\]|\\.)*)"(,\s*%s)?\.?$' % (e('sameAs'), e('andAlso')))
     F['executes'] = _re(r'%s%s\s+(.+?)(?:\s+%s|\.$|$)' % (BL, e('executes'), F['with']))
     F['executed'] = _re(BL + after(words('Example', 'executes')))
     F['rejected'] = _re(r'^%s(?:\s+%s\s*(%s))?\.?$' % (e('rejected'), F['with'], STR))
     F['returned'] = _re(r'^%s\s+(.+?)\.?$' % e('returned'))
+    F['asQuery'] = _re(r'^%s\s+(.+?)\.?$' % F['as'])
+    if _held('Example', 'sameAs'):
+        F['givenFrom'] = _re(r'^"((?:[^"\\]|\\.)*)"\s*%s(,\s*%s)?\.?$' % (after(words('Example', 'sameAs')), e('andAlso')))
+    if _held('Example', 'rejected'):
+        F['rejected'] = _re(r'^(?:(%s)\s*%s|%s)\.?$' % (STR, after(words('Example', 'rejected')), e('rejected')))
+    if _held('Example', 'returned'):
+        F['returned'] = _re(r'^(.+?)\s*%s\.?$' % after(words('Example', 'returned')))
+    if _held('Grammar', 'as'):
+        F['asQuery'] = _re(r'^(.+?)\s*%s\.?$' % after(words('Grammar', 'as')))
+
+
+def _held(cls, ident):
+    """La lingua mette questa parola dopo ciò che regge: `… を返す`."""
+    return any(w.startswith('…') for w in words(cls, ident))
 
 
 def value_of(cls, text):
@@ -409,6 +465,8 @@ class Terms:
         riferimento ha anche la forma scritta, quando conta per scegliere fra le definizioni (`_written`), e la
         classe, se il testo la dice (`la Schermata Allenamenti`)."""
         clean = strip_literals(text)
+        if F['states']:
+            clean = F['states'].sub(lambda m: ' ' * len(m.group()), clean)
         toks = [(m.group(0), m.start()) for m in F['word'].finditer(clean)]
         refs, unresolved = [], []
         i = 0
@@ -491,7 +549,7 @@ def entries(value):
 def split_names(text):
     """`Nome e Cognome.` / `Informazione, Soggetto.` -> ['Nome', 'Cognome']."""
     text = text.strip().rstrip('.')
-    parts = re.split(adapt(r',\s*|\s+%s\s+(?=[A-ZÀ-Ý])' % F['and']), text)
+    parts = re.split(adapt(r',\s*|\s+%s\s+(?=[A-ZÀ-Ý])' % coordinated()), text)
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -574,7 +632,7 @@ def classify_rule(text):
     if msg is not None:
         r['rejectionMessage'] = msg
     low = body.lower()
-    m = F['named'].match(body)
+    m = named_condition(body)
     if F['expectation'].match(body):
         r['kind'] = 'Expectation'
     elif m:
@@ -595,6 +653,15 @@ def classify_rule(text):
     return r
 
 
+def named_condition(body):
+    """`un Prestito è scaduto quando …`. Dove non ci sono articoli, è una condizione se il soggetto è un concetto
+    (`貸出は … のとき有効である`), altrimenti è il valore di un dato."""
+    m = F['named'].match(body)
+    if m and _held('Rule', 'when') and m.group('subject') not in F['things'] and not re.match(F['indef'], body):
+        return None
+    return m
+
+
 def condition_name(term):
     """`senza passaggio in una Corsa`: il nome della condizione è `senza passaggio`."""
     return re.split(r'\s+\w+\s+%s' % F['indef'], term)[0]
@@ -611,7 +678,7 @@ def loose(term):
 def _inflected(w):
     ends = F['endings']
     # Dove i sostantivi sono maiuscoli, una parola minuscola si declina come un aggettivo: `aktiv`, `aktiven`.
-    adjective = {w[:len(w) - len(s)] + p for s, p in F['adjectives'] if w.endswith(s)} if w.islower() else ()
+    adjective = {w[:len(w) - len(s)] + p for s, p in F['adjectives'] if w.endswith(s)} if w.islower() or F['capitals'] == 'none' else ()
     stem = w[:-1] if ends and w[-1] in ends else w
     forms = {w[:len(w) - len(s)] + p for s, p in F['plurals'] if w.endswith(s)}
     # Dal plurale al singolare solo se è davvero lo stesso termine: `Status` non è il plurale di `Statu`.
@@ -630,8 +697,11 @@ def _effect_marker(text):
         # Nemmeno uno dentro un nome (`记录` in `借用记录`), se fuori dai nomi ce n'è un altro.
         names = re.compile('|'.join(map(re.escape, sorted(F['known'], key=lambda x: (-len(x), x)))))
         outside = names.sub(lambda n: ' ' * len(n.group()), bare)
-        if any(re.search(adapt(BL + form), outside) for _, form, _ in F['effects']):
+        if any(re.search(adapt(BL + form), outside) for _, form, _ in F['effects']) or any(
+                rx.search(outside) for _, forms in F['last'] for rx in forms):
             bare = outside
+    if F['last']:
+        return _last_marker(text, bare)
     for kind, form, split in F['effects']:
         m = re.match(form, text)
         if m:
@@ -647,8 +717,37 @@ def _effect_marker(text):
     return kind, text[:m.start()], middle.rstrip() + text[m.end():]
 
 
+def _last_marker(text, bare):
+    """`_effect_marker` dove il verbo sta in fondo: vale quello che chiude la frase, e ciò che regge gli sta davanti.
+    Di una forma spezzata (`道具の状態を貸出中にする`) il valore è ciò che sta in mezzo, dall'ultimo `を`."""
+    found = []
+    for kind, forms in F['last']:
+        for rx in forms:
+            m = rx.search(bare)
+            while m:
+                found.append((m.end(), bool(rx.groups), m.start(), kind, m))
+                m = rx.search(bare, m.start() + 1)
+    if not found:
+        return None, text, ''
+    end, split, start, kind, m = max(found, key=lambda x: x[:3])
+    tail = '' if re.fullmatch(r'\w*\W*', text[end:]) else text[end:]  # `… 作成されたとき`
+    return (kind, text[:start], text[m.start(1):m.end(1)].strip() + tail) if split else (kind, '', text[:start] + tail)
+
+
+def _created_last(text):
+    """`隣人を会員、開始日を今日として貸出`: il concetto creato sta in fondo, i valori prima. Li restituisce al contrario,
+    come nelle altre lingue: `貸出, 隣人を会員、開始日を今日として`."""
+    m = re.match(r'(?s)^(.*%s)\s*,?\s*(.*)$' % F['withAfter'], text)
+    values, made = m.groups() if m else ('', text)
+    made = made.strip()
+    name = max((n for n in F['known'] if made.endswith(n)), key=len, default=re.split(r'[,;:]\s*', made)[-1])
+    return made[:len(made) - len(name)], name + (', ' + values.strip() if values else '')
+
+
 def _created(before, rest):
     """Che cosa c'è prima di un effetto `Create`, e il concetto creato con ciò che lo segue (None se non si riconosce)."""
+    if F['last']:
+        return _created_last(before + rest)
     cm = re.match(r'\s*%s\s*(.+)$' % F['indef'], rest)
     if cm:
         return before, cm.group(1).strip().rstrip('.')
@@ -686,6 +785,9 @@ def classify_effect(text, terms):
                 if re.match(adapt(r'\s*%s\s+[A-ZÀ-Ý]' % F['of']), rest):
                     # `the Mail is asked to Send …`: dopo c'è già la capacità, il sistema sta prima.
                     refs = terms.find(before)[0][-1:] or refs
+                elif F['last'] and before:
+                    # `メールサービスにメッセージ送信を依頼する`: il sistema sta prima, la capacità in mezzo.
+                    refs, e['capability'] = terms.find(before)[0][-1:], rest.strip().rstrip('.')
                 if refs:
                     e['system'] = refs[0][0]
                 cm = re.search(adapt(r'%s%s\s+([A-ZÀ-Ý].*?)(?:\s+%s|$)' % (BL, F['of'], F['with'])), rest)
@@ -708,6 +810,9 @@ def parse_capabilities(item):
     if cm:
         inputs = first[cm.end():]
         first = first[:cm.start()]
+    cm = re.match(r'^(.+?)\s*%s\s*,?\s*(.+)$' % F['withAfter'], first)  # `宛先を使ってメッセージ送信`
+    if cm:
+        inputs, first = cm.groups()
     first = re.split(adapt(r',\s+(?![A-ZÀ-Ý]\w+[,\s])'), first, maxsplit=1)[0].rstrip(' ,')
     # `Inserire, Modificare l'informazione`: dove finisce il verbo lo dice lo spazio.
     vm = F['spaces'] and re.match(adapt(r'^((?:[A-ZÀ-Ý]\w+,\s*)+[A-ZÀ-Ý]\w+)\s+(.+)$'), first)
@@ -736,24 +841,27 @@ def parse_allows(item, terms):
         kind = next((k for k, c in _CTX['kinds'].items() if c == 'Screen'), None)
         if kind:
             # `andare alla Schermata Allenamenti`: la destinazione è Allenamenti.
-            a['target'] = re.sub(adapt(r'^%s\s+(?=[A-ZÀ-Ý])' % r'\s+'.join('(?i:%s)' % re.escape(w) for w in kind)), '', a['target'])
+            said = r'\s+'.join('(?i:%s)' % re.escape(w) for w in kind)
+            if _held('Screen', 'navigate') and not terms.declared(a['target'], 'Screen'):
+                a['target'] = re.sub(adapt(r'\s*%s$' % said), '', a['target'])  # `返却窓口画面へ移動する`
+            a['target'] = re.sub(adapt(r'^%s\s+(?=[A-ZÀ-Ý])' % said), '', a['target'])
     refs, _ = terms.find(text)
     if refs and 'kind' not in a:
         a['targets'] = [r[0] for r in refs]
     conf = {}
     cm = F['confirm'].search(text)
     if cm:
-        conf['text'] = cm.group(1)[1:-1]
-        if cm.group(2):
-            conf['condition'] = cm.group(2).strip().rstrip('.')
+        conf['text'] = cm.group('text')[1:-1]
+        if cm.group('cond'):
+            conf['condition'] = cm.group('cond').strip().rstrip('.')
     if F['warnings'].search(text):
         conf['warnings'] = []
         for ch in item.get('items', []):
             wm = F['warning'].match(ch['text'])
             if wm:
-                w = {'text': wm.group(1)[1:-1], 'line': ch['line']}
-                if wm.group(2):
-                    w['condition'] = wm.group(2).strip().rstrip('.')
+                w = {'text': wm.group('text')[1:-1], 'line': ch['line']}
+                if wm.group('cond'):
+                    w['condition'] = wm.group('cond').strip().rstrip('.')
                 conf['warnings'].append(w)
     sm = F['choices'].search(text)
     if sm:
@@ -887,9 +995,10 @@ def parse_project(root, lex=None):
             decls.append(d)
     terms = Terms()
     elements = [_element(d) for d in decls]
+    know({'terms': [], 'elements': elements})
     _define_terms(elements, terms)
     terms.clashes()
-    know({'terms': list(terms.defs.values()), 'elements': []})
+    know({'terms': list(terms.defs.values()), 'elements': [dict(e, states=_states(e)) for e in elements]})
     for el, d in zip(elements, decls):
         _semantics(el, d, terms)
     _collect_refs(elements, terms)
@@ -982,6 +1091,25 @@ def _all_entries(el, prop):
     return out
 
 
+def _states(el):
+    return [s.strip() for s in (_one(el, 'states') or {}).get('text', '').rstrip('.').split(',') if s.strip()]
+
+
+def _actors(text, terms):
+    """`un Bibliotecario, un Socio`: una voce per attore. Senza articoli, una voce comincia dove c'è il nome di un attore."""
+    if words('Grammar', 'indefiniteArticle') and not _held('Rule', 'when'):
+        return re.split(adapt(r',\s+(?=%s)' % F['indef']), text)
+    out = []
+    for part in re.split(r',\s*', text):
+        ref = next(iter(terms.find(part)[0]), None)
+        actor = ref and ref[1] == 0 and any(d['class'] == 'Actor' for d in terms.defs[term_key(ref[0])]['definedBy'])
+        if out and not actor:
+            out[-1] += ', ' + part
+        else:
+            out.append(part)
+    return out
+
+
 def _define_terms(elements, terms):
     for el in elements:
         if el['name'] and el['class'] not in READING | {None, 'GuaranteeBlock'}:
@@ -1003,7 +1131,7 @@ def _define_terms(elements, terms):
                     terms.define(c['name'], 'Capability', el['id'], el['file'], c['line'])
         if el['class'] in ('Concept', 'Module'):
             for it in _all_entries(el, 'rules'):
-                m = F['named'].match(rejection(it['text'])[0])
+                m = named_condition(rejection(it['text'])[0])
                 term = re.sub(r'^(?:%s|%s)\s*' % (F['def'], F['indef']), '', m.group('term')) if m else ''
                 # Senza maiuscole, è un nome se ha l'articolo: `un Socio è un Socio studente quando …`.
                 if term[:1].isupper() if F['capitals'] != 'none' else m and term != m.group('term'):
@@ -1048,7 +1176,7 @@ def _semantics(el, d, terms):
         if 'identifiedBy' in c:
             el['identifiedBy'] = split_names(_one(el, 'identifiedBy').get('text', ''))
         if 'states' in c:
-            el['states'] = [s.strip() for s in _one(el, 'states').get('text', '').rstrip('.').split(',') if s.strip()]
+            el['states'] = _states(el)
         for prop in ('initialState',):
             if prop in c:
                 el[prop] = _one(el, prop).get('text', '').rstrip('.').strip()
@@ -1084,8 +1212,7 @@ def _semantics(el, d, terms):
         prop = 'who' if cls in ('Action', 'Query') else 'for'
         who = []
         for it in _all_entries(el, prop):
-            # `un Bibliotecario, un Socio`: una voce per attore.
-            for text in re.split(adapt(r',\s+(?=%s)' % F['indef']), it['text']):
+            for text in _actors(it['text'], terms):
                 refs, _ = terms.find(text)
                 w = {'text': text, 'line': it['line']}
                 if refs:
@@ -1129,7 +1256,7 @@ def _semantics(el, d, terms):
             el['orderedBy'] = ob.get('text') or [i['text'] for i in ob.get('items', [])]
         fe = _one(el, 'forEach')
         if fe:
-            fm = re.match(adapt(r'^%s\s+(.+?)\.?$' % F['as']), fe.get('text', ''))
+            fm = F['asQuery'].match(fe.get('text', ''))
             el['forEach'] = {'as': fm.group(1)} if fm else [i['text'] for i in entries(fe)]
     if cls == 'Screen':
         el['allows'] = [parse_allows(it, terms) for it in _all_entries(el, 'allows')]
