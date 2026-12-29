@@ -16,6 +16,7 @@ import tempfile
 
 from . import index as indexmod
 from . import model
+from .lexicon import say
 
 KINDS = ['added', 'removed', 'renamed', 'changed']
 SIMILAR = 0.6   # due voci con questa somiglianza sono la stessa voce modificata
@@ -272,7 +273,7 @@ def at(project, ref):
     if ref is None:
         return None, os.path.abspath(project)
     if not ref or ref.startswith('-'):  # git la leggerebbe come un'opzione
-        raise RuntimeError('revisione git non valida: «%s»' % ref)
+        raise RuntimeError(say(model.voice(project), 'diff', 'badRevision', x=ref))
     tmp = tempfile.TemporaryDirectory(prefix='concept-diff-')
     try:
         return tmp, checkout(project, ref, tmp.name)
@@ -301,44 +302,40 @@ def namer(lex):
 def as_markdown(d, lex):
     names = lex.get('names', {})
     kind_of, clause = namer(lex)
-    word = {'added': 'aggiunto', 'removed': 'tolto', 'renamed': 'rinominato', 'changed': 'cambiato'}
-    f, t = d['from'], d['to']
-    out = ['# Differenze: %s %s → %s %s' % (f['name'] or f['project'], f['version'] or '',
-                                            t['name'] or t['project'], t['version'] or ''), '']
-    s = d['summary']
-    out += ['%d aggiunti, %d tolti, %d rinominati, %d cambiati.' % (s['added'], s['removed'], s['renamed'],
-                                                                    s['changed']), '']
+    tell = lambda key, **values: say(lex, 'diff', key, **values)  # noqa: E731
+    title = lambda x: ' '.join([x['name'] or x['project'], x['version'] or '']).rstrip()  # noqa: E731
+    out = ['# ' + tell('title', old=title(d['from']), new=title(d['to'])), '', tell('summary', **d['summary']), '']
     if d['changes'] and all(c.get('normative') is False for c in d['changes']):
-        out += ['Nessuna modifica riguarda le release: cambia solo come si legge il programma.', '']
+        out += [tell('readingOnly'), '']
     for c in d['changes']:
         cls = kind_of(c['class'])
-        head = '## %s **%s** — %s' % (cls, c['name'], word[c['kind']])
+        head = '## %s **%s** — %s' % (cls, c['name'], tell(c['kind']))
         if c['kind'] == 'renamed':
-            head += ' (era %s)' % c['from'].split(':', 1)[1]
+            head += ' (%s)' % tell('was', x=c['from'].split(':', 1)[1])
         out.append(head)
         out.append('')
         where = '[%s:%d](%s#L%d)' % (c['file'], c['line'], c['file'], c['line'])
         if c.get('movedFrom'):
-            where += ', prima in %s' % c['movedFrom']
+            where += ', ' + tell('movedFrom', x=c['movedFrom'])
         if c.get('normative') is False:
-            where += ' — non riguarda le release'
+            where += ' — ' + tell('notRelease')
         out += [where, '']
         for p in c.get('properties', []):
             out.append('- %s' % clause(c['class'], p['property']))
             for x in p.get('removed', []):
-                out.append('  - tolto: %s' % _short(x))
+                out.append('  - ' + tell('itemRemoved', x=_short(x)))
             for x in p.get('added', []):
-                out.append('  - aggiunto: %s' % _short(x))
+                out.append('  - ' + tell('itemAdded', x=_short(x)))
             for x in p.get('changed', []):
-                out.append('  - cambiato: %s' % (_short(x['from']) if x['from'] == x['to'] else
-                                                 '%s → %s' % (_short(x['from']), _short(x['to']))))
+                out.append('  - ' + tell('itemChanged', x=_short(x['from']) if x['from'] == x['to'] else
+                                         '%s → %s' % (_short(x['from']), _short(x['to']))))
             if p.get('reordered'):
-                out.append('  - stesso contenuto, ordine diverso')
+                out.append('  - ' + tell('reordered'))
         if c.get('impact'):
             short = [i.split(':', 1)[1] for i in c['impact']]
             shown = [n + (' (%s)' % names.get(i.split(':', 1)[0], i.split(':', 1)[0]) if short.count(n) > 1 else '')
                      for i, n in zip(c['impact'], short)]
-            out += ['', 'Da rivedere, perché lo usano: %s.' % ', '.join(shown)]
+            out += ['', tell('review', x=', '.join(shown))]
         out.append('')
     return '\n'.join(out).rstrip('\n') + '\n'
 

@@ -66,13 +66,12 @@ def main():
     warnings = [f for f in found if f['severity'] == 'warning' and f['file'] == rel]
     if not errors:
         return 0
-    lines = ['Controllo Concept Code di %s: %d errori in questo file.' % (rel, len(errors))]
+    lines = [lexicon.say(lex, 'hook', 'found', x=rel, n=len(errors))]
     lines += ['%s:%s %s %s' % (f['file'], f['line'], f['code'], f['message']) for f in errors[:MAX]]
     if len(errors) > MAX:
-        lines.append('… e altri %d.' % (len(errors) - MAX))
+        lines.append(lexicon.say(lex, 'hook', 'more', n=len(errors) - MAX))
     if warnings or others:
-        lines.append('Inoltre: %d avvisi in questo file, %d errori in altri file (vedi `concept.py check`).'
-                     % (len(warnings), len(others)))
+        lines.append(lexicon.say(lex, 'hook', 'also', warnings=len(warnings), errors=len(others)))
     out = {'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n'.join(lines)}}
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stdout.write(json.dumps(out, ensure_ascii=False))

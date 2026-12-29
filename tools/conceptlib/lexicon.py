@@ -13,7 +13,8 @@ Ogni lingua è un file solo, `tools/lexicon/<codice>.json`, scritto a mano:
   una parola regge, se non dopo: in mezzo (`wird … erstellt`) o prima (`… ausführt`, `… 的`, `… を作成する`). Nella diagnostica `!`
   premette una parola più lunga in cui quella cercata non conta (`!其他`, dove `他` non è un pronome);
 - `messages`: ciò che gli strumenti dicono a chi scrive in quella lingua (`why`: il motivo di ogni segnalazione, al
-  massimo `SHORT` caratteri, e che cosa fare; `check`; `map`, `page` e `live` per Atlas), con i segnaposto `{nome}`;
+  massimo `SHORT` caratteri, e che cosa fare; `check`; `map`, `page` e `live` per Atlas; `index`; `diff`; `mcp`; `command`
+  per la riga di comando; `language` per `problems()`; `hook`), con i segnaposto `{nome}`;
 - `forms`: come si scrivono le frasi, per chi legge: gli strumenti non le usano.
 
 L'ontologia (`docs/07-ontology.md`) dice quali identificatori esistono e non contiene parole di nessuna
@@ -23,6 +24,7 @@ lingua basta aggiungere il suo file.
 """
 import functools
 import json
+import locale
 import os
 import re
 
@@ -34,6 +36,8 @@ LEXICON_DIR = os.path.join(TOOLS, 'lexicon')
 
 SHORT = 60  # il motivo di una segnalazione si legge accanto a lei
 MODEL = 'it'  # la lingua che dice quali messaggi servono
+COMMON = 'en'  # quella in cui si parla quando non se ne può scegliere una
+KINDS = {'clausola': 'clause', 'sezione': 'section', 'etichetta variabile': 'variable'}  # le specie dell'ontologia -> messaggi
 CAPITALS = ('terms', 'nouns', 'none')
 UNNAMED = {'GuaranteeBlock'}  # si dichiarano senza un nome: `# Garanzie`
 
@@ -104,14 +108,34 @@ def expand(src):
 
 @functools.lru_cache(maxsize=None)
 def _load(code):
-    return expand(source(code))
+    return expand(json.loads(read_text(path_for(code))))
 
 
 def load(language='italiano'):
     code = LANGUAGES.get(language.strip().lower())
     if not code:
-        raise ValueError('lingua senza lessico: %s (ci sono: %s)' % (language, ', '.join(LANGUAGES)))
+        raise ValueError('no lexicon for this language: %s (available: %s)' % (language, ', '.join(LANGUAGES)))
     return _load(code)
+
+
+def common():
+    return _load(COMMON)
+
+
+def system_code():
+    """La lingua di chi usa il computer, se ha un lessico; altrimenti l'inglese. `LC_ALL` e simili vincono sul sistema."""
+    name = next((os.environ[k] for k in ('LC_ALL', 'LC_MESSAGES', 'LANG') if os.environ.get(k)), '')
+    if not name and os.name == 'nt':
+        import ctypes
+        name = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), '')
+    code = re.split(r'[_.@-]', name)[0].lower()
+    return code if code in LANGUAGES.values() else COMMON
+
+
+def spoken():
+    """Il lessico per parlare con una persona quando non c'è un programma che dica la lingua."""
+    code = system_code()
+    return common() if code != COMMON and problems(code, lex=common()) else _load(code)
 
 
 def say(lex, part, key, **values):
@@ -163,18 +187,25 @@ def ontology(path=ONTOLOGY):
     return out
 
 
-def problems(code, path=ONTOLOGY):
-    """Che cosa manca, avanza o si confonde nel file di una lingua, rispetto all'ontologia."""
+def problems(code, path=ONTOLOGY, lex=None):
+    """Che cosa manca, avanza o si confonde nel file di una lingua, rispetto all'ontologia. Lo dice nella lingua di `lex`."""
     src, onto, out = source(code), ontology(path), []
+    lex = lex or common()
+
+    def tell(key, **values):
+        out.append(say(lex, 'language', key, **values))
 
     def same(where, have, want):
-        out.extend('%s: manca `%s`' % (where, x) for x in sorted(set(want) - set(have)))
-        out.extend('%s: `%s` non è nell\'ontologia' % (where, x) for x in sorted(set(have) - set(want)))
+        for x in sorted(set(want) - set(have)):
+            tell('missing', where=where, x=x)
+        for x in sorted(set(have) - set(want)):
+            tell('extra', where=where, x=x)
     writing = src.get('writing', {})
     if set(writing) != {'capitals', 'spaces'} or writing['capitals'] not in CAPITALS or not isinstance(writing['spaces'], bool):
-        out.append('writing: servono `capitals` (%s) e `spaces` (true o false)' % ', '.join(CAPITALS))
+        tell('writing', x=', '.join(CAPITALS))
     same('declarations', src['declarations'], onto['declarations'])
-    out += ['names: manca `%s`' % c for c in sorted(onto['declarations'] - set(src['names']))]
+    for c in sorted(onto['declarations'] - set(src['names'])):
+        tell('missing', where='names', x=c)
     for part in ('labels', 'words'):
         same(part, src[part], onto[part])
         for cls in sorted(set(src[part]) & set(onto[part])):
@@ -184,15 +215,18 @@ def problems(code, path=ONTOLOGY):
         for prop, label in labels.items():
             want = onto['labels'].get(cls, {}).get(prop)
             if want and label_kind(label) != want:
-                out.append('labels.%s.%s: `%s` non è una %s' % (cls, prop, label, want))
+                tell(KINDS[want], where='labels.%s.%s' % (cls, prop), x=label)
             if label in said:
-                out.append('labels.%s: `%s` vale sia per `%s` sia per `%s`' % (cls, label, said[label], prop))
+                tell('twice', where='labels.%s' % cls, x=label, a=said[label], b=prop)
             said[label] = prop
     if len(set(src['declarations'].values())) < len(src['declarations']):
-        out.append('declarations: la stessa parola dichiara due classi')
+        tell('sameWord')
     have, want = _messages(src['messages']), _messages(source(MODEL)['messages'])
-    out += ['manca `%s`' % k for k in sorted(set(want) - set(have))] + ['`%s` non serve' % k for k in sorted(set(have) - set(want))]
-    out += ['%s: i segnaposto sono %s' % (k, ', '.join(sorted(want[k])) or 'nessuno') for k in sorted(set(have) & set(want))
-            if have[k] != want[k]]
-    out += ['messages.why.%s: più di %d caratteri' % (k, SHORT) for k, v in src['messages']['why'].items() if len(v[0]) > SHORT]
+    same('messages', have, want)
+    for k in sorted(set(have) & set(want)):
+        if have[k] != want[k]:
+            tell('placeholders', where=k, x=', '.join('{%s}' % x for x in sorted(want[k])) or '—')
+    for k, v in src['messages']['why'].items():
+        if len(v[0]) > SHORT:
+            tell('tooLong', where='messages.why.' + k, n=SHORT)
     return out

@@ -26,6 +26,8 @@
       precede il dato (`工具的名称`) si scrive nel lessico con i puntini (`… 的`).
 - [x] Giapponese: `tools/lexicon/ja.json`, `examples/hello-ja/`, `tools/tests/fixtures/japanese/`; il verbo in fondo si scrive
       nel lessico con i puntini anche per effetti, navigazione, esiti, condizioni e valori (`… を作成する`, `… とき`, `… として`).
+- [x] Riga di comando, indice, diff, risposte MCP e hook nella lingua del programma (`messages`); senza un programma, quella
+      del sistema o l'inglese.
 - [ ] Testi delle altre lingue (spagnolo, tedesco, cinese, giapponese) riletti da un madrelingua.
 - [x] Lacune delle schermate di `examples/library/` trovate dai compiti (elenco in B22): Biblioteca 1.1.
 - [ ] Stesso programma su due stack: `examples/library-cloud/` (Cloudflare Workers) e `examples/library-school/`

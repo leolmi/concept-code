@@ -102,7 +102,7 @@ def changes(m, root, lex, since):
     tmp, old_root = diff.at(root, since)
     with tmp:
         if not os.path.isfile(os.path.join(old_root, 'concept.md')):
-            raise RuntimeError('nella revisione «%s» il programma non c\'è' % since)
+            raise RuntimeError(say(lex, 'diff', 'noProgram', x=since))
         found = diff.compare(model.parse_project(old_root), m, old_root, root, lex)['changes']
     kind_of, clause = diff.namer(lex)
     short = lambda p, k: [diff._short(x) for x in p.get(k, [])]  # noqa: E731

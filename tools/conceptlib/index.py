@@ -8,7 +8,7 @@ identificatori degli elementi (`Classe:Nome`) sono stabili finché il nome non c
 import os
 import re
 
-from .lexicon import read_text
+from .lexicon import read_text, say
 from .model import PROPER_NAMES
 
 SUMMARY = 120
@@ -208,7 +208,8 @@ def as_markdown(ix, lex):
     cls_word = lambda c: decl.get(c) or names.get(c, c)  # noqa: E731
     els = ix['elements']
     title = ' '.join(x for x in (ix['program'].get('name'), ix['program'].get('version')) if x) or ix['project']
-    out = ['# Indice: %s' % title, '']
+    tell = lambda key, **values: say(lex, 'index', key, **values)  # noqa: E731
+    out = ['# ' + tell('title', x=title), '']
     for g in ix['groups']:
         head = g['name'] if g['kind'] != 'module' else '%s: %s' % (cls_word('Module'), g['name'])
         files = ', '.join('[%s](%s)' % (f, f) for f in g['files']) if g['kind'] in ('program', 'module') else ''
@@ -225,11 +226,11 @@ def as_markdown(ix, lex):
                 line += ' — ' + e['summary']
             n = len(e['usedBy'])
             if n:
-                line += ' (usato da %d)' % n
+                line += ' (%s)' % tell('usedBy', n=n)
             out.append(line)
         if out[-1]:
             out.append('')
-    out += ['## Termini', '', '| Termine | Definito da | Usato in |', '|---|---|---|']
+    out += ['## ' + tell('terms'), '', '| %s | %s | %s |' % (tell('term'), tell('definedBy'), tell('usedIn')), '|---|---|---|']
     for text, t in ix['terms'].items():
         defs = ', '.join('%s %s' % (names.get(d['class'], d['class']), _link(d['file'], d['line']))
                          for d in t['definedBy'])

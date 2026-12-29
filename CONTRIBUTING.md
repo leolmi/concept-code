@@ -56,8 +56,8 @@ Some things to know before you start:
   To add a language, copy `en.json` and translate it; `python -I tools/concept.py lexicon` says what is
   missing. An identifier added to the ontology must be added to every language.
 - **No natural-language word in the parser or checker logic.** Words come from the lexicon,
-  and so do the messages of the checker and of Atlas (`messages`), in the language of the program. The
-  command-line help, `index`, `diff` and the MCP answers are still in Italian.
+  and so do the messages of every tool (`messages`), in the language of the program. Where there is no program,
+  the command line speaks the language of the system and the MCP server speaks English.
 - **Every diagnostic code has its defect** in `tools/tests/fixtures/defects`. A new code needs one.
 - **Expected results** are in `tools/tests/expected`. If you change them on purpose, regenerate
   them with the variable `CONCEPT_UPDATE_EXPECTED=1` set, then read the difference before committing.

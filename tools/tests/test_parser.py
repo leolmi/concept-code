@@ -67,6 +67,15 @@ class LexiconTest(unittest.TestCase):
             'live': set(re.findall(r"_say\(root, '(\w+)'", code('live.py'))),
             'page': set(re.findall(r'\bT\.(\w+)', page)) | set(re.findall(r'%([a-z]\w+)%', page)) | {'title', 'unnamed'}
             | set(re.findall(r"(?:TR\(|plural\([^']*?, |say\([^']*?, )'(\w+)'", page)) | {'alsoStarted', 'alsoSeen'}}
+        kinds = {'added', 'removed', 'renamed', 'changed'}
+        command, hook = read_text(os.path.join(TOOLS, 'concept.py')), read_text(os.path.join(os.path.dirname(TOOLS), 'hooks', 'check_concept.py'))
+        used.update({
+            'index': set(re.findall(r"tell\('(\w+)'", code('index.py'))),
+            'diff': kinds | set(re.findall(r"tell\('(\w+)'", code('diff.py'))) | set(re.findall(r"'diff', '(\w+)'", code('diff.py') + code('mappage.py') + code('mcp.py'))),
+            'mcp': set(re.findall(r"(?:tell\(|'mcp', |tell\('\w+' if [^']*? else )'(\w+)'", code('mcp.py'))) | {'titles', 'noIssues', 'noExample'},
+            'command': set(re.findall(r"_tell\((?:[^',]|'language')*, '(\w+)'", command)) | set(re.findall(r"(?m)^    \('.*', '(\w+)'\),$", command)),
+            'language': set(re.findall(r"tell\('(\w+)'", code('lexicon.py'))) | set(lexicon.KINDS.values()),
+            'hook': set(re.findall(r"'hook', '(\w+)'", hook))})
         used['map'] = {x for pair in used['map'] for x in pair if x}
         used['page'] -= {'lang', 'name', 'chiave'}
         for part, keys in used.items():

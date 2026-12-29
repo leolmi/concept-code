@@ -86,8 +86,8 @@ Dubbi: le regole grammaticali (articoli, genere, plurali) cambiano tra lingue; i
 deterministico va scritto per ogni lingua. Iniziare con **italiano e inglese**.
 **Provata** (2026-12-29): ogni lingua è un file (`tools/lexicon/`), l'ontologia non contiene parole di
 nessuna. Parser, controllo e Atlas leggono l'inglese: `hello-en/` e `library-en/` (in `examples/`) danno la stessa struttura di
-`hello/` e `library/`; in spagnolo, tedesco, cinese e giapponese ci sono `hello-es/`, `hello-de/`, `hello-zh/` e `hello-ja/`. Atlas e le segnalazioni parlano la lingua del programma. Restano in italiano la riga di comando, l'indice, il diff,
-le risposte del server MCP e le skill.
+`hello/` e `library/`; in spagnolo, tedesco, cinese e giapponese ci sono `hello-es/`, `hello-de/`, `hello-zh/` e `hello-ja/`. Tutti gli strumenti parlano la lingua del programma.
+Restano in italiano le skill.
 Idea: un programma scritto in italiano può essere **tradotto automaticamente** in inglese
 verificando che la forma canonica non cambi.
 

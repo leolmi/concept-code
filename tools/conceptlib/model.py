@@ -993,6 +993,16 @@ def read_language(root):
     return 'italiano'
 
 
+def voice(root):
+    """Il lessico con cui parlare di un progetto: la lingua del programma, o l'inglese se non si sa."""
+    try:
+        if root and os.path.isfile(os.path.join(root, 'concept.md')):
+            return lexmod.load(read_language(root))
+    except (OSError, ValueError):  # il programma dichiara una lingua che non c'è
+        pass
+    return lexmod.common()
+
+
 def decl_id(cls, name):
     return '%s:%s' % (cls or '?', name or '')
 

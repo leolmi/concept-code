@@ -64,13 +64,26 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('manca element', self.bad('impact', LIBRARY))
 
     def test_projects(self):
-        self.assertIn('più progetti', self.bad('check', EXAMPLES))
+        self.assertIn('several projects', self.bad('check', EXAMPLES))
         self.assertIn('Biblioteca', self.ok('read', EXAMPLES, project='library'))
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIn('Nessun progetto', self.bad('check', tmp))
+            self.assertIn('No Concept Code project', self.bad('check', tmp))
 
     def test_diff_refuses_options(self):
         self.assertIn('non valida', self.bad('diff', since='--output=x'))
+
+    def test_speaks_the_language_of_the_program(self):
+        for name, title, users, missing, why in (('en', '# Index: Greetings', 'Used by:', 'No element is called “x”.', 'Why: '), ('es', '# Índice: ', 'Usado por:', 'Ningún elemento', 'Por qué: '),
+                                    ('de', '# Index: ', 'Verwendet von:', 'Kein Element', 'Warum: '), ('zh', '# 索引：', '被以下元素使用：', '没有名为', '原因：'),
+                                    ('ja', '# 索引：', 'これを使うもの：', '「x」という要素はありません', '理由：')):
+            with self.subTest(language=name):
+                base = os.path.join(EXAMPLES, 'hello-' + name)
+                self.assertTrue(self.ok('read', base).startswith(title))
+                action = next(i for i in mcp.Project(base).elements if i.startswith('Action:'))
+                self.assertIn(users, self.ok('read', base, element=action))
+                self.assertIn(missing, self.bad('read', base, element='x'))
+                self.assertIn(why, self.ok('explain', base, code='ERR07'))
+        self.assertIn('Rule (in Italian): ', self.ok('explain', TOOLS, code='ERR07'))
 
     def test_arguments(self):
         self.assertIn('sconosciuto', self.bad('check', altro='x'))
@@ -174,6 +187,7 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual(got[0]['result']['protocolVersion'], '2025-06-18')
         self.assertEqual({t['name'] for t in got[1]['result']['tools']}, {'check', 'explain', 'read', 'impact', 'diff', 'current_selection', 'show'})
         self.assertTrue(all(t['annotations']['readOnlyHint'] for t in got[1]['result']['tools']))
+        self.assertEqual(got[1]['result']['tools'][0]['title'], 'Controlla')
         self.assertEqual([x['error']['code'] for x in got[2:]], [-32601, -32602, -32700])
 
     def test_command(self):
