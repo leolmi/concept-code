@@ -8,6 +8,17 @@
   <sub>Language 0.1 · work in progress · plugin for Claude Code</sub>
 </p>
 
+<p align="center">
+  <b>Program in your own language:</b><br>
+  <a href="examples/hello-en/greetings.concept.md">English</a> ·
+  <a href="examples/hello/greetings.concept.md">Italiano</a> ·
+  <a href="examples/hello-es/greetings.concept.md">Español</a> ·
+  <a href="examples/hello-de/greetings.concept.md">Deutsch</a> ·
+  <a href="examples/hello-zh/greetings.concept.md">简体中文</a> ·
+  <a href="examples/hello-ja/greetings.concept.md">日本語</a> ·
+  <a href="#add-your-language">add yours</a>
+</p>
+
 ---
 
 **Concept Code** is a structured natural language for programming.
@@ -71,13 +82,50 @@ A librarian reads it and says *"yes, that's how it works"*. An AI reads it and h
 guess: every capitalized term is defined, every rejection has its message, every example becomes
 a test.
 
-> This is an excerpt from [examples/library-en](examples/library-en/loans.concept.md). A program can be written in any language that has a
-> [lexicon](tools/lexicon): one file with its keywords, sentence forms and word endings, tied to the
-> language-neutral [ontology](docs/07-ontology.md). Today there are Italian, English,
-> Spanish, German, Simplified Chinese and Japanese (the last four so far with the smallest example, [hello-es](examples/hello-es/concept.md),
-> [hello-de](examples/hello-de/concept.md), [hello-zh](examples/hello-zh/concept.md) and [hello-ja](examples/hello-ja/concept.md)): the same
-> Library is in [examples/library](examples/library/concept.md) in Italian, and the tools read the same
-> structure from both. Atlas and the messages of the check speak the language of the program.
+> This is an excerpt from [examples/library-en](examples/library-en/loans.concept.md).
+> The same program exists in Italian, in [examples/library](examples/library/concept.md).
+
+## Program in your own language
+
+Almost every programming language makes you write in English: `if`, `return`, `class`, wherever you
+were born. In Concept Code **the language you program in is the one you speak**. This is not a translated
+interface or manual: the source itself, from keywords to whole sentences, is Italian, German
+or Japanese, with that language's grammar and word order.
+
+The same line of the same program, in the six languages available today:
+
+| Language | Source code | Full example |
+|---|---|---|
+| English | `When: a Visitor performs Greet with Name "Anna".` | [hello-en](examples/hello-en/greetings.concept.md) |
+| Italiano | `Quando: un Visitatore esegue Saluta con Nome "Anna".` | [hello](examples/hello/greetings.concept.md) |
+| Español | `Cuando: un Visitante ejecuta Saludar con Nombre "Anna".` | [hello-es](examples/hello-es/greetings.concept.md) |
+| Deutsch | `Wenn: ein Besucher Begrüßen mit Name "Anna" ausführt.` | [hello-de](examples/hello-de/greetings.concept.md) |
+| 简体中文 | `当：一名访客执行打招呼，其中姓名为“安娜”。` | [hello-zh](examples/hello-zh/greetings.concept.md) |
+| 日本語 | `実行：訪問者が、名前を「アンナ」として、声かけを実行する。` | [hello-ja](examples/hello-ja/greetings.concept.md) |
+
+To the tools these lines are the same thing: each language is tied to one language-neutral
+[ontology](docs/07-ontology.md), and tests verify that equivalent programs are read as the same structure.
+The checker's messages and Atlas speak the language of the program too.
+
+Localized programming is not a new idea: [Hedy](https://hedy.org) and [Scratch](https://scratch.mit.edu) do it
+for teaching, [Gherkin](https://cucumber.io/docs/gherkin/languages/) for test scenarios. Concept Code does it for the
+source of the whole software.
+
+### Add your language
+
+A language is **one file**, its [lexicon](tools/lexicon): keywords, sentence forms, word endings and messages.
+Copy [en.json](tools/lexicon/en.json), translate it, and this command tells you what is still missing:
+
+```
+python -I tools/concept.py lexicon
+```
+
+There is no compiler to rewrite. Only a grammar that works in a way not met before may need a change to the
+parser; verbs at the end of the sentence (German, Japanese) and text without spaces or capitals (Chinese,
+Japanese) are already covered. [CONTRIBUTING](CONTRIBUTING.md) has the details.
+
+Spanish, German, Chinese and Japanese are still waiting for a review by native speakers: if one
+of them is yours, correcting a sentence is already a valuable contribution.
 
 ## Atlas: see the program
 
