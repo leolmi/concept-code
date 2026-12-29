@@ -75,6 +75,35 @@ a test.
 > which is written in Italian. Keywords are designed to be localized, but **today the tools only
 > read Italian programs**: the English lexicon does not exist yet.
 
+## Atlas: see the program
+
+If the program is the source, you need to find your way around it without reading every file. **Atlas**
+draws it as a wiring diagram, computed from the text by deterministic tools, with no AI involved: who uses the
+software, from which screens, what each action reads and writes, and what leaves the system.
+
+<p align="center">
+  <img src="docs/assets/atlas.png" alt="Atlas showing the example Limit reached: the path from the librarian to the action Lend copy, stopped in red by the loan limit, with the data that stops it" width="100%">
+</p>
+
+This is the *Limit reached* example above: the path from the librarian to the action, the rule that stops it
+and, in red, the data that rule looks at.
+
+> Like the excerpt above, the picture is an English rendering: today Atlas itself is in Italian, as are
+> the programs it reads.
+
+It answers the questions you ask before touching anything:
+
+- **How does it work?** Pick an action, a piece of data or a task and see only its path, with the rest hidden.
+- **What if I change it?** See everything that depends on an element, or on a single rule.
+- **What is missing?** Actions nobody can reach, rejections without an example, data nobody reads: each with
+  its reason, ready to hand over to the AI.
+
+Atlas is for reading only: the program stays in the text, and the map is always derived from it.
+
+```
+python -I tools/concept.py atlas examples/library --open
+```
+
 ## One program, many realizations
 
 <p align="center">
@@ -131,8 +160,8 @@ Lessons and differences are in [Prior art](docs/05-prior-art.md).
 Concept Code is **being defined** (language 0.1). Today there are:
 
 - the language definition and its [ontology](docs/07-ontology.md);
-- the [deterministic core tools](tools/README.md): parser, checker, index, semantic diff
-  (standard Python only);
+- the [deterministic core tools](tools/README.md): parser, checker, index, semantic diff,
+  [Atlas](#atlas-see-the-program) and an MCP server (standard Python only);
 - a plugin for Claude Code with skills to create, maintain, realize, evolve and extract a Concept Code
   project;
 - a complete example, the [Library](examples/library/concept.md), with two opposite profiles.
