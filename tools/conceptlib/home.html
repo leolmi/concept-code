@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="%lang%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas: %title%</title>
+%MARK%
+<style>%LOOK%
+/* la home: il resto dello stile è quello di Atlas (map.html) */
+#list{overflow:auto;padding:14px 20px 40px;background:radial-gradient(var(--grid) 1.5px,transparent 1.6px) 0 0/24px 24px}
+#list h2{font-size:14px;margin:10px 0 8px;font-weight:600}#list h2 small{font-weight:400;font-size:12px;color:var(--soft);margin-left:6px}
+#pile{font:inherit;border:0;padding:4px 0;background:none;color:inherit;cursor:pointer}#pile:hover{color:var(--link)}
+.rows{border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);margin-bottom:20px}
+.prod{display:flex;border-top:1px solid var(--line)}.prod:first-child{border-top:0}.prod:hover{background:var(--zone)}.prod.on{background:color-mix(in srgb,var(--link) 12%,var(--bg));box-shadow:inset 3px 0 0 #ff9d2e}
+.prod button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}.prod button:focus-visible{outline-offset:-2px}
+.star{flex:none;display:grid;place-items:center;width:38px;padding:0 0 0 6px}.star .i{width:18px;height:18px;fill:none;stroke:var(--soft);stroke-width:1.6;opacity:.55}.star:hover .i{opacity:1;stroke:#d9a21f}.star[aria-pressed=true] .i{fill:#ffc94d;stroke:#d9a21f;opacity:1}
+.main{flex:1;display:grid;grid-template-columns:10px minmax(180px,300px) 1fr 110px;gap:14px;align-items:center;min-height:46px;padding:6px 14px 6px 4px;text-align:left}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}.dot.bad{background:#c42b1c;border-color:#c42b1c}.dot.half{background:#ffc94d;border-color:#d9a21f}
+.who b{font-size:14px}.who em{font-style:normal;font-size:11px;color:var(--cmd);margin-left:8px}.who small{display:block;color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{padding:0 8px;border-radius:10px;font-size:12px;line-height:20px;background:var(--zone);border:1px solid var(--line)}
+.chip.bad{background:#c42b1c;border-color:#c42b1c;color:#fff}.chip.half{background:#ffc94d;border-color:#ffc94d;color:#1f1f1f}.chip.note{color:var(--calc);border-color:var(--calc)}
+.when{color:var(--soft);font-size:12px;text-align:right}.none{color:var(--soft);padding:12px 0}
+/* la nota: agganciata in fondo, il resto del pannello scorre sopra */
+aside{display:flex;flex-direction:column;overflow:hidden;padding:0}#panel{flex:1;overflow:auto;padding:12px 14px 16px}#panel>h3:first-child{border-top:0;margin-top:0;padding-top:0}
+#add{position:relative;flex:none;margin:0;padding:10px 14px 14px;border-top:2px solid var(--bg)}#panel:has(#setup)~#add{display:none}
+#text{display:block;width:100%;min-height:92px;max-height:240px;field-sizing:content;resize:none;padding:7px 9px 32px;font:inherit;border:0;border-radius:4px;background:var(--bg);color:var(--ink)}#text:focus{outline:0}
+#where{position:absolute;left:24px;right:52px;bottom:22px;font-size:11.5px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#where.no{color:var(--no)}
+#save{position:absolute;right:20px;bottom:19px;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:4px;background:none}#save:hover:enabled{background:color-mix(in srgb,var(--link) 14%,transparent)}#save:disabled{color:var(--soft);opacity:.45;cursor:default}
+.note{border-bottom:1px solid var(--line);overflow-wrap:anywhere}.note:last-child{border-bottom:0}.note .acts{margin:4px 0}.said{white-space:pre-line}aside li{overflow-wrap:anywhere}
+/* aprire: solo icone, il nome compare passandoci sopra */
+.opens :is(button,a){display:flex;align-items:center;justify-content:center;width:32px;height:28px;padding:0;border-radius:3px;background:light-dark(#e0e0e0,#3a3a3a);color:var(--ink)}.opens :is(button,a):hover{background:light-dark(#d4d4d4,#474747)}.opens .i{width:18px;height:18px}
+.with{display:flex;justify-content:space-between;align-items:center;gap:8px}.with .opens{flex:none;margin:0}.with .opens :is(button,a){width:26px;height:24px}.with .opens .i{width:15px;height:15px}
+#off{position:absolute;left:12px;bottom:12px;z-index:3;padding:4px 10px;border-radius:4px;background:#2d2d2d;color:#e7e7e7;font-size:12px}#off:empty{display:none}
+@media(max-width:820px){.main{grid-template-columns:10px 1fr auto}.chips{grid-column:2/-1;grid-row:2}.chips:empty{display:none}}
+</style>
+</head>
+<body>
+%ICONS%
+<!-- icone: Material Icons (Google, Apache 2.0); il segno di GitHub è di GitHub -->
+<svg style="display:none"><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></symbol><symbol id="i-ai" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol><symbol id="i-web" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></symbol></svg>
+<header><span class="brand" title="Atlas"><svg class="i" role="img" aria-label="Atlas"><use href="#i-rocket"/></svg></span><h1>%title%</h1>
+<div class="zoom modes" role="group" aria-label="%which%"><button data-mode="all">%all%</button><button data-mode="look"></button><button data-mode="concept">Concept Code</button></div>
+<label class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="find" placeholder="%find%" aria-label="%find%"></label>
+<div class="zoom"><button id="gear" title="%settings%" aria-label="%settings%"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+</header>
+<main id="list"><p class="none">%loading%</p></main>
+<aside><div id="panel" aria-live="polite"></div>
+<form id="add"><textarea id="text" rows="3" maxlength="5000" placeholder="%write%" aria-label="%write%"></textarea><small id="where" role="status"></small><button id="save" title="%save%" aria-label="%save%" disabled><svg class="i" aria-hidden="true"><use href="#i-save"/></svg></button></form></aside>
+<div id="off" role="status"></div>
+<script type="application/json" id="data">%DATA%</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent), $ = s => document.getElementById(s)
+%SHARED%
+const T = D.words, TR = (k, v) => T[k].replace(/\{(\w+)\}/g, (_, x) => v[x]), many = (k, n) => n === 1 ? T[k][0] : T[k][1].replace('{n}', n)
+let P = null, notes = [], sel = null, mode = 'all', pile = false, last = ''
+/* ---------- l'elenco */
+const days = p => p.last ? (Date.now() - new Date(p.last)) / 864e5 : Infinity
+const since = new Intl.RelativeTimeFormat(D.lang, {numeric: 'auto'})
+function ago(p) {
+  if (!p.last) return T.never
+  const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = Math.round((midnight(new Date(p.last)) - midnight(new Date())) / 864e5)
+  return n > -60 ? since.format(Math.min(n, 0), 'day') : n > -700 ? since.format(Math.round(n / 30.4), 'month') : since.format(Math.round(n / 365), 'year')
+}
+const mine = p => notes.filter(n => n.product === p.id), worst = p => p.signs.some(s => s.kind === 'bad') ? 'bad' : p.signs.some(s => s.kind === 'half') ? 'half' : ''
+const chips = p => p.signs.map(s => `<span class="chip ${s.kind}">${esc(s.text)}</span>`).join('') + (mine(p).length ? `<span class="chip note">${many('notesN', mine(p).length)}</span>` : '')
+function row(p) {
+  const w = worst(p), say = p.favorite ? T.unstar : T.star
+  return `<div class="prod${sel === p.id ? ' on' : ''}"><button class="star" data-star="${esc(p.id)}" aria-pressed="${p.favorite}" title="${say}" aria-label="${say}: ${esc(p.name)}">${icon('star')}</button><button class="main" data-p="${esc(p.id)}"><i class="dot ${w}" role="img" aria-label="${w === 'bad' ? T.wrong : w ? T.half : T.fine}"></i><span class="who"><b>${esc(p.name)}</b>${p.programs.length ? '<em>Concept Code</em>' : ''}<small title="${esc(p.about)}">${esc(p.about)}</small></span><span class="chips">${chips(p)}</span><span class="when">${ago(p)}</span></button></div>`
+}
+function draw() {
+  const q = $('find').value.trim().toLowerCase(), shown = P.filter(p => (mode === 'all' || (mode === 'look' ? worst(p) : p.programs.length)) && (p.name + ' ' + p.about).toLowerCase().includes(q))
+  const rank = {bad: 0, half: 1, '': 2}, by = (a, b) => rank[worst(a)] - rank[worst(b)] || days(a) - days(b) || a.name.localeCompare(b.name)
+  const some = f => shown.filter(f).sort(by), rows = a => `<div class="rows">${a.map(row).join('')}</div>`
+  const fav = some(p => p.favorite), live = some(p => !p.favorite && days(p) <= D.recent), still = some(p => !p.favorite && days(p) > D.recent), unfold = pile || mode !== 'all' || !!q || !fav.length && !live.length
+  const at = document.activeElement?.closest?.('#list button'), focus = at && (at.dataset.p ? `[data-p="${CSS.escape(at.dataset.p)}"]` : at.dataset.star ? `[data-star="${CSS.escape(at.dataset.star)}"]` : '#pile')
+  $('list').innerHTML = (fav.length ? `<h2>${T.favorites} <small>${fav.length}</small></h2>${rows(fav)}` : '')
+    + (live.length ? `<h2>${T.live} <small>${live.length} · ${TR('liveHelp', {n: D.recent})}</small></h2>${rows(live)}` : '')
+    + (still.length ? `<h2><button id="pile" aria-expanded="${unfold}">${unfold ? '▾' : '▸'} ${T.still} <small>${still.length}${unfold || !still.some(worst) ? '' : ' · ' + many('lookN', still.filter(worst).length)}</small></button></h2>${unfold ? rows(still) : ''}` : '')
+    + (shown.length ? '' : `<p class="none">${prefs.folders.length ? T.none : T.empty}</p>`)
+  if (focus) document.querySelector(focus)?.focus({preventScroll: true})
+  document.querySelectorAll('[data-mode]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.mode === mode); if (b.dataset.mode === 'look') b.textContent = TR('look', {n: P.filter(worst).length}) })
+  panel()
+}
+/* ---------- il pannello */
+const tool = (how, path, label, i) => `<button data-open="${how}" data-path="${esc(path)}" title="${esc(label)}" aria-label="${esc(label)}">${icon(i)}</button>`
+const atlas = x => x.broken ? '' : tool('atlas', x.path, `${T.openAtlas}: ${x.name}`, 'rocket')
+const opens = (f, first = '') => { const e = prefs.editors.find(e => e[0] === prefs.editor); return `<div class="acts opens">${first}${tool('folder', f.path, T.openFolder, 'folder')}${e ? tool('editor', f.path, T.openEditor.replace('{x}', () => e[1]), 'code') : ''}${D.ai ? tool('ai', f.path, T.openAI, 'ai') : ''}${f.git?.web ? `<a href="${esc(f.git.web)}" target="_blank" rel="noopener noreferrer" title="${T.openWeb}" aria-label="${T.openWeb}">${icon('web')}</a>` : ''}</div>` }
+const list = (t, a) => a.length ? foldable(t, a.map(x => `<li>${x}</li>`)) : ''
+const noteList = a => a.length ? foldable(T.notes, a.map(n => `<li class="note"><span class="said">${esc(n.text)}</span>${sel ? '' : `<small>${esc(n.name ?? T.noProduct)}</small>`}<div class="acts"><button data-done="${esc(n.id)}">${T.done}</button></div></li>`)) : `<h3>${T.notes}</h3><p class="kind">${T.noNotes}</p>`
+function writing(failed) { $('save').disabled = !$('text').value.trim(); const p = P?.find(p => p.id === sel); $('where').textContent = failed || (p ? TR('forProduct', {x: p.name}) : T.noProduct); $('where').classList.toggle('no', !!failed) }
+const release = r => `<li>${esc(r.name)}<small>${[r.version, r.tests ? TR('tests', {a: r.tests[0], b: r.tests[1]}) : '', r.behind ? T.isBehind : ''].filter(Boolean).map(esc).join(' · ')}</small></li>`
+const program = (x, solo) => `<div class="with"><span><b>${esc(x.name)}</b> ${esc(x.version ?? '')}</span>${solo ? '' : `<div class="acts opens">${atlas(x)}</div>`}</div><small>${x.broken ? esc(x.broken) : [x.errors ? many('errors', x.errors) : '', x.warnings ? many('warnings', x.warnings) : ''].filter(Boolean).join(', ') || T.fine}</small>${x.releases.length ? `<ul class="sub">${x.releases.map(release).join('')}</ul>` : ''}`
+function panel() {
+  writing(); if (setupOpen()) return
+  const p = P.find(p => p.id === sel), box = $('panel'), y = box.dataset.of === (sel ?? '') ? box.scrollTop : 0
+  if (!p) box.innerHTML = noteList(notes)
+  else {
+    const signs = k => p.signs.filter(s => s.kind === k && !['dirty', 'todo'].includes(s.what)).flatMap(s => s.more.length ? s.more : [s.text]).map(esc), solo = p.programs.length === 1, one = p.folders.length === 1
+    const files = p.folders.filter(f => f.git?.count)
+    box.innerHTML = `<button class="shut" data-shut title="${S.close}" aria-label="${S.close}">${icon('close')}</button><span class="kind">${T.product}</span><h2>${esc(p.name)}</h2>${p.about ? `<p>${esc(p.about)}</p>` : ''}${opens(p.folders[0], solo ? atlas(p.programs[0]) : '')}`
+      + list(T.wrong, signs('bad').map(x => `<span class="no">${x}</span>`)) + list(T.half, signs('half'))
+      + files.map(f => `<h3>${T.uncommitted}${one ? '' : ': ' + esc(f.name)} (${f.git.count})</h3><pre>${esc(f.git.dirty.slice(0, 30).join('\n'))}${f.git.count > 30 ? '\n' + esc(TR('more', {n: f.git.count - 30})) : ''}</pre>`).join('')
+      + list(T.missing, signs('todo')) + list(T.programs, p.programs.map(x => program(x, solo))) + noteList(mine(p)) + list(T.todoList, p.todo.map(esc))
+      + (p.last ? `<h3>${T.lastCommit}</h3><p>${esc(p.message)}<br><span class="kind">${new Date(p.last).toLocaleString(D.lang, {dateStyle: 'long', timeStyle: 'short'})}</span></p>` : '')
+      + (one ? '' : list(T.folders, p.folders.map(f => `<div class="with"><span>${esc(f.name)}<small${f.git ? '' : ' class="no"'}>${f.git ? (f.git.count ? many('dirty', f.git.count) : T.fine) : T.outOfGit}</small></span>${opens(f)}</div>`)))
+  }
+  box.dataset.of = sel ?? ''; box.scrollTop = y
+}
+function choice(id) { unset(); sel = id; history.replaceState(null, '', id ? '#' + encodeURIComponent(P.find(p => p.id === id).name) : location.pathname); draw() }
+function reach(name) { const n = name.toLowerCase(), p = P.find(p => p.name.toLowerCase() === n || p.id === name); if (p) { mode = 'all'; $('find').value = ''; if (!p.favorite && days(p) > D.recent) pile = true; choice(p.id); document.querySelector('.prod.on')?.scrollIntoView({block: 'nearest'}) } }
+/* ---------- parlare con il server */
+let quiet
+const tell = t => { $('off').textContent = t; clearTimeout(quiet); if (t !== T.off) quiet = setTimeout(() => $('off').textContent = '', 6000) }
+async function ask(what, body) { const a = await fetch(what, body && {method: 'POST', body: JSON.stringify(body)}); if (!a.ok) throw new Error(await a.text()); return a.headers.get('Content-Type').startsWith('application/json') ? a.json() : a.text() }
+/* `edits` conta le modifiche fatte qui: una lettura cominciata prima di una modifica è già vecchia, si scarta e si rifà */
+let edits = 0, again = false, reading = false, stamp = null, gone = null, misses = 0, read = 0
+async function load() {
+  if (reading) { again = true; return }
+  reading = true; again = false; const from = edits
+  try {
+    const d = await ask('data'), text = JSON.stringify(d); read = Date.now()
+    if (from !== edits) { again = true; return }
+    if (d.lang !== D.lang) return location.reload()
+    if (text === last) return
+    const first = P === null; last = text; P = d.products; notes = d.notes; prefs = d.settings; theme(prefs.theme)
+    if (sel && !P.some(p => p.id === sel)) sel = null
+    if (first && location.hash) { try { reach(decodeURIComponent(location.hash.slice(1))) } catch {} }
+    draw(); if (first && !prefs.folders.length) setup()
+  } catch (e) { if (e instanceof TypeError) misses++; else tell(e.message) } finally { reading = false; if (again) load() }
+}
+async function tick() {
+  try {
+    const t = await ask('tick'); if (misses) { misses = 0; tell('') }
+    if (stamp !== t.stamp) { stamp = t.stamp; await load() }
+    if (gone !== null && t.n > gone && P) t.go ? reach(t.go) : choice(null)
+    gone = t.n
+  } catch { if (++misses > 1) tell(T.off) }
+  setTimeout(tick, 2000)
+}
+addEventListener('focus', () => { if (Date.now() - read > 5000) load() })
+addEventListener('hashchange', () => { try { if (P) reach(decodeURIComponent(location.hash.slice(1))) } catch {} })
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !P) return
+  const d = b.dataset
+  if (d.fold) fold(b)
+  else if (d.p) choice(sel === d.p && !setupOpen() ? null : d.p)
+  else if (d.mode) { mode = d.mode; draw() }
+  else if (b.id === 'pile') { pile = b.getAttribute('aria-expanded') !== 'true'; draw() }
+  else if ('shut' in d) choice(null)
+  else if (d.star) { const p = P.find(p => p.id === d.star), was = p.favorite; edits++; p.favorite = !was; draw(); const ok = await choose({[was ? 'unfavorite' : 'favorite']: p.id}); edits++; if (!ok) { p.favorite = was; draw(); tell(T.off) } load() }
+  else if (d.done) { try { notes = await ask('done', {id: d.done}); edits++; draw() } catch (x) { tell(x.message) } }
+  else if (d.open) { b.disabled = true; try { await ask('open', {path: d.path, with: d.open}) } catch (x) { tell(x.message) } b.disabled = false }
+})
+$('add').onsubmit = async e => {
+  e.preventDefault(); const text = $('text').value; if (!text.trim() || $('save').disabled) return
+  $('save').disabled = true
+  try { notes = await ask('note', {text, product: sel}); edits++; if ($('text').value === text) $('text').value = ''; draw(); $('text').focus() } catch (x) { writing(x.message) }
+}
+$('text').oninput = () => writing()
+$('text').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('add').requestSubmit() } }
+$('find').oninput = () => P && draw()
+addEventListener('keydown', e => { if (e.key === 'Escape' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setupOpen() ? unset() : sel && choice(null) })
+writing(); tick()
+</script>
+</body>
+</html>

@@ -9,11 +9,12 @@ import json
 import os
 import re
 
-from . import check, dataflow, diff, map as conceptmap, model
+from . import check, dataflow, diff, map as conceptmap, model, settings
 from .lexicon import LANGUAGES, read_text, say
 from .model import BL, NL, after, alt, loose, named, rejected_message, adapt, words
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html')
+SHARED = os.path.join(os.path.dirname(TEMPLATE), 'shared.js')  # ciò che Atlas e la home hanno in comune
 PREFIX = {'Action': 'a:', 'Query': 'q:', 'Reaction': 'r:', 'ExposedService': 's:'}
 # Le clausole che dicono che cosa entra; le altre stanno a destra, con ciò che esce.
 LEFT = {'requires', 'preconditions', 'receives', 'trigger', 'attributes', 'shows', 'is', 'values'}
@@ -317,7 +318,7 @@ def build(m, root, lex, since=None):
     tasks = [{'name': t['name'], 'element': t['id'], 'actor': t['actor'], 'text': t['result'],
               'parts': ['a:' + x for x in t['actions']] + ['q:' + x for x in t['queries']] + ['r:' + x for x in t['reactions']]}
              for t in d['tasks']]
-    return {'lang': LANGUAGES[lex['language']], 'words': lex['messages']['page'], 'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
+    return {'lang': LANGUAGES[lex['language']], 'settingsWords': lex['messages']['settings'], 'words': lex['messages']['page'], 'name': d['program']['name'], 'version': d['program']['version'], 'brief': d['brief'],
             'intent': d['program']['intent'] or '', 'outOfScope': d['program']['outOfScope'] or [],
             'profiles': d['program']['knownProfiles'] or [], 'declared': d['declared'], 'gaps': d['gaps'],
             'elements': _elements(d, nodes, features, tasks),
@@ -326,12 +327,22 @@ def build(m, root, lex, since=None):
             'since': since, 'changes': changes(m, root, lex, since) if since is not None else None}
 
 
+def safe(data):
+    """I dati di una pagina, da mettere in un `<script type="application/json">`."""
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    return blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+
+
+def fill(template, values):
+    """Riempie i segnaposto `%nome%`; quelli in maiuscolo sono già pronti, gli altri testo. Un passaggio solo: un valore può
+    contenere un segnaposto."""
+    esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')  # noqa: E731
+    return re.sub(r'%([A-Za-z]+)%', lambda h: values[h.group(1)] if h.group(1).isupper() else esc(values[h.group(1)]), template)
+
+
 def as_html(data, live=False):
     """`live`: la pagina la dà `concept atlas --open`, che sa aprire i file (live.py); vale lo stato dei file (`stamp`)."""
-    blob = json.dumps(dict(data, live=bool(live), stamp=live or None), ensure_ascii=False, separators=(',', ':'))
-    blob = blob.replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')  # noqa: E731
+    blob = safe(dict(data, live=bool(live), stamp=live or None, settings=settings.for_page({'messages': {'settings': data['settingsWords']}}, live)))
     words, name = data['words'], str(data['name'] or data['words']['unnamed'])
-    fixed = dict(words, lang=data['lang'], name=name, title=words['title'].format(name=name))
-    # Un passaggio solo: il nome del programma o i suoi dati possono contenere un segnaposto.
-    return re.sub(r'%([A-Za-z]+)%', lambda h: blob if h.group(1) == 'DATA' else esc(fixed[h.group(1)]), read_text(TEMPLATE))
+    fixed = dict(words, DATA=blob, SHARED=read_text(SHARED), settings=data['settingsWords']['title'], lang=data['lang'], name=name, title=words['title'].format(name=name))
+    return fill(read_text(TEMPLATE), fixed)

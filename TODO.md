@@ -12,6 +12,11 @@
 - [x] Server MCP (`concept mcp`): gli strumenti per ogni AI, e le segnalazioni scelte in Atlas passate in blocco.
 - [ ] Server MCP: lo strumento per scrivere, per le AI che non modificano i file da sole.
 - [x] Atlas, la mappa nuova: tutto il programma come uno schema, con i dati, la strada degli esempi e che cosa rivedere.
+- [x] Home di Atlas (`concept home`): prodotti con lo stato, preferiti, note, impostazioni comuni con Atlas, strumenti MCP.
+- [ ] Home: issue e pull request di GitHub, e una nota che diventa una issue.
+- [ ] Home: ignorare i file lasciati fuori da git apposta, nascondere un prodotto, unire a mano due cartelle.
+- [ ] Rifare `docs/assets/atlas.png`: mostra la barra laterale di prima.
+- [ ] Sito multilingua su GitHub Pages che mostra Concept Code e Atlas.
 - [ ] Le navigazioni scritte per esteso (`andare a Scheda socio del Socio di ciascun Prestito`) non danno un
       cammino in `conceptlib/map.py`, che può segnalare irraggiungibile un'azione che non lo è; lo schema le riconosce già.
 - [x] Un file per lingua (`tools/lexicon/`), ontologia senza parole di nessuna lingua, lessico inglese, `examples/hello-en/`.

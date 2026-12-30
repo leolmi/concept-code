@@ -4,6 +4,7 @@ Strumenti deterministici che lavorano su un progetto Concept Code, validi con qu
 Solo libreria standard di Python; nessuna installazione.
 
 ```
+python -I tools/concept.py home [<cartella>]                  la home di Atlas: tutti i prodotti, con stato, note e impostazioni
 python -I tools/concept.py parse <progetto> [--out <file>]   modello dell'ontologia in JSON
 python -I tools/concept.py check <progetto> [--json]          errori, avvisi e formato
 python -I tools/concept.py index <progetto> [--md]            indice: elementi, termini, usi (JSON o Markdown)
@@ -32,6 +33,9 @@ python -I tools/tests/run.py                             test
 | Flusso dei dati | `conceptlib/dataflow.py` | Chi scrive, legge, mostra e manda fuori ogni singolo dato, dalle forme delle frasi (`Titolo del Libro della Copia`). Lo usa la mappa. |
 | Atlas | `conceptlib/mappage.py`, `conceptlib/map.html` | La pagina da esplorare nel browser (vedi sotto). |
 | Atlas acceso | `conceptlib/live.py` | Il server locale di `concept atlas --open`, che apre i file con il programma predefinito. |
+| Home | `conceptlib/home.py`, `conceptlib/home.html` | `concept home`: tutti i prodotti in una pagina (vedi sotto). |
+| Prodotti | `conceptlib/products.py` | Trova i prodotti nelle cartelle di sviluppo e ne calcola lo stato da git, programmi, release e `TODO.md`. Solo lettura. |
+| Impostazioni e note | `conceptlib/settings.py`, `conceptlib/shared.js` | Ciò che la home e Atlas hanno in comune, in `~/.concept-code/`; il pannello Impostazioni delle due pagine. |
 | Server MCP | `conceptlib/mcp.py` | `concept mcp`: gli stessi strumenti per qualunque AI (vedi sotto). |
 | Diff semantico | `conceptlib/diff.py` | Confronta due versioni per elemento (`Classe:Nome`), non per righe: elementi aggiunti, tolti, rinominati (stessa classe, contenuto simile), cambiati; per ogni clausola le voci aggiunte, tolte, modificate o riordinate; gli elementi che usano quello cambiato, da rivedere. Le versioni sono due cartelle, due revisioni git (lette con `git show`, senza toccare il repository) o modelli salvati con `parse --out`: così una release conserva il programma che realizza (`.concept/program.model.json`) e lo confronta con quello attuale. |
 
@@ -171,6 +175,37 @@ l'AI scrive un file del programma con gli strumenti di scrittura; la pagina aper
 Dopo modifiche a mano o da terminale si rilancia `concept atlas`. Per smettere basta cancellarla. Fino al 2026-12 il comando era `concept map` e la pagina
 `concept-map.html`: il comando funziona ancora, e l'hook aggiorna anche quella pagina.
 
+## Home
+
+`concept home` apre nel browser una pagina con tutti i prodotti su cui si lavora. `concept home <cartella>` aggiunge prima quella
+cartella di sviluppo; se non ce n'è nessuna, la pagina la chiede. Resta accesa fino a Ctrl+C, che spegne anche gli Atlas
+aperti da lì; se è già accesa, il comando apre quella.
+
+**Prodotti.** Sono le cartelle con `.git` o `concept.md` al primo livello di una cartella di sviluppo. `nome` e `nome.concept` sono un
+prodotto solo; così un programma e la release accanto che lo cita (`Progetto:` in `.concept/release.md`). I programmi si cercano
+fino a tre livelli sotto.
+
+**Stato.** Non si scrive: si calcola a ogni lettura.
+
+| Colore | Che cosa |
+|---|---|
+| Rosso, non va | cartella senza git, programma con errori o che non si legge |
+| Giallo, a metà | release indietro rispetto al programma, modifiche di `.concept/changes/` non verificate, file non committati, commit da inviare |
+| Neutro, manca | repository solo su questo computer, avvisi, aspetti da approvare, lacune, voci aperte di `TODO.md` |
+
+I preferiti stanno in cima; poi i prodotti con un commit negli ultimi 60 giorni; gli altri sono raccolti in «Fermi». In ogni gruppo
+vengono prima i rossi e i gialli. «Commit da inviare» confronta con l'ultimo stato noto del server: la home non usa la rete.
+
+**Aprire.** Dal pannello di un prodotto: Atlas, la cartella, l'editor (si sceglie nelle impostazioni fra quelli installati), Claude in un
+terminale, il repository in rete. Il server apre solo le cartelle dei prodotti che ha trovato.
+
+**Note.** Si scrivono in fondo al pannello, per il prodotto aperto o per nessuno. «Fatta» la toglie dall'elenco; nel file resta, con la data.
+
+**Impostazioni** (l'ingranaggio, anche in Atlas): cartelle di sviluppo, lingua, tema, editor. Con la lingua automatica Atlas parla quella
+del programma e la home quella del sistema. In un Atlas salvato su file si cambia solo il tema, che resta in quel browser.
+
+Tutto sta in `~/.concept-code/` (`settings.json`, `notes.json`), o nella cartella di `CONCEPT_CODE_HOME`. Nei prodotti non si scrive niente.
+
 ## Server MCP
 
 `concept mcp [<cartella>]` dà a un'AI le stesse informazioni che una persona vede nella mappa. Il plugin lo attiva da
@@ -188,7 +223,13 @@ d'ambiente `CONCEPT_PYTHON`.
 | `current_selection` | che cosa la persona ha scelto nella mappa accesa, comprese le segnalazioni da lavorare |
 | `show` | porta la mappa accesa a un elemento, a una sua regola, a un esempio o a una riga, nel modo di guardare chiesto |
 
-Nessuno strumento scrive file. Il progetto è quello di `project`, o l'unico sotto la cartella di lavoro.
+| `home` | apre la home, accendendola se serve; con `product` la porta a quel prodotto |
+| `products` | tutti i prodotti con il loro stato, o tutto di uno solo |
+| `notes`, `add_note`, `close_note` | le note da fare; ne aggiunge una; la segna come fatta |
+| `settings` | impostazioni e preferiti: li mostra o li cambia |
+
+Nessuno strumento scrive nei progetti: `add_note`, `close_note` e `settings` scrivono solo in `~/.concept-code/`. La home accesa dall'AI
+si spegne da sola dopo mezz'ora senza pagine aperte. Il progetto è quello di `project`, o l'unico sotto la cartella di lavoro.
 
 **Da Atlas all'AI.** Ogni segnalazione ha una casella, e ogni gruppo una per tutte. Con `concept atlas --open` l'AI
 collegata riceve le segnalazioni scelte quando le si chiede di lavorarle: la mappa non le può scrivere per prima.

@@ -7,6 +7,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 if __name__ == '__main__':
-    suite = unittest.defaultTestLoader.loadTestsFromNames(['test_parser', 'test_writing', 'test_check', 'test_index', 'test_diff', 'test_map', 'test_dataflow', 'test_mappage', 'test_live', 'test_mcp', 'test_hook', 'test_command'])
+    suite = unittest.defaultTestLoader.loadTestsFromNames(['test_parser', 'test_writing', 'test_check', 'test_index', 'test_diff', 'test_map', 'test_dataflow', 'test_mappage', 'test_live', 'test_mcp', 'test_home', 'test_hook', 'test_command'])
     result = unittest.TextTestRunner(verbosity=1).run(suite)
     sys.exit(0 if result.wasSuccessful() else 1)

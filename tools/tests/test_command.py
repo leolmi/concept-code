@@ -13,6 +13,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import concept  # noqa: E402
+import isolated  # noqa: E402,F401
 from conceptlib import diff, lexicon, model  # noqa: E402
 
 EXAMPLES = os.path.join(os.path.dirname(TOOLS), 'examples')

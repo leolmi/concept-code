@@ -11,6 +11,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
+import isolated  # noqa: E402,F401
 from conceptlib import check, lexicon, mappage, model  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 

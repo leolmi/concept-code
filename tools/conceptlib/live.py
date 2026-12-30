@@ -2,7 +2,7 @@
 quindi lo fa per lei questo piccolo server locale.
 
 Risponde solo a questo computer e solo a chi conosce l'indirizzo, che cambia a ogni avvio; apre solo i file del
-programma, e non ne scrive nessuno. La pagina si ricalcola a ogni caricamento.
+programma, e non ne scrive nessuno: cambia solo le impostazioni (settings.py). La pagina si ricalcola a ogni caricamento.
 
 Nell'altro verso, `concept atlas --at <file>:<riga>` e lo strumento `show` del server MCP portano la pagina aperta
 a un punto del programma (`show`): la pagina tiene aperto un filo (`next/…`) e conferma quando ci è arrivata.
@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import lexicon, mappage, model
+from . import lexicon, mappage, model, settings
 
 PORT = 48620  # sempre la stessa, se è libera: così il browser ricorda il tema scelto
 # Un file per ogni mappa accesa. Nella cartella dell'utente, non in quella temporanea: l'indirizzo è riservato a lui.
@@ -89,6 +89,16 @@ def _lit_url(root):
         return url if url.startswith('http://127.0.0.1:') else None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
+
+
+def lit(root):
+    """L'indirizzo della mappa accesa su un programma, se risponde; e se una pagina è aperta."""
+    url = _lit_url(root)
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url + 'seen', timeout=2) as r:
+            return url, json.loads(r.read().decode('utf-8')) is not None
+    except (OSError, ValueError, TypeError):
+        return None, False
 
 
 def show(root, file, line, look=None):
@@ -170,12 +180,16 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_address = os.name != 'nt'  # su Windows lascerebbe due server sulla stessa porta
 
 
-def _say(root, key, **values):
+def _voice(root):
     try:
         lex = lexicon.load(model.read_language(root))
     except (OSError, ValueError):  # il programma dichiara una lingua che non c'è
         lex = lexicon.load()
-    return lexicon.say(lex, 'live', key, **values)
+    return settings.voice(lex)
+
+
+def _say(root, key, **values):
+    return lexicon.say(_voice(root), 'live', key, **values)
 
 
 def server(root, opener=open_file, port=PORT, since=None):
@@ -261,7 +275,7 @@ def server(root, opener=open_file, port=PORT, since=None):
             try:
                 now = stamp(root)  # prima di leggere: se un file cambia intanto, la pagina risulta vecchia
                 m = model.parse_project(root)
-                html = mappage.as_html(mappage.build(m, root, lexicon.load(m['language']), since), live=now)
+                html = mappage.as_html(mappage.build(m, root, settings.voice(lexicon.load(m['language'])), since), live=now)
             except Exception as e:  # il programma può essere a metà di una modifica
                 return self.reply(500, _say(root, 'broken', error=e))
             self.reply(200, html, 'text/html')
@@ -273,7 +287,7 @@ def server(root, opener=open_file, port=PORT, since=None):
                 size = 0
             # Si legge anche ciò che si rifiuta: chiudere prima può far perdere la risposta.
             body = self.rfile.read(size) if 0 < size < 1000000 else b''
-            what = next((x for x in ('seen', 'open', 'show', 'shown') if self.allowed(base + x)), None)
+            what = next((x for x in ('seen', 'open', 'show', 'shown', 'settings') if self.allowed(base + x)), None)
             if not what:
                 return self.reply(404, 'Non trovato.')
             try:
@@ -281,6 +295,12 @@ def server(root, opener=open_file, port=PORT, since=None):
                 file = asked.get('file')
             except (ValueError, AttributeError):
                 return self.reply(400, 'Richiesta non valida.')
+            if what == 'settings':
+                try:
+                    settings.change(asked)
+                except settings.Refused as e:
+                    return self.reply(400, e.tell(_voice(root)))
+                return self.reply(200, json.dumps(settings.for_page(_voice(root), True), ensure_ascii=False), 'application/json')
             if what == 'shown':
                 with lock:
                     done = arrived.get(asked['n']) if isinstance(asked.get('n'), int) else None

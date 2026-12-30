@@ -13,6 +13,7 @@ from unittest import mock
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
+import isolated  # noqa: E402,F401
 from conceptlib import live, mcp  # noqa: E402
 
 DEFECTS = os.path.join(TOOLS, 'tests', 'fixtures', 'defects')
@@ -185,8 +186,9 @@ class ProtocolTest(unittest.TestCase):
         mcp.serve(DEFECTS, io.BytesIO(text.encode('utf-8')), out)
         got = [json.loads(x) for x in out.getvalue().decode('utf-8').splitlines()]
         self.assertEqual(got[0]['result']['protocolVersion'], '2025-06-18')
-        self.assertEqual({t['name'] for t in got[1]['result']['tools']}, {'check', 'explain', 'read', 'impact', 'diff', 'current_selection', 'show'})
-        self.assertTrue(all(t['annotations']['readOnlyHint'] for t in got[1]['result']['tools']))
+        self.assertEqual({t['name'] for t in got[1]['result']['tools']}, {'check', 'explain', 'read', 'impact', 'diff', 'current_selection', 'show',
+                                                                      'home', 'products', 'notes', 'add_note', 'close_note', 'settings'})
+        self.assertEqual([t['name'] for t in got[1]['result']['tools'] if not t['annotations']['readOnlyHint']], ['add_note', 'close_note', 'settings'])
         self.assertEqual(got[1]['result']['tools'][0]['title'], 'Controlla')
         self.assertEqual([x['error']['code'] for x in got[2:]], [-32601, -32602, -32700])
 

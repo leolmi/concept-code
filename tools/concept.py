@@ -6,7 +6,7 @@ import webbrowser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from conceptlib import check, diff, index, lexicon, live, mappage, mcp, model  # noqa: E402
+from conceptlib import check, diff, home, index, lexicon, live, mappage, mcp, model, settings  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
 
@@ -33,6 +33,7 @@ def _model(root):
 
 # Come si scrive ogni comando, e il messaggio (`messages.command` nel lessico) che lo spiega.
 COMMANDS = [
+    ('home [<folder>]', 'home'),
     ('parse <project> [--out <file>]', 'parse'),
     ('check <project> [--json] [--out <file>]', 'check'),
     ('index <project> [--md] [--out <file>]', 'index'),
@@ -103,7 +104,7 @@ def _atlas(args, out):
                 return 0
         if since is not None or not lit:
             m = model.parse_project(root)
-            data = mappage.build(m, root, lexicon.load(m['language']), since)
+            data = mappage.build(m, root, settings.voice(lexicon.load(m['language'])), since)
     except (ValueError, RuntimeError) as e:
         print(e)
         return 2
@@ -125,6 +126,39 @@ def _atlas(args, out):
     lex = lexicon.load(m['language'])
     done = _tell(lex, 'written', x=out, nodes=len(data['nodes']), data=len(data['data']), examples=len(data['examples']), gaps=len(data['gaps']))
     print(done if since is None else done + ', ' + _tell(lex, 'changesFrom', ref=since, n=len(data['changes'])))
+    return 0
+
+
+def _home(args):
+    alone = '--alone' in args  # accesa dal server MCP, che apre lui la pagina: nessuno preme Ctrl+C, si spegne da sola
+    args = [a for a in args if a != '--alone']
+    if len(args) > 1:
+        return _usage('home')
+    if args:
+        try:
+            settings.change({'addFolder': os.path.abspath(args[0])})
+        except settings.Refused as e:
+            print(e.tell(settings.voice()))
+            return 2
+    url = home.running()
+    if url:
+        if not alone:
+            webbrowser.open(url)
+        print(_tell(settings.voice(), 'homeOn', x=url))
+        return 0
+    server, url, stop = home.server()
+    print(_tell(settings.voice(), 'homeOn', x=url) + '\n' + _tell(settings.voice(), 'homeOff'), flush=True)
+    home.announce(url)
+    if not alone:
+        webbrowser.open(url)
+    try:
+        home.serve(server, alone)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        home.withdraw(url)
+        stop()
+        server.server_close()
     return 0
 
 
@@ -174,6 +208,8 @@ def main(argv):
         else:
             _emit(json.dumps(ix, ensure_ascii=False, indent=1) + '\n', out)
         return 0
+    if cmd == 'home':
+        return _home(args)
     if cmd in ('atlas', 'map'):  # `map`: il nome di prima
         return _atlas(args, out)
     if cmd == 'mcp':

@@ -40,6 +40,7 @@ stesso ingresso, stessa uscita.
 | `<concept> check <progetto>` | Dopo ogni insieme di modifiche: errori (ERR), avvisi (WRN, INT), formato (FMT) |
 | `<concept> atlas <progetto>` | Per far esplorare il programma a una persona: scrive `concept-atlas.html`, da aprire nel browser, con lo schema di tutto il programma, la strada di ogni esempio e che cosa rivedere se si modifica un elemento. Se c'è già, il plugin la rigenera dopo ogni scrittura; va rilanciato solo dopo modifiche a mano o da terminale |
 | `<concept> atlas <progetto> --open` | Per una persona che vuole passare da Atlas ai file: apre Atlas nel browser e un clic su `file:riga` apre il file con il suo programma predefinito. Resta acceso fino a Ctrl+C: lo lancia la persona nel suo terminale, oppure si lancia in background |
+| `<concept> home [<cartella>]` | Per una persona che vuole vedere tutti i suoi prodotti: stato, che cosa manca, note. Resta accesa fino a Ctrl+C |
 | `<concept> diff <progetto> --from <revisione>` | Che cosa è cambiato rispetto a una revisione git, per elemento e per clausola |
 | `<concept> diff <vecchio> <nuovo>` | Lo stesso fra due cartelle |
 | `<concept> parse <progetto>` | Il modello completo in JSON, quando serve un dettaglio che l'indice non dà |
@@ -48,6 +49,9 @@ Se ci sono gli strumenti MCP `concept` (`check`, `explain`, `read`, `impact`, `d
 comandi corrispondenti. Quando la persona dice "questo", "questa segnalazione" o "le segnalazioni scelte" si chiama per primo
 `current_selection`: dice che cosa ha scelto in Atlas. Se chiede dove sta una cosa o come funziona, e Atlas è acceso,
 `show` porta la sua pagina a un elemento, a una regola, a un esempio o a una riga.
+
+Per i prodotti nel loro insieme ci sono `home` (apre la pagina), `products` (stato di tutti o di uno), `notes`, `add_note`, `close_note` e
+`settings` (cartelle, lingua, tema, preferiti). Note e impostazioni si cambiano solo se la persona lo chiede.
 
 Con `--md` l'uscita è una pagina da leggere; senza, è JSON.
 

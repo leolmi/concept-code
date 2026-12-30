@@ -12,6 +12,7 @@ from unittest import mock
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
+import isolated  # noqa: E402,F401
 from conceptlib import live  # noqa: E402
 
 HELLO = os.path.join(os.path.dirname(TOOLS), 'examples', 'hello')

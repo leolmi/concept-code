@@ -155,6 +155,16 @@ Atlas is for reading only: the program stays in the text, and the map is always 
 python -I tools/concept.py atlas examples/library-en --open
 ```
 
+### All your products
+
+`home` opens one page with every project you work on, whether or not it is written in Concept Code: what is broken,
+what is half done, what is missing, your notes and your favorites. From there you open Atlas, the folder, your
+editor or a Claude session. The state is computed from git, the programs and their releases; nothing is written in your projects.
+
+```
+python -I tools/concept.py home <folder that contains your projects>
+```
+
 ## One program, many realizations
 
 <p align="center">
@@ -282,7 +292,8 @@ Python 3 is required (standard library only). Every time a `.concept.md` file is
 runs the checker and reports that file's errors to the AI.
 
 The plugin also starts an MCP server (`concept mcp`), so the AI can check, read and compare the program and
-see what you selected in Atlas, the map you open with `concept atlas <project> --open`. If Python is not called
+see what you selected in Atlas, the map you open with `concept atlas <project> --open`. It can also open the home,
+read the state of your products and keep your notes. If Python is not called
 `python` on your system, set `CONCEPT_PYTHON` (for example to `python3`).
 
 | Skill | What it is for |
