@@ -306,6 +306,60 @@ Permette:
 '''
 
 
+CREATION_MAIN = '''# Modulo: Prova
+
+# Attore: Visitatore
+
+# Concetto: Opera (plurale: Opere)
+
+Ha:
+- un Nome (testo)
+
+# Concetto: Dipinto
+
+È un: Opera.
+
+# Concetto: Affresco
+
+È un: Dipinto.
+
+# Concetto: Scultura
+
+È un: Opera.
+
+# Concetto: Cornice
+
+Ha:
+- un Nome (testo)
+
+# Concetto: Cornice dorata
+
+È un: Cornice.
+
+# Azione: Aggiungi affresco
+
+Chi: un Visitatore.
+
+Effetto:
+- si crea un Affresco
+'''
+
+
+class CreationTest(unittest.TestCase):
+    """WRN04 e specializzazioni."""
+
+    def test_specialization_creates_the_general(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in (('concept.md', RESULTS_CONCEPT), ('main.concept.md', CREATION_MAIN)):
+                with open(os.path.join(tmp, name), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            found = run(tmp)
+        # Affresco crea anche Dipinto e Opera; non le altre specializzazioni, né chi non ne ha di create
+        self.assertEqual({f['element'] for f in found if f['code'] == 'WRN04'},
+                         {'Concept:Scultura', 'Concept:Cornice', 'Concept:Cornice dorata'})
+
+
 class ModuleRulesAndScreenNamesTest(unittest.TestCase):
     """`Regole:` in un modulo; schermata con il nome al plurale di un concetto; tipo premesso al nome."""
 

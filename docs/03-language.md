@@ -1263,7 +1263,7 @@ E come **avvisi**:
 | WRN01 | Azione senza esempi. |
 | WRN02 | Precondizione o vincolo senza messaggio di rifiuto. |
 | WRN03 | Stato irraggiungibile o stato da cui non si esce senza essere finale. |
-| WRN04 | Concetto che nessuna azione crea (salvo che sia custodito da un sistema esterno). |
+| WRN04 | Concetto che nessuna azione crea, né direttamente né attraverso una sua specializzazione (salvo che sia custodito da un sistema esterno). |
 | WRN05 | Proprietà non dimostrata e non coperta da esempi. |
 | WRN06 | Descrizione in prosa che sembra contenere una regola (verbi come "deve", "non può"). |
 | WRN07 | Valore `assegnato dal sistema` senza regola di assegnazione (o senza attesa, se il concetto è custodito da un sistema esterno). |

@@ -448,11 +448,21 @@ def _creation(r, prog):
     for _, x in _effect_texts(prog):
         if x['kind'] == 'Create' and x.get('subject'):
             created.add(term_key(x['subject']))
-    for e in prog:
-        if e['class'] != 'Concept' or e.get('custodian'):
-            continue
+    concepts = {e['name']: e for e in prog if e['class'] == 'Concept'}
+
+    def exists(e):
         k = term_key(e['name'])
-        if not any(c[:len(k)] == k for c in created):
+        return bool(e.get('custodian')) or any(c[:len(k)] == k for c in created)
+
+    # chi crea una specializzazione crea anche un elemento del concetto generale, a ogni livello
+    existing = set()
+    for e in concepts.values():
+        name = e['name'] if exists(e) else None
+        while name in concepts and name not in existing:
+            existing.add(name)
+            name = concepts[name].get('specializes')
+    for e in prog:
+        if e['class'] == 'Concept' and e['name'] not in existing:
             r.add('WRN04', e['file'], e['line'], r.say('neverCreated', name=e['name']), e['id'])
 
 

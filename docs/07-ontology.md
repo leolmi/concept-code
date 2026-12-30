@@ -236,7 +236,7 @@ Cosa del dominio con identità.
 | `examples` | sezione | 0..* | → Example | esempi delle regole |
 
 Vincoli: ogni stato raggiungibile e niente uscite dagli stati finali (WRN03); qualche
-azione crea il concetto, salvo che sia custodito (WRN04).
+azione crea il concetto o una sua specializzazione, salvo che sia custodito (WRN04).
 
 ### Value — valore
 
