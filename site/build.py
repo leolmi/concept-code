@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from conceptlib import lexicon, mappage, model, settings  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
+ADDRESS = 'https://leolmi.github.io/concept-code/'  # i motori di ricerca vogliono indirizzi interi
 ORDER = ['en', 'it', 'es', 'de', 'zh', 'ja']
 HTML_LANG = {'zh': 'zh-Hans'}
 # La biblioteca esiste in inglese e in italiano: le altre lingue mostrano quella inglese, con Atlas nella loro lingua.
@@ -87,7 +88,7 @@ def main(out):
                      SOURCES=''.join('<pre lang="%s" data-source="%s"%s>%s</pre>' % (HTML_LANG.get(x, x), x, '' if x == c else ' hidden', t) for x, t in sources.items()),
                      TABS=''.join('<button data-tongue="%s" aria-pressed="%s" lang="%s">%s</button>' % (x, str(x == c).lower(), HTML_LANG.get(x, x), settings.NAMES[x]) for x in ORDER),
                      LANGUAGES=''.join('<option value="%s"%s>%s</option>' % (x, ' selected' if x == c else '', settings.NAMES[x]) for x in ORDER),
-                     ALTERNATES=''.join('<link rel="alternate" hreflang="%s" href="../%s/">' % (HTML_LANG.get(x, x), x) for x in ORDER))
+                     ALTERNATES=''.join('<link rel="alternate" hreflang="%s" href="%s%s/">' % (HTML_LANG.get(x, x), ADDRESS, x) for x in ORDER))
         write_text(os.path.join(folder, 'index.html'), mappage.fill(page, words))
     links = ''.join('<li><a href="%s/index.html" lang="%s">%s</a></li>' % (c, HTML_LANG.get(c, c), settings.NAMES[c]) for c in ORDER)
     # La porta d'ingresso: la lingua scelta l'ultima volta, o quella del browser.
