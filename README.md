@@ -159,6 +159,9 @@ software, from which screens, what each action reads and writes, and what leaves
 This is the *Limit reached* example above: the path from the librarian to the action, the rule that stops it
 and, in red, the data that rule looks at.
 
+**It is not another IDE.** Atlas is a page in your browser that fills itself from the repositories and files already on
+your computer: nothing to import, nothing to keep up to date by hand. You keep writing in the editor you already use.
+
 It answers the questions you ask before touching anything:
 
 - **How does it work?** Pick an action, a piece of data or a task and see only its path, with the rest hidden.

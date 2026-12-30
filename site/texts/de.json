@@ -69,5 +69,7 @@
  "devTitle": "Wenn du Software schreibst",
  "dev": "Deine Arbeit verlagert sich dorthin, wo entschieden wird: Konzepte, Regeln, Grenzfälle, Beispiele. Du vergleichst Versionen nach ihrer Bedeutung, siehst vor einer Änderung, was sie berührt, und deine Beispiele werden zu den Tests jedes Releases.",
  "makerTitle": "Wenn du Software herstellst und verkaufst",
- "maker": "Was du über die Arbeit deiner Kunden gelernt hast, liegt nicht länger im Code vergraben. Es wird zu einem Wert, den du lesen, mit den Kennern des Ablaufs prüfen und für andere Kunden, Umgebungen oder Techniken neu realisieren kannst."
+ "maker": "Was du über die Arbeit deiner Kunden gelernt hast, liegt nicht länger im Code vergraben. Es wird zu einem Wert, den du lesen, mit den Kennern des Ablaufs prüfen und für andere Kunden, Umgebungen oder Techniken neu realisieren kannst.",
+ "notIdeTitle": "Nicht noch eine IDE",
+ "notIde": "Atlas ist eine Seite in deinem Browser. Du nennst ihm deinen Arbeitsordner, und er füllt sich selbst aus den Repositorys und Dateien, die schon auf deinem Computer liegen: nichts zu importieren, nichts von Hand zu pflegen. Er ist nur zum Lesen da: Geschrieben wird weiter in deinem gewohnten Editor."
 }

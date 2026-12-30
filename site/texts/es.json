@@ -69,5 +69,7 @@
  "devTitle": "Si escribes software",
  "dev": "Tu trabajo pasa a donde se decide: conceptos, reglas, casos límite, ejemplos. Comparas las versiones por su significado, ves a qué afecta un cambio antes de hacerlo, y los ejemplos que escribes se convierten en las pruebas de cada versión.",
  "makerTitle": "Si produces y vendes software",
- "maker": "Lo que has aprendido sobre el trabajo de tus clientes deja de estar enterrado en el código. Se convierte en un patrimonio que puedes leer, comprobar con quienes conocen el proceso y volver a realizar para otro cliente, otro entorno u otra tecnología."
+ "maker": "Lo que has aprendido sobre el trabajo de tus clientes deja de estar enterrado en el código. Se convierte en un patrimonio que puedes leer, comprobar con quienes conocen el proceso y volver a realizar para otro cliente, otro entorno u otra tecnología.",
+ "notIdeTitle": "No es otro IDE",
+ "notIde": "Atlas es una página en tu navegador. Le dices en qué carpeta trabajas y se rellena solo con los repositorios y archivos que ya tienes en el ordenador: nada que importar, nada que actualizar a mano. Solo sirve para leer: para escribir sigues en el editor que ya usas."
 }

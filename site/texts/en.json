@@ -69,5 +69,7 @@
  "devTitle": "If you write software",
  "dev": "Your work moves to where the decisions are: concepts, rules, limit cases, examples. You compare versions by meaning, see what a change touches before making it, and the examples you write become the tests of every release.",
  "makerTitle": "If you produce and sell software",
- "maker": "What you have learned about your customers’ work stops being buried in the code. It becomes an asset you can read, check with those who know the process, and realize again for another customer, another environment, another technology."
+ "maker": "What you have learned about your customers’ work stops being buried in the code. It becomes an asset you can read, check with those who know the process, and realize again for another customer, another environment, another technology.",
+ "notIdeTitle": "It is not another IDE",
+ "notIde": "Atlas is a page in your browser. Tell it the folder you work in and it fills itself from the repositories and files already on your computer: nothing to import, nothing to keep up to date by hand. It is only for reading: you keep writing in the editor you already use."
 }
