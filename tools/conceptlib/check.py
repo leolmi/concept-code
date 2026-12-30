@@ -4,7 +4,7 @@ Codici del linguaggio (docs/03-language.md §12) controllati qui:
 - errori: ERR01 (pronomi non ambigui), ERR03 (intervalli numerici), ERR07, ERR08, ERR10,
   ERR11, ERR12, ERR13, ERR14, ERR15, ERR16, ERR17, ERR18, ERR19, ERR20, ERR21;
 - avvisi: WRN01, WRN02, WRN03 (stati irraggiungibili), WRN04, WRN06, WRN07, WRN08, WRN09, WRN10,
-  WRN11, WRN12.
+  WRN11, WRN12, WRN13.
 
 Restano all'interpretazione assistita: ERR02, ERR04, ERR05, ERR09, WRN05 e la parte di WRN03
 sugli stati da cui non si esce.
@@ -509,24 +509,36 @@ def _cited(refs, declared, cls):
     return out
 
 
+def always_available(m, cls):
+    """Le schermate o le azioni (`cls`) citate nella convenzione Comandi sempre disponibili (03 §11.1), con la voce
+    che le cita: {nome: convenzione}."""
+    program = next((e for e in m['elements'] if e['class'] == 'Program'), None)
+    if not program or not m['program']:
+        return {}
+    declared, out = _declared(m, cls), {}
+    for c in m['program']['conventions']:
+        if c['kind'] == 'alwaysAvailableCommands':
+            for n in _cited([ref for ref in program.get('refs', []) if ref['line'] == c['line']], declared, cls):
+                out.setdefault(n, c)
+    return out
+
+
 def _screens(r, m, prog):
     screens = {e['name']: e for e in prog if e['class'] == 'Screen'}
     if not screens:
         return
     screen_terms, action_terms = _declared(m, 'Screen'), _declared(m, 'Action')
+    allows = {}
     for n, s in screens.items():
         allowed = _cited([ref for ref in s.get('refs', []) if ref['in'] == 'allows'], action_terms, 'Action')
+        allows[n] = allowed
         for ref in s.get('refs', []):
             if ref['in'] != 'shows':
                 continue
             for name in sorted(_cited([ref], action_terms, 'Action') - allowed):
                 r.add('WRN11', s['file'], ref['line'], r.say('resultNotAllowed', name=name),
                       s['id'])
-    always = set()
-    prog_el = next((e for e in prog if e['class'] == 'Program'), None)
-    if prog_el and m['program']:
-        lines = {c['line'] for c in m['program']['conventions'] if c['kind'] == 'alwaysAvailableCommands'}
-        always = _cited([ref for ref in prog_el.get('refs', []) if ref['line'] in lines], screen_terms, 'Screen')
+    always, everywhere = set(always_available(m, 'Screen')), set(always_available(m, 'Action'))
     edges = {}
     for n, s in screens.items():
         targets = _cited([ref for ref in s.get('refs', []) if ref['in'] == 'allows'], screen_terms, 'Screen')
@@ -537,6 +549,11 @@ def _screens(r, m, prog):
         mine = [n for n, s in screens.items() if any(w.get('actor') in names for w in s.get('who', []))]
         if not mine:
             continue
+        # Un'azione permessa solo in una schermata irraggiungibile la segnala già WRN08.
+        permitted = everywhere.union(*(allows[n] for n in mine))
+        for e in prog:
+            if e['class'] == 'Action' and e['name'] not in permitted and any(w.get('actor') == a['name'] for w in e.get('who', [])):
+                r.add('WRN13', e['file'], e['line'], r.say('actionNowhere', name=a['name']), e['id'])
         starts = [n for n in mine if screens[n].get('initial')]
         if not starts:
             r.add('WRN08', a['file'], a['line'], r.say('noInitialScreen', name=a['name']), a['id'])

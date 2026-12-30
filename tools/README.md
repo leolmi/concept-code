@@ -41,7 +41,7 @@ python -I tools/tests/run.py                             test
 | Gruppo | Codici |
 |---|---|
 | Errori | ERR01 (solo i pronomi non ambigui: esso, suo e simili), ERR03 (intervalli tra numeri), ERR07, ERR08, ERR10, ERR11, ERR12, ERR13, ERR14, ERR15, ERR16, ERR17, ERR18, ERR19, ERR20, ERR21 |
-| Avvisi | WRN01, WRN02, WRN03 (stati che nessun effetto raggiunge), WRN04, WRN06, WRN07, WRN08, WRN09, WRN10, WRN11, WRN12 |
+| Avvisi | WRN01, WRN02, WRN03 (stati che nessun effetto raggiunge), WRN04, WRN06, WRN07, WRN08, WRN09, WRN10, WRN11, WRN12, WRN13 |
 | Forma (avviso) | INT01: regola o effetto che non ha nessuna delle forme dell'ontologia: l'interpretazione non saprebbe tradurlo |
 | Formato | FMT01 ordine dei tipi di dichiarazione (O-10), FMT02 ordine delle clausole (O-20, O-20b, O-21, O-21b): regole della skill di estrazione, non del linguaggio |
 

@@ -76,6 +76,7 @@ conferma salvando il passo.
 | WRN06 regola in prosa | regola lasciata nella descrizione | portarla in `Regole:` nella forma canonica, lasciando la descrizione senza verbi di obbligo | — |
 | WRN07 assegnato dal sistema | manca la regola di assegnazione | la regola letta nel codice, o l'attesa se lo assegna un servizio esterno | attesa (`Si attende che …`), registro |
 | WRN08 attore senza schermata, schermata irraggiungibile | manca `Iniziale:` o un passaggio | la pagina d'ingresso e i collegamenti dell'originale (rotte, menu) | motivare: `raggiunta solo da un indirizzo diretto` |
+| WRN13 azione che nessuna schermata permette | il comando sta nella cornice comune (menu, avviso, banner) o è rimasto nella descrizione di un modulo | cercare nell'originale chi la chiama: la schermata, o la convenzione `Comandi sempre disponibili` (C-72b) | motivare: `nessun comando nell'originale` |
 | WRN09 schermata senza finestra | layout incompleto | aggiungerla a `Vale per:` della finestra che le somiglia, o dichiarare la sua finestra | — |
 | WRN10 rifiuto senza esempio | esempio mai scritto | K-08 | K-08 |
 | INT01 forma ignota | frase libera | riscriverla in una forma di `rules/canonical-forms.md` | K-07 |

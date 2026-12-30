@@ -61,7 +61,7 @@
 | C-70 | Ruolo, profilo, gruppo di utenti | **Attore** |
 | C-71 | Permesso per funzione (anche se è un dato nel database) | `Chi:` delle azioni e `Per:` delle schermate; la tabella dei permessi è la fonte, il codice la conferma |
 | C-72 | Route o pagina | **Schermata**; la pagina di arrivo dopo l'accesso → `Iniziale: sì` |
-| C-72b | Barra o menu comune a tutte le pagine (home, impostazioni, uscita, utente collegato) | Convenzione di progetto `Comandi sempre disponibili` (Linguaggio §11.1), non voci ripetute in ogni schermata |
+| C-72b | Tutto ciò che la cornice comune a tutte le pagine permette: barra o menu (home, impostazioni, uscita, utente collegato), ma anche i comandi che compaiono solo in certi casi (avvisi, banner, notifiche con un pulsante) | Convenzione di progetto `Comandi sempre disponibili` (Linguaggio §11.1), con la condizione di ogni comando che ne ha una; non voci ripetute in ogni schermata, né una frase nella descrizione di un modulo |
 | C-73 | Guardia che chiede conferma prima di uscire con modifiche non salvate | Convenzione di progetto `Uscita con modifiche non salvate` (Linguaggio §11.1), una sola volta, non per schermata |
 | C-74 | Campi di un modulo, colonne di una griglia (anche se generati da metadati) | `Mostra:` e `Richiede:` dell'azione collegata; l'ordine dei campi conta (O-22) |
 | C-75 | Filtri di una griglia | `Riceve:` dell'interrogazione collegata |

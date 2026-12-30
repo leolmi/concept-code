@@ -620,7 +620,8 @@ Semantica fissata dal linguaggio:
   da quando i parametri sono stati dati.
 
 Ogni attore deve avere una schermata iniziale, e ogni schermata deve essere raggiungibile
-da quella (WRN08).
+da quella (WRN08). Ogni azione di un attore che ha schermate deve essere permessa in almeno una
+di esse, o nella convenzione Comandi sempre disponibili (WRN13).
 
 ### 7.3 Servizio esposto
 
@@ -1120,7 +1121,7 @@ Convenzioni facoltative, che si dichiarano solo se servono:
 
 | Convenzione | Dice |
 |---|---|
-| Comandi sempre disponibili | i comandi e i passaggi raggiungibili da ogni schermata (con eventuali eccezioni), e che cosa si vede sempre; valgono come voci di `Permette:` e `Mostra:` di ogni schermata, anche per WRN08 |
+| Comandi sempre disponibili | i comandi e i passaggi raggiungibili da ogni schermata (con eventuali eccezioni), e che cosa si vede sempre; valgono come voci di `Permette:` e `Mostra:` di ogni schermata, anche per WRN08 e WRN13 |
 
 ### 11.2 Moduli
 
@@ -1272,6 +1273,7 @@ E come **avvisi**:
 | WRN10 | Rifiuto che nessun esempio mostra: il messaggio di una precondizione o di un ingresso dell'azione non compare in nessun `rifiutata con "…"` dei suoi esempi. |
 | WRN11 | Schermata che mostra il risultato di un'azione che non permette. |
 | WRN12 | Azione, interrogazione, reazione che nessuna azione provoca o servizio esposto che non sta in nessuna Funzionalità, se il programma ne dichiara. |
+| WRN13 | Azione che nessuna schermata permette a un suo attore, se l'attore ha schermate; conta anche la convenzione Comandi sempre disponibili (§11.1). |
 
 ## 13. Profilo di realizzazione
 

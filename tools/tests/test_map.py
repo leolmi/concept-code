@@ -9,7 +9,7 @@ import unittest
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from conceptlib import lexicon, model  # noqa: E402
+from conceptlib import lexicon, mappage, model  # noqa: E402
 from conceptlib import map as conceptmap  # noqa: E402
 from conceptlib.lexicon import read_text, write_text  # noqa: E402
 
@@ -120,6 +120,27 @@ class MapTest(unittest.TestCase):
         self.assertEqual(ways['Trovare un libro da leggere'], [['I miei prestiti', 'Catalogo']])
         # `Prestiti scaduti` è anche una condizione: il Banco ne mostra il numero, non l'elenco.
         self.assertEqual(ways['Sollecitare chi è in ritardo'], [['Banco', 'Prestiti scaduti']])
+
+    def test_always_available_commands(self):
+        from test_check import commands_project
+        with tempfile.TemporaryDirectory() as tmp:
+            commands_project(tmp, 'andare a Preferenze; Congeda, se è tardi')
+            d = build(tmp)
+            page = mappage.build(model.parse_project(tmp), tmp, lexicon.load('italiano'))
+            commands_project(tmp)
+            bare = build(tmp)
+        ways = {s['action']: [w['way'] for w in s['ways']] for t in d['tasks'] for s in t['steps'] if t['actor'] == 'Visitatore'}
+        self.assertEqual(ways, {'Saluta': [['Ingresso', 'Preferenze']], 'Congeda': [['Ingresso']]})
+        lost = lambda x: [g['element'] for g in x['gaps'] if g['kind'] == 'schermata']  # noqa: E731
+        self.assertNotIn('Action:Saluta', lost(d))
+        self.assertNotIn('Action:Congeda', lost(d))
+        self.assertIn('Action:Saluta', lost(bare))
+        # Congeda la segnala il controllo (WRN13): una volta sola.
+        self.assertNotIn('Action:Congeda', lost(bare))
+        self.assertEqual(sum(g['text'].startswith('WRN13') for g in bare['gaps']), 1)
+        wires = {(w['from'], w['to'], w['kind']) for w in page['wires']}
+        self.assertIn(('Actor:Visitatore', 'Screen:Preferenze', 'start'), wires)
+        self.assertIn(('Screen:Ingresso', 'a:Congeda', 'cmd'), wires)
 
     def test_without_tasks(self):
         d = build_bare(LIBRARY)

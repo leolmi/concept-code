@@ -490,7 +490,8 @@ cambia, una condizione diventa vera}`.
 | `scope` | in `allows`, apre la parte che dice su che cosa: ciò che segue non è un comando |
 
 `Navigation`: `andare a <Schermata>`. Vincoli: ogni attore ha una schermata iniziale e ogni
-schermata è raggiungibile (WRN08), contando anche la convenzione Comandi sempre disponibili.
+schermata è raggiungibile (WRN08), contando anche la convenzione Comandi sempre disponibili;
+ogni azione di un attore con schermate è permessa in una di esse o in quella convenzione (WRN13).
 L'aspetto non sta qui: sta nelle Window dei layout.
 
 ### Confirmation — conferma

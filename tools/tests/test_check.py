@@ -360,6 +360,83 @@ class CreationTest(unittest.TestCase):
                          {'Concept:Scultura', 'Concept:Cornice', 'Concept:Cornice dorata'})
 
 
+COMMANDS_MAIN = '''# Modulo: Prova
+
+# Attore: Visitatore
+
+# Attore: Orologio
+
+# Azione: Saluta
+
+Chi: un Visitatore.
+
+Effetto:
+- si crea un Saluto
+
+# Azione: Congeda
+
+Chi: un Visitatore.
+
+Effetto:
+- si crea un Saluto
+
+# Azione: Suona
+
+Chi: un Orologio.
+
+Effetto:
+- si crea un Saluto
+
+# Schermata: Ingresso
+
+Per: un Visitatore.
+Iniziale: sì.
+
+Mostra:
+- il benvenuto
+
+# Schermata: Preferenze
+
+Per: un Visitatore.
+
+Mostra:
+- le scelte
+
+Permette:
+- Saluta
+'''
+
+
+def commands_project(root, always=None):
+    """Preferenze e Congeda si raggiungono solo attraverso la convenzione Comandi sempre disponibili."""
+    concept = RESULTS_CONCEPT
+    if always:
+        concept += '\n## Regole di progetto\n\nConvenzioni:\n- Comandi sempre disponibili: %s\n' % always
+    for name, text in (('concept.md', concept), ('main.concept.md', COMMANDS_MAIN)):
+        with open(os.path.join(root, name), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+
+class AlwaysAvailableTest(unittest.TestCase):
+    """WRN08 e WRN13 con la convenzione Comandi sempre disponibili."""
+
+    def found(self, always=None):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            commands_project(tmp, always)
+            return {(f['code'], f['element']) for f in run(tmp) if f['code'] in ('WRN08', 'WRN13')}
+
+    def test_without(self):
+        # Saluta è permessa in una schermata irraggiungibile: basta WRN08. L'Orologio non ha schermate.
+        self.assertEqual(self.found(), {('WRN08', 'Screen:Preferenze'), ('WRN13', 'Action:Congeda')})
+
+    def test_screens_only(self):
+        self.assertEqual(self.found('andare a Preferenze'), {('WRN13', 'Action:Congeda')})
+
+    def test_screens_and_actions(self):
+        self.assertEqual(self.found('andare a Preferenze; Congeda, se è tardi'), set())
+
+
 class ModuleRulesAndScreenNamesTest(unittest.TestCase):
     """`Regole:` in un modulo; schermata con il nome al plurale di un concetto; tipo premesso al nome."""
 
@@ -443,7 +520,8 @@ class DefectsCheckTest(unittest.TestCase):
 
     def test_every_code(self):
         expected = {'ERR01', 'ERR03', 'ERR07', 'ERR08', 'ERR10', 'ERR11', 'ERR12', 'ERR13', 'ERR14', 'ERR15', 'ERR16', 'ERR17',
-                    'WRN01', 'WRN02', 'WRN03', 'WRN04', 'WRN06', 'WRN07', 'WRN08', 'WRN09', 'WRN10', 'INT01', 'FMT01', 'FMT02'}
+                    'WRN01', 'WRN02', 'WRN03', 'WRN04', 'WRN06', 'WRN07', 'WRN08', 'WRN09', 'WRN10', 'WRN13',
+                    'INT01', 'FMT01', 'FMT02'}
         self.assertEqual(set(self.by_code), expected)
 
     def test_details(self):

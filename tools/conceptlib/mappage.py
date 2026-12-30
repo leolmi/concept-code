@@ -9,7 +9,7 @@ import json
 import os
 import re
 
-from . import dataflow, diff, map as conceptmap, model
+from . import check, dataflow, diff, map as conceptmap, model
 from .lexicon import LANGUAGES, read_text, say
 from .model import BL, NL, after, alt, loose, named, rejected_message, adapt, words
 
@@ -200,6 +200,17 @@ def build(m, root, lex, since=None):
         node('t:', 'entry', 'tempo', tell('clock'), text=tell('clockText'))
     for s in d['services']:
         node('other:', 'entry', 'altri sistemi', tell('others'), text=s['for'])
+
+    # Comandi sempre disponibili: un filo solo, dall'attore alla schermata o da una sua schermata iniziale all'azione.
+    program = next((e['id'] for e in m['elements'] if e['class'] == 'Program'), None)
+    for n, c in sorted(check.always_available(m, 'Screen').items()):
+        s = d['screens'].get(n)
+        for a in s['who'] if s and not s['initial'] else ():
+            wire('Actor:' + a, s['id'], 'start', c['value'], program, c['line'])
+    for n, c in sorted(check.always_available(m, 'Action').items()):
+        for s in d['screens'].values():
+            if s['initial'] and any(n in x['targets'] and x['line'] == c['line'] and x['text'] == c['value'] for x in s['allows']):
+                wire(s['id'], 'a:' + n, 'cmd', c['value'], program, c['line'])
 
     names = sorted(d['screens'], key=len, reverse=True)
     scope, result = adapt(BL + alt(words('Screen', 'scope'))), adapt(BL + alt(words('Screen', 'result')) + r'\s+(.+)')

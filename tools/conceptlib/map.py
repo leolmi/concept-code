@@ -38,7 +38,7 @@ def _works(ex):
     return not ex.get('rejected')
 
 
-def _screens(prog, queries, lex):
+def _screens(m, prog, queries, lex):
     out = {}
     said_of, said_after = BL + alt(words('Screen', 'result') + [lex['names']['Query']]), after(words('Screen', 'result'))
     for e in prog:
@@ -54,6 +54,14 @@ def _screens(prog, queries, lex):
             'allows': [{'text': a['text'], 'line': a['line'], 'targets': a.get('targets', [])}
                        for a in e.get('allows', []) if a.get('kind') != 'Navigation'],
             'shows': sorted(shown)}
+    # Ciò che è sempre disponibile vale come una voce di ogni schermata; per le azioni bastano quelle iniziali, le più vicine.
+    who = {e['name']: {w.get('actor') for w in e.get('who', [])} for e in prog if e['class'] == 'Action'}
+    commands = check.always_available(m, 'Action')
+    for n, s in out.items():
+        s['goes'] += sorted(x for x in check.always_available(m, 'Screen') if x in out and x != n and x not in s['goes'])
+        for a in sorted(commands) if s['initial'] else ():
+            if not s['who'] or who[a] & set(s['who']):
+                s['allows'].append({'text': commands[a]['value'], 'line': commands[a]['line'], 'targets': [a]})
     return out
 
 
@@ -99,7 +107,7 @@ def build(m, root, lex):
     actions = {e['name']: e for e in of('Action')}
     queries = {e['name']: e for e in of('Query')}
     actors = [e['name'] for e in of('Actor')]
-    screens = _screens(prog, set(queries), lex)
+    screens = _screens(m, prog, set(queries), lex)
     gaps = []
 
     def gap(kind, text, why, file, line, element=None):
@@ -385,6 +393,8 @@ def build(m, root, lex):
                                and not any(n in x['reactions'] for x in features)]
         features[:] = [t for t in features if any(t[k] for k in known)]
     touched = {n: {u['element'] for u in ix['elements'][e['id']]['uses'] if 'effects' in u['in']} for n, e in actions.items()}
+    findings = check.check(m, lex)
+    nowhere = {f['element'] for f in findings if f['code'] == 'WRN13'}
     for t in features + tasks:
         t['steps'] = [{'action': n, 'ways': _ways(screens, t['actor'], n)} for n in t['actions']]
         t['reads'] = [{'query': n, 'id': queries[n]['id'], 'ways': _ways(screens, t['actor'], n, True),
@@ -394,7 +404,7 @@ def build(m, root, lex):
         t['actors'] = [a for a in actors if any(a in acts[n]['who'] for n in t['actions'])
                        or any(a == w.get('actor') for n in t['queries'] for w in queries[n].get('who', []))]
         for s in t['steps'] if t in tasks else []:
-            if not s['ways']:
+            if not s['ways'] and actions[s['action']]['id'] not in nowhere:
                 e = actions[s['action']]
                 gap('schermata', tell('unreachable', action=s['action'], actor=t['actor']),
                     why('unreachable'), e['file'], e['line'], e['id'])
@@ -403,7 +413,7 @@ def build(m, root, lex):
             if c['message'] and not c['examples']:
                 gap('esempio', tell('notShown', action=name, text=c['message']), why('WRN10'),
                     c['file'], c['line'], a['id'])
-    for f in check.check(m, lex):
+    for f in findings:
         if f['code'] != 'WRN10':  # già fra i rifiuti senza esempio
             about = (f.get('element') or '').split(':', 1)[0] in READING or f['code'] in READING_CODES
             gap('compito' if about else 'controllo', '%s: %s' % (f['code'], f['message']), why(f['code']),
