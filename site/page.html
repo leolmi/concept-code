@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="%lang%" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%title%</title>
+<meta name="description" content="%description%">
+%ALTERNATES%
+%MARK%
+<style>
+%COLORS%:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-theme=system]{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,"Hiragino Sans","Yu Gothic UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.i{width:18px;height:18px;fill:currentColor;flex:none;display:block}
+a{color:var(--link)}:focus-visible{outline:2px solid #007fd4;outline-offset:2px}
+/* la barra di Atlas */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 20px;min-height:44px;padding:4px max(16px,calc((100vw - 1240px)/2));background:#2d2d2d;color:#ccc;font-size:14px;color-scheme:dark}
+header a{color:#ccc;text-decoration:none;white-space:nowrap}header a:hover{color:#fff}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:600;color:#fff}.brand .i{color:#4daafc;width:20px;height:20px}
+header select{height:32px;padding:0 6px;border:0;border-radius:4px;background:#3c3c3c;color:#e7e7e7;font:inherit}
+.band{padding:72px max(16px,calc((100vw - 1240px)/2))}.dots{background:radial-gradient(var(--grid) 1.5px,transparent 1.6px) 0 0/24px 24px}.zone{background:var(--zone)}
+h1,h2{margin:0;line-height:1.12;text-wrap:balance}h1{font-size:clamp(34px,5vw,56px);font-weight:700;max-width:18em}h2{font-size:clamp(26px,3.2vw,38px);font-weight:700}h3{margin:0 0 6px;font-size:17px}
+.lead{max-width:44em;margin:14px 0 0;font-size:18px;color:var(--soft)}.small{color:var(--soft);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}.acts a{padding:9px 18px;border-radius:6px;background:var(--link);color:light-dark(#fff,#111);text-decoration:none;font-weight:600}.acts a+a{background:light-dark(#e0e0e0,#3a3a3a);color:var(--ink)}
+/* lo schema: programma, AI, release. Le schede e i fili sono quelli di Atlas */
+#plan{position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr) minmax(0,.9fr);gap:28px 84px;align-items:center;margin-top:44px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
+#wires path{stroke:var(--c);stroke-width:2.5}#wires .flow{stroke:var(--bg);stroke-width:2;stroke-linecap:round;stroke-dasharray:4 18;animation:run .9s linear infinite}#wires .dash{stroke-dasharray:10 7}#wires polygon{fill:var(--c)}
+.box{border:2.5px solid var(--c);border-radius:8px;background:var(--bg);padding:14px 18px}.box small{display:block;color:var(--soft);font-size:14px;line-height:1.45}.box b{font-size:18px}
+.program{--c:var(--read);border-left-width:12px;border-right-width:12px;padding:0}.program>small{padding:10px 16px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}.tabs button{padding:3px 10px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.tabs button:hover{background:var(--zone)}.tabs [aria-pressed=true]{background:#094771!important;color:#fff}
+.sources{display:grid}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Consolas,ui-monospace,"Yu Gothic UI","Microsoft YaHei",monospace}
+.sources pre{grid-area:1/1;padding:14px 16px 18px}.sources pre[hidden]{display:block;visibility:hidden}.sources b{color:var(--cmd)}.sources i{font-style:normal;color:var(--calc)}.sources q{quotes:none;color:var(--write)}
+.ai{--c:var(--calc);border-radius:40px;padding:20px 26px}.outs{display:grid;gap:18px}.rel{--c:var(--cmd)}.rel em{font-style:normal;color:var(--read);font-size:14px;font-weight:600}.later{--c:var(--nav);border-style:dashed}
+@keyframes run{to{stroke-dashoffset:-22}}
+/* Atlas vero */
+.asks{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}.asks button{padding:8px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.asks button:hover{border-color:var(--link);color:var(--link)}.asks [aria-pressed=true]{border-color:#ff9d2e;box-shadow:0 0 0 1.5px #ff9d2e}
+iframe{display:block;width:100%;height:min(700px,82vh);border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}.still{display:none}
+.shot{display:block;width:100%;height:auto;border:1.5px solid var(--line);border-radius:8px}.after{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0}
+table{width:100%;margin:28px 0 0;border-collapse:collapse;background:var(--bg)}th,td{padding:11px 16px;border:1.5px solid var(--line);text-align:left;vertical-align:top}thead th{border-top:5px solid var(--cmd);font-size:17px}thead td{border:0}tbody th{color:var(--soft);font-weight:400;width:22%}.big{font-size:26px;font-weight:700;color:var(--read);line-height:1.2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 56px;margin-top:28px}.two p{margin:0}.code{margin:12px 0;padding:14px 16px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.two ul{margin:0;padding-left:20px}footer{display:flex;flex-wrap:wrap;gap:6px 24px;padding:22px max(16px,calc((100vw - 1240px)/2));background:#2d2d2d;color:#b8b8b8;font-size:14px}footer a{color:#e7e7e7}
+@media(max-width:900px){header .wide{display:none}.band{padding-block:48px}#plan{grid-template-columns:minmax(0,1fr);gap:36px}.two{grid-template-columns:minmax(0,1fr);gap:28px}
+/* sullo schermo stretto Atlas si apre a pagina intera: dentro la pagina ruberebbe lo scorrimento */
+iframe,.asks{display:none}.still{display:block;margin-top:24px}.wideshot{overflow-x:auto}.wideshot .shot{min-width:760px}}
+@media(max-width:600px){thead{display:none}tr{display:grid;margin-bottom:12px}tbody th{width:auto;background:var(--zone)}td,th{padding:8px 12px;margin-top:-1.5px}td::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px;font-weight:400;line-height:1.6}header{gap:8px}header .git{display:none}}
+@media(prefers-reduced-motion:reduce){#wires .flow{display:none}}
+</style>
+</head>
+<body>
+%ICONS%
+<header><a class="brand" href="#top"><svg class="i" aria-hidden="true"><use href="#i-rocket"/></svg>Concept Code</a>
+<nav style="display:contents"><a class="wide" href="#atlas">Atlas</a><a class="wide" href="#stacks">%navStacks%</a><a class="wide" href="#home">%navHome%</a><a class="wide" href="#start">%navStart%</a></nav>
+<a class="git" href="https://github.com/leolmi/concept-code">GitHub</a>
+<select id="language" aria-label="%language%">%LANGUAGES%</select>
+<select id="theme" aria-label="%theme%"><option value="system">%system%</option><option value="light">%light%</option><option value="dark">%dark%</option></select></header>
+<main id="top">
+<section class="band dots">
+<h1>%headline%</h1><p class="lead">%lead%</p>
+<div class="acts"><a href="#atlas">%ctaAtlas%</a><a href="https://github.com/leolmi/concept-code">%ctaGithub%</a></div>
+<div id="plan"><svg id="wires" aria-hidden="true"></svg>
+<div class="box program" id="program"><small>%program%</small><div class="tabs" role="group" aria-label="%language%">%TABS%</div><div class="sources">%SOURCES%</div></div>
+<div class="box ai" id="ai"><b>%ai%</b><small>%aiDoes%</small></div>
+<div class="outs"><div class="box rel"><b>%web%</b><small>%webIs%</small><em>%passed%</em></div><div class="box rel"><b>%local%</b><small>%localIs%</small><em>%passed%</em></div><div class="box rel later"><b>%next%</b><small>%nextIs%</small></div></div>
+</div>
+</section>
+<section class="band" id="idea"><h2>%ideaTitle%</h2><p class="lead">%ideaText%</p>
+<div class="two"><div class="box" style="--c:var(--cmd)"><h3>%devTitle%</h3><p>%dev%</p></div><div class="box" style="--c:var(--write)"><h3>%makerTitle%</h3><p>%maker%</p></div></div>
+</section>
+<section class="band zone" id="atlas"><h2>%atlasTitle%</h2><p class="lead">%atlasText%</p>
+<div class="asks"><button data-view="limit" aria-pressed="true">%qLimit%</button><button data-view="change" aria-pressed="false">%qChange%</button><button data-view="down" aria-pressed="false">%qDown%</button><button data-view="all" aria-pressed="false">%qAll%</button></div>
+<iframe id="frame" title="Atlas" loading="lazy"></iframe>
+<a class="still" href="atlas.html"><img class="shot" src="../assets/atlas-%code%.webp" width="2000" height="1280" loading="lazy" alt="%atlasAlt%"></a>
+<p class="after small"><a href="atlas.html">%atlasFull%</a><a href="hello.html">%atlasHello%</a><span>%atlasNote%</span></p>
+</section>
+<section class="band" id="stacks"><h2>%stacksTitle%</h2><p class="lead">%stacksText%</p>
+<table><thead><tr><td></td><th scope="col">library-cloud</th><th scope="col">library-school</th></tr></thead><tbody>
+<tr><th scope="row">%rowUse%</th><td data-l="library-cloud">%cloudUse%</td><td data-l="library-school">%schoolUse%</td></tr>
+<tr><th scope="row">%rowStack%</th><td data-l="library-cloud">%cloudStack%</td><td data-l="library-school">%schoolStack%</td></tr>
+<tr><th scope="row">%rowSign%</th><td data-l="library-cloud">%cloudSign%</td><td data-l="library-school">%schoolSign%</td></tr>
+<tr><th scope="row">%rowTests%</th><td data-l="library-cloud"><span class="big">%tests%</span></td><td data-l="library-school"><span class="big">%tests%</span></td></tr></tbody></table>
+<div class="two"><div><h3>%sameTitle%</h3><p>%same%</p></div><div><h3>%openTitle%</h3><p>%open%</p></div></div>
+</section>
+<section class="band dots" id="home"><h2>%homeTitle%</h2><p class="lead">%homeText%</p>
+<div class="wideshot" style="margin-top:28px"><img class="shot" id="shot" src="../assets/home-%code%-light.webp" width="2560" height="1280" loading="lazy" alt="%homeAlt%"></div>
+<p class="small">%homeNote%</p>
+</section>
+<section class="band zone" id="start"><h2>%startTitle%</h2>
+<div class="two"><div><h3>%installTitle%</h3><p>%install%</p><pre class="code">/plugin marketplace add leolmi/concept-code
+/plugin install concept@concept-code</pre><h3>%trialTitle%</h3><pre class="code">git clone https://github.com/leolmi/concept-code
+cd concept-code
+python -I tools/concept.py atlas examples/%LIBRARY% --open</pre></div>
+<div><h3>%stateTitle%</h3><p>%state%</p><h3 style="margin-top:22px">%helpTitle%</h3><p>%help%</p><p style="margin-top:10px"><a href="https://github.com/leolmi/concept-code/blob/main/CONTRIBUTING.md">%helpLink%</a></p></div></div>
+</section>
+</main>
+<footer><span>© 2026 leolmi · Apache 2.0</span><a href="https://github.com/leolmi/concept-code">GitHub</a><a href="https://github.com/leolmi/concept-code/tree/main/docs/en">%docs%</a></footer>
+<script type="application/json" id="views">%VIEWS%</script>
+<script>
+const $ = s => document.getElementById(s), V = JSON.parse($('views').textContent), root = document.documentElement
+const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
+/* tema: la stessa scelta di Atlas, che sta nella cornice */
+const night = matchMedia('(prefers-color-scheme:dark)')
+function theme(t) {
+  root.dataset.theme = t; $('theme').value = t
+  $('shot').src = `../assets/home-${'%code%'}-${t === 'dark' || t === 'system' && night.matches ? 'dark' : 'light'}.webp`
+  try { $('frame').contentDocument.documentElement.dataset.theme = t } catch {}
+}
+let t; try { t = localStorage.getItem('concept-map-theme') } catch {}
+theme(['light', 'dark'].includes(t) ? t : 'system')
+night.onchange = () => theme(root.dataset.theme)
+$('theme').onchange = e => { keep('concept-map-theme', e.target.value); theme(e.target.value) }
+$('frame').onload = () => theme(root.dataset.theme)
+$('language').onchange = e => { keep('concept-site-language', e.target.value); location.href = `../${e.target.value}/index.html${location.hash}` }
+/* le domande portano Atlas a una vista; «tutto» lo riapre da capo */
+const view = v => v === 'all' ? 'atlas.html?all' : 'atlas.html#' + encodeURIComponent(V[v])
+$('frame').src = view('limit')
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  $('frame').contentWindow.location.replace(new URL(view(b.dataset.view), location.href))
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b))
+})
+document.querySelectorAll('[data-tongue]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-source]').forEach(p => p.hidden = p.dataset.source !== b.dataset.tongue)
+  document.querySelectorAll('[data-tongue]').forEach(x => x.setAttribute('aria-pressed', x === b))
+})
+/* i fili: ad angolo retto con gli spigoli tondi, come in Atlas */
+function wires() {
+  const o = $('plan').getBoundingClientRect(), box = e => { const r = e.getBoundingClientRect(); return {l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top} }
+  const p = box($('program')), a = box($('ai')), rel = [...document.querySelectorAll('.rel')], down = a.t > p.b
+  const line = (d, x, y, c, dash) => `<g style="--c:var(--${c})"><path class="${dash ? 'dash' : ''}" d="${d}"/>${dash ? '' : `<path class="flow" d="${d}"/>`}<polygon points="${down ? `${x - 6},${y - 11} ${x + 6},${y - 11} ${x},${y}` : `${x - 11},${y - 6} ${x - 11},${y + 6} ${x},${y}`}"/></g>`
+  if (down) { const f = box(rel[0]); $('wires').innerHTML = line(`M${p.x} ${p.b}V${a.t - 8}`, a.x, a.t, 'read') + line(`M${a.x} ${a.b}V${f.t - 8}`, f.x, f.t, 'cmd'); return }
+  $('wires').innerHTML = line(`M${p.r} ${a.y}H${a.l - 8}`, a.l, a.y, 'read') + rel.map(e => {
+    const b = box(e), m = (a.r + b.l) / 2, s = Math.sign(b.y - a.y), q = Math.min(10, Math.abs(b.y - a.y) / 2)
+    return line(q < 1 ? `M${a.r} ${a.y}H${b.l - 8}` : `M${a.r} ${a.y}H${m - q}Q${m} ${a.y} ${m} ${a.y + s * q}V${b.y - s * q}Q${m} ${b.y} ${m + q} ${b.y}H${b.l - 8}`, b.l, b.y, e.matches('.later') ? 'nav' : 'cmd', e.matches('.later'))
+  }).join('')
+}
+new ResizeObserver(wires).observe($('plan'))
+</script>
+</body>
+</html>
