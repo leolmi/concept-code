@@ -17,7 +17,9 @@ a{color:var(--link)}:focus-visible{outline:2px solid #007fd4;outline-offset:2px}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 20px;min-height:44px;padding:4px max(16px,calc((100vw - 1240px)/2));background:#2d2d2d;color:#ccc;font-size:14px;color-scheme:dark}
 header a{color:#ccc;text-decoration:none;white-space:nowrap}header a:hover{color:#fff}
 .brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:600;color:#fff}.brand .i{color:#4daafc;width:20px;height:20px}
-header select{height:32px;padding:0 6px;border:0;border-radius:4px;background:#3c3c3c;color:#e7e7e7;font:inherit}
+/* la freccia dei menu la disegna la pagina: quella del browser sta attaccata al bordo e non si può spostare */
+select{appearance:none;background:linear-gradient(45deg,#0000 50%,currentColor 50%) right calc(var(--gap) + 4px) center/4px 4px no-repeat,linear-gradient(-45deg,#0000 50%,currentColor 50%) right var(--gap) center/4px 4px no-repeat}
+header select{--gap:12px;height:32px;padding:0 30px 0 12px;border:0;border-radius:4px;background-color:#3c3c3c;color:#e7e7e7;font:inherit}
 .band{padding:72px max(16px,calc((100vw - 1240px)/2))}.dots{background:radial-gradient(var(--grid) 1.5px,transparent 1.6px) 0 0/24px 24px}.zone{background:var(--zone)}
 h1,h2{margin:0;line-height:1.12;text-wrap:balance}h1{font-size:clamp(34px,5vw,56px);font-weight:700;max-width:18em}h2{font-size:clamp(26px,3.2vw,38px);font-weight:700}h3{margin:0 0 6px;font-size:17px}
 .lead{max-width:44em;margin:14px 0 0;font-size:18px;color:var(--soft)}.small{color:var(--soft);font-size:14px}

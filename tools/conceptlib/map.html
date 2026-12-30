@@ -19,9 +19,11 @@ body{margin:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 320px;
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:36px;padding:4px 8px 4px 12px;background:#2d2d2d;color:#ccc;font-size:12px;color-scheme:dark;border-bottom:1px solid #1e1e1e}
 .i{width:16px;height:16px;fill:currentColor;flex:none;display:block}
 h1{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 auto 0 0;font-weight:400;color:#e7e7e7}h1 .i{color:#9d9d9d}
-.field{display:flex;align-items:center;gap:6px;width:220px;height:26px;padding:0 6px;background:#3c3c3c;border:1px solid #3c3c3c;border-radius:3px;color:#9d9d9d}
+/* la freccia dei menu la disegna la pagina: quella del browser sta attaccata al bordo e non si può spostare */
+select{appearance:none;background:linear-gradient(45deg,#0000 50%,currentColor 50%) right calc(var(--gap) + 4px) center/4px 4px no-repeat,linear-gradient(-45deg,#0000 50%,currentColor 50%) right var(--gap) center/4px 4px no-repeat}
+.field{display:flex;align-items:center;gap:8px;width:220px;height:26px;padding:0 10px;background:#3c3c3c;border:1px solid #3c3c3c;border-radius:3px;color:#9d9d9d}
 .field:focus-within{border-color:#007fd4}
-.field select,.field input{flex:1;font:inherit;height:100%;padding:0;border:0;background:#3c3c3c;color:#e7e7e7;outline:0}
+.field select{--gap:0px;padding-right:16px;text-overflow:ellipsis}.field select,.field input{flex:1;font:inherit;height:100%;padding-block:0;padding-left:0;border:0;background-color:#3c3c3c;color:#e7e7e7;outline:0}
 .field input::placeholder{color:#a6a6a6}
 .zoom{display:flex;gap:2px;padding-left:8px;border-left:1px solid #454545}
 .zoom button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:4px;background:none;color:#ccc;cursor:pointer}
@@ -133,7 +135,7 @@ aside details{margin:4px 0}aside details p{margin:6px 0}
 aside li.picked{box-shadow:-8px 0 0 -5px var(--link)}aside .why{margin:2px 0}aside .why summary{color:var(--soft)}aside .why summary:hover{color:var(--link)}aside li.issue .why p{margin:2px 0 4px 14px}
 /* impostazioni: lo stesso pannello nella home */
 .shut{float:right;display:grid;place-items:center;width:24px;height:24px;margin:-2px -4px 0 6px;padding:0;border:0;border-radius:4px;background:none}aside .shut{color:var(--soft)}.shut:hover{background:light-dark(#d4d4d4,#474747)}
-#setup select{width:100%;height:26px;padding:0 6px;margin:2px 0 6px;font:inherit;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink)}#setup [role=alert]:empty{display:none}
+#setup select{--gap:10px;width:100%;height:28px;padding:0 26px 0 10px;margin:2px 0 6px;font:inherit;border:1px solid var(--line);border-radius:3px;background-color:var(--bg);color:var(--ink)}#setup [role=alert]:empty{display:none}
 #path{display:flex;gap:4px;margin:4px 0 8px}#path input{flex:1;height:26px;padding:0 8px;font:inherit;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink)}#path button{height:26px;padding:0 10px;border:0;border-radius:3px;background:var(--link);color:light-dark(#fff,#111)}
 .path{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}.path button{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:3px;background:none}aside .path button{color:var(--soft)}.path button:hover{background:light-dark(#d4d4d4,#474747)}aside small.no{color:var(--no)}
 /* dove un esempio si ferma */
