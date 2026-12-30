@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Concept Code: one program generates realizations on any stack">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Concept Code: code can be remade, what you know cannot. One program generates realizations on any stack">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B1020"/>
@@ -30,8 +30,8 @@
   <!-- Title -->
   <text x="58" y="134" class="sans" font-size="84" font-weight="800" fill="url(#accent)">Concept</text>
   <text x="58" y="216" class="sans" font-size="84" font-weight="800" fill="url(#accent)">Code</text>
-  <text x="62" y="282" class="sans" font-size="20" fill="#A9B1D6">Write what the software does.</text>
-  <text x="62" y="310" class="sans" font-size="20" fill="#A9B1D6">AI chooses how to build it.</text>
+  <text x="62" y="282" class="sans" font-size="20" fill="#A9B1D6">Code can be remade.</text>
+  <text x="62" y="310" class="sans" font-size="20" fill="#A9B1D6">What you know cannot.</text>
   <text x="62" y="362" class="sans" font-size="13" letter-spacing="2" fill="#6F7AA8">STRUCTURED NATURAL LANGUAGE</text>
 
   <!-- Concept Code program -->

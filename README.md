@@ -1,11 +1,15 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="Concept Code: write what the software does, AI chooses how to build it" width="100%">
+  <img src="docs/assets/hero.svg" alt="Concept Code: code can be remade, what you know cannot" width="100%">
 </p>
 
 <p align="center">
-  <b>Software is described. Code is generated.</b><br>
-  <i>When the spec becomes the source code.</i><br>
+  <b>Code can be remade. What you know cannot.</b><br>
+  <i>Software is described. Code is generated.</i><br>
   <sub>Language 0.1 · work in progress · plugin for Claude Code</sub>
+</p>
+
+<p align="center">
+  <b><a href="https://leolmi.github.io/concept-code/">Visit the site and explore a real program in Atlas</a></b>
 </p>
 
 <p align="center">
@@ -21,6 +25,9 @@
 
 ---
 
+AI can now write and rewrite the code. What lasts is the idea: the rules, the know-how, the way the work is done.
+Concept Code keeps it in a text of its own, and gives you the tools to evolve it.
+
 **Concept Code** is a structured natural language for programming.
 It is written in the words of your own language, reads like a document and has **only one meaning**.
 A Concept Code program says **what** the software does: concepts, rules, actions, screens, examples.
@@ -29,6 +36,18 @@ AI generates the code, on the most suitable stack, and verifies it against the p
 
 > A Concept Code program does not change with technology choices.
 > Installation, scale, platform and portability change the realization, never the program.
+
+## The idea stays consistent, the software adapts
+
+Software becomes an artifact: it depends on who uses it, where it runs and what is available today. When those
+change, you build it again. The program that describes it changes only when the idea does.
+
+- **If you write software**, your work moves to where the decisions are: concepts, rules, limit cases, examples.
+  You compare versions by meaning, see what a change touches before making it, and the examples you write become
+  the tests of every release.
+- **If you produce and sell software**, what you have learned about your customers' work stops being buried in the
+  code. It becomes an asset you can read, check with those who know the process, and realize again for another
+  customer, another environment, another technology.
 
 ## Source code is the new machine code
 
@@ -150,6 +169,7 @@ It answers the questions you ask before touching anything:
   its reason, ready to hand over to the AI.
 
 Atlas is for reading only: the program stays in the text, and the map is always derived from it.
+Try it [on the site](https://leolmi.github.io/concept-code/en/#atlas), with nothing to install, or on your computer:
 
 ```
 python -I tools/concept.py atlas examples/library-en --open
